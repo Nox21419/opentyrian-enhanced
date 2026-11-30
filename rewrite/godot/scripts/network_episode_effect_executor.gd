@@ -14,6 +14,8 @@ var _writer: RefCounted
 var _disk := {}
 var _flushed := false
 var _claimed := false
+var _delivery := {}
+var _published := false
 
 
 func begin(connection: Node, descriptor: Dictionary, path: String) -> bool:
@@ -98,6 +100,27 @@ func claim_banners(source: String) -> PackedInt32Array:
 		return PackedInt32Array()
 	_claimed = true
 	return _disk.unlocked.duplicate()
+
+
+## A rejecting callback must not change external state. The owned bundle survives retry.
+func publish(source: String, accept: Callable) -> bool:
+	if source != _descriptor.get("digest") or not complete() or not accept.is_valid():
+		return false
+	if _published:
+		return true
+	if _delivery.is_empty():
+		var ids := claim_banners(source)
+		if ids != _disk.unlocked:
+			return _fail("episode_effect_banners_already_claimed")
+		_delivery = {"level_name": _disk.level_name, "last_level_name": _disk.last_level_name, "banners": ids}
+	var accepted: Variant = accept.call(_delivery.duplicate(true))
+	if accepted is bool and accepted:
+		_published = true
+	return _published
+
+
+func published() -> bool:
+	return _published and complete()
 
 
 func _live() -> bool:

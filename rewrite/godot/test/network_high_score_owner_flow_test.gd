@@ -11,6 +11,12 @@ class Backend:
 	var done := false
 	var actions := []
 	var prepared := 0
+	var effects_done := true
+	var effects_prepared := 0
+	var published := 0
+	var publish_ok := true
+	var effect_ending := "ab".repeat(32)
+	var events := []
 	var stage := {"source": "ab".repeat(32), "phase": "done", "serial": 1}
 
 	func running() -> bool:
@@ -23,7 +29,30 @@ class Backend:
 		return {"digest": "ab".repeat(32)}
 
 	func prepare_high_scores(_decision: int) -> bool:
+		events.append("high_scores")
 		prepared += 1
+		return true
+
+	func prepare_episode_effects(_decision: int) -> bool:
+		effects_prepared += 1
+		events.append("effects")
+		return true
+
+	func episode_effects_complete() -> bool:
+		return effects_done
+
+	func episode_effect_descriptor(_decision: int) -> Dictionary:
+		return {"ending": effect_ending, "digest": "cd".repeat(32)}
+
+	func episode_effect_receipt() -> Dictionary:
+		return {"descriptor": "cd".repeat(32)}
+
+	func publish_episode_effects(source: String) -> bool:
+		if not publish_ok or not effects_done or source != "cd".repeat(32):
+			return false
+		if published == 0:
+			published += 1
+			events.append("publish")
 		return true
 
 	func high_scores_for_view() -> Dictionary:
@@ -174,3 +203,85 @@ func test_invalid_child_lineage_fails_once_without_progressing_or_signalling_don
 	await get_tree().process_frame
 	assert_array(backend.actions).is_empty()
 	assert_object(owner.get("_view")).is_null()
+
+
+func test_black_wait_requires_effect_agreement_before_publication_and_scores() -> void:
+	var backend := _backend()
+	backend.effects_done = false
+	var owner := TestOwner.new()
+	_nodes.push_front(owner)
+	assert_bool(owner.bind(backend, 1)).is_true()
+	add_child(owner)
+	await _wait(func(): return backend.effects_prepared == 1)
+	assert_int(backend.prepared).is_equal(0)
+	assert_int(backend.published).is_equal(0)
+	assert_object(owner.get("_view")).is_null()
+	var black := PackedByteArray()
+	black.resize(320 * 200)
+	assert_bool(owner.vga.indices(0) == black).is_true()
+	backend.effects_done = true
+	backend.changed.emit()
+	await _wait(func(): return backend.prepared == 1)
+	assert_array(backend.events).is_equal(["effects", "publish", "high_scores"])
+	backend.changed.emit()
+	await get_tree().process_frame
+	assert_int(backend.published).is_equal(1)
+	assert_int(backend.prepared).is_equal(1)
+
+
+func test_wait_cancellation_and_reentry_cannot_publish_from_stale_owner() -> void:
+	var backend := _backend()
+	backend.effects_done = false
+	var first := TestOwner.new()
+	_nodes.push_front(first)
+	assert_bool(first.bind(backend, 1)).is_true()
+	add_child(first)
+	await _wait(func(): return backend.effects_prepared == 1)
+	var failures := []
+	first.failed.connect(func(reason: String): failures.append(reason))
+	first._input(TyrianControls.key_event(KEY_ESCAPE))
+	first.release()
+	backend.effects_done = true
+	backend.changed.emit()
+	first._sync(0)
+	await get_tree().process_frame
+	assert_array(failures).is_equal(["left_ending"])
+	assert_int(backend.published).is_equal(0)
+	var second := TestOwner.new()
+	_nodes.push_front(second)
+	assert_bool(second.bind(backend, 1)).is_true()
+	add_child(second)
+	await _wait(func(): return backend.prepared == 1)
+	assert_int(backend.published).is_equal(1)
+
+
+func test_wrong_effect_lineage_or_rejected_publication_never_opens_scores() -> void:
+	for wrong_lineage in [true, false]:
+		var backend := _backend()
+		backend.effect_ending = "ff".repeat(32) if wrong_lineage else "ab".repeat(32)
+		backend.publish_ok = wrong_lineage
+		var owner := TestOwner.new()
+		_nodes.push_front(owner)
+		assert_bool(owner.bind(backend, 1)).is_true()
+		var failures := []
+		owner.failed.connect(func(reason: String): failures.append(reason))
+		add_child(owner)
+		await _wait(func(): return failures.size() == 1)
+		assert_int(backend.prepared).is_equal(0)
+		assert_int(backend.published).is_equal(0)
+
+
+func test_recreated_owner_uses_backend_publication_receipt_without_duplicate_banners() -> void:
+	var backend := _backend()
+	var first := TestOwner.new()
+	_nodes.push_front(first)
+	assert_bool(first.bind(backend, 1)).is_true()
+	add_child(first)
+	await _wait(func(): return backend.prepared == 1)
+	first.release()
+	var second := TestOwner.new()
+	_nodes.push_front(second)
+	assert_bool(second.bind(backend, 1)).is_true()
+	add_child(second)
+	await _wait(func(): return backend.prepared == 2)
+	assert_int(backend.published).is_equal(1)

@@ -586,10 +586,15 @@ func high_score_action(action: String, serial: int, name := "", cancel := false)
 func _high_score_context(sequence: int) -> bool:
 	return (
 		_load_sequence == 0
+		and _episode_high_score_effects_ready()
 		and story_complete(sequence)
 		and committed_continuation(sequence).get("kind") == "episode_end"
 		and _verify_continuation_state()
 	)
+
+
+func _episode_high_score_effects_ready() -> bool:
+	return episode_effects_published()
 
 
 func _settle_high_scores() -> bool:
@@ -607,7 +612,21 @@ func _receive_high_scores(packet: PackedByteArray) -> void:
 		return
 	if message.session != context.session or message.epoch < _pause.epoch:
 		return
-	if message.epoch != _pause.epoch or message.tick != ticks_executed() or not _high_score_context(message.decision):
+	if message.epoch != _pause.epoch or message.tick != ticks_executed():
+		_fail("high_score_context_mismatch")
+		return
+	if (
+		not _episode_high_score_effects_ready()
+		and context.player == 2
+		and message.kind == "open"
+		and message.serial == 1
+		and episode_effects_complete()
+	):
+		var receipt := episode_effect_receipt()
+		if not publish_episode_effects(receipt.get("descriptor", "")):
+			_fail("episode_effect_publication_failed")
+			return
+	if not _high_score_context(message.decision):
 		_fail("high_score_context_mismatch")
 		return
 	if _high_scores.flow == null:
@@ -950,6 +969,24 @@ func episode_effect_receipt() -> Dictionary:
 
 func claim_episode_banners(source: String) -> PackedInt32Array:
 	return _episode_effects.claim_banners(source) if episode_effects_complete() else PackedInt32Array()
+
+
+func publish_episode_effects(source: String) -> bool:
+	return episode_effects_complete() and _episode_effects.publish(source, _apply_episode_metadata)
+
+
+func episode_effects_published() -> bool:
+	return running() and _episode_effects != null and _episode_effects.published()
+
+
+func _apply_episode_metadata(bundle: Dictionary) -> bool:
+	var pending: Array[int] = Game.ach_pending.duplicate()
+	for id in bundle.banners:
+		pending.append(id)
+	Game.level_name = bundle.level_name
+	Game.last_level_name = bundle.last_level_name
+	Game.ach_pending = pending
+	return true
 
 
 func _settle_episode_effects(notify := true) -> bool:

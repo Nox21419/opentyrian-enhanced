@@ -3,10 +3,15 @@ extends "res://test/network_episode_score_connection_test.gd"
 const Scores := preload("res://scripts/high_scores.gd")
 var _saved_score_path := ""
 var _saved_score_memory := []
+var _late_publication_fixture := false
 
 
 class ShootingConnection:
 	extends CountedConnection
+
+	# Controlled GAMEOVER fixtures exercise score protocol only, never episode awards.
+	func _episode_high_score_effects_ready() -> bool:
+		return true
 
 	func capture_local(frame: Dictionary) -> bool:
 		var firing := frame.duplicate()
@@ -14,11 +19,34 @@ class ShootingConnection:
 		return super.capture_local(firing)
 
 
+class LatePublicationConnection:
+	extends ShootingConnection
+	var publication := false
+	var publications := 0
+
+	func _episode_high_score_effects_ready() -> bool:
+		return publication
+
+	func episode_effects_complete() -> bool:
+		return true  # Protocol contract fixture only; no native award is performed.
+
+	func episode_effect_receipt() -> Dictionary:
+		return {"descriptor": "cd".repeat(32)}
+
+	func publish_episode_effects(source: String) -> bool:
+		if source != "cd".repeat(32):
+			return false
+		publication = true
+		publications += 1
+		return true
+
+
 func _new_connection() -> Node:
-	return ShootingConnection.new()
+	return LatePublicationConnection.new() if _late_publication_fixture else ShootingConnection.new()
 
 
 func before_test() -> void:
+	_late_publication_fixture = false
 	_saved_score_path = Scores.SCORES_PATH
 	_saved_score_memory = Scores.t2k_high_scores.duplicate(true)
 	Scores.SCORES_PATH = "user://network-live-high-scores.json"
@@ -30,6 +58,21 @@ func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Scores.SCORES_PATH))
 	Scores.SCORES_PATH = _saved_score_path
 	Scores.t2k_high_scores = _saved_score_memory
+
+
+func test_slow_guest_publishes_agreed_contract_receipt_before_accepting_host_open() -> void:
+	_late_publication_fixture = true
+	var before := [Game.level_name, Game.last_level_name, Game.ach_pending.duplicate()]
+	var peers := await _completed_score_pair()
+	if peers.is_empty():
+		return
+	peers[0].set("publication", true)
+	assert_bool(peers[0].prepare_high_scores(1)).is_true()
+	await _wait_decision(func(): return not peers[1].high_scores_for_view().is_empty())
+	assert_int(peers[1].get("publications")).is_equal(1)
+	assert_bool(peers[1].prepare_high_scores(1)).is_true()
+	assert_int(peers[1].get("publications")).is_equal(1)
+	assert_array([Game.level_name, Game.last_level_name, Game.ach_pending]).is_equal(before)
 
 
 func test_live_high_score_no_qualification_agrees_without_profile_write() -> void:

@@ -17,6 +17,7 @@ var _failed := false
 var _reported := false
 var _done_ready := false
 var _done_finished := false
+var _scores_started := false
 
 
 func bind(connection: Node, decision: int) -> bool:
@@ -47,10 +48,34 @@ func _ready() -> void:
 func _start() -> void:
 	if not _live():
 		return
-	if not _connection.prepare_high_scores(_decision):
-		_abort("high_score_preparation_failed")
+	vga.clear(VGA_SCREEN, 0)
+	present()
+	if not _prepare_effects():
+		_abort("episode_effect_preparation_failed")
 	else:
 		_queue_sync()
+
+
+func _prepare_effects() -> bool:
+	return _connection.prepare_episode_effects(_decision)
+
+
+func _finish_effects() -> bool:
+	if not _connection.episode_effects_complete():
+		return false
+	var descriptor: Dictionary = _connection.episode_effect_descriptor(_decision)
+	var receipt: Dictionary = _connection.episode_effect_receipt()
+	if (
+		descriptor.is_empty()
+		or descriptor.get("ending") != _source
+		or receipt.get("descriptor") != descriptor.get("digest")
+	):
+		_abort("episode_effect_source_changed")
+		return false
+	if not _connection.publish_episode_effects(descriptor.digest):
+		_abort("episode_effect_publication_failed")
+		return false
+	return true
 
 
 func _queue_sync() -> void:
@@ -67,6 +92,13 @@ func _sync(generation: int) -> void:
 	if not _connection.running():
 		_abort("high_score_session_closed")
 		return
+	if not _scores_started:
+		if not _finish_effects():
+			return
+		_scores_started = true
+		if not _connection.prepare_high_scores(_decision):
+			_abort("high_score_preparation_failed")
+			return
 	if is_instance_valid(_view):
 		return
 	var stage: Dictionary = _connection.high_scores_for_view()

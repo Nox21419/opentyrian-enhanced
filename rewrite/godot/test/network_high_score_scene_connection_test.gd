@@ -23,6 +23,13 @@ class FastTable:
 class FastOwner:
 	extends "res://scripts/network_high_score_owner.gd"
 
+	# Presentation-only fixture: its controlled failed run must not award effects.
+	func _prepare_effects() -> bool:
+		return true
+
+	func _finish_effects() -> bool:
+		return true
+
 	func _make_view(phase: String) -> Node:
 		return FastName.new() if phase == "name" else FastTable.new()
 

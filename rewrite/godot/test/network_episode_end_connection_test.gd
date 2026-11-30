@@ -61,6 +61,7 @@ func test_ending_ledger_requires_committed_decision_and_preserves_native_ownersh
 		# A controlled ending after ordinary GAMEOVER does not prove a completed run.
 		assert_dict(peers[i].episode_effect_descriptor()).is_empty()
 		assert_bool(peers[i].prepare_episode_effects()).is_false()
+		assert_bool(peers[i].prepare_high_scores(1)).is_false()
 		assert_bool(peers[i].episode_effects_complete()).is_false()
 		assert_dict(peers[i].episode_effect_receipt()).is_empty()
 		assert_object(peers[i].get("_episode_effects")).is_null()

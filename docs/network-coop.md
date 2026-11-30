@@ -1,6 +1,6 @@
 # Two-phone co-op: connection screen and implementation stages
 
-## Current status (2026-11-26)
+## Current status (2026-11-30)
 
 **The source now includes an Android-only LAN co-op prototype with supported
 level continuation. It has
@@ -35,10 +35,15 @@ Statistics on both views, with host-only advancement. Both final fades finish
 before agreeing a supported shop/direct-level continuation. The host reuses the
 original Arcade menu while the guest waits, then both load/compare and adopt a
 fresh level in a new epoch before their next views become ready. Normal all-dead
-results exit after agreement without a successful debrief. Story/autosave effects,
-retry and episode-ending routes, naturally won multi-level/bonus-death and
-independent-process lifecycle journeys, physical phone verification and internet
-integration remain unfinished. Unsupported routes exit explicitly. Desktop networking remains a
+results exit after agreement without a successful debrief. Original story and
+ending score/hint screens are implemented on both views with host advance.
+The approved black-frame handoff now waits for verified episode-effect receipts,
+publishes each phone's Completed names/pending awards once, then opens the original
+host-operated high-score sequence; score names/tables save only on the host.
+Credits, the approved wrap reward, next-episode adoption, autosave/retry routes,
+naturally won multi-level/bonus-death and independent-process lifecycle journeys,
+physical phone verification and internet integration remain unfinished. The final
+post-high-score checkpoint stays held. Unsupported routes exit explicitly. Desktop networking remains a
 diagnostic transport/backend profile, not a shipped desktop input profile.
 The Windows shutdown access violation was traced to retained native audio bus
 effects and fixed through owner-exit cleanup; see the
@@ -4151,9 +4156,94 @@ new GDScript files, and `git diff --check` passes. Rust was unchanged and its
 tests/Clippy were not repeated. Existing Linux/package/phone/internet validation
 limits above remain; no build handover is claimed.
 
-This backend work is uncommitted. The existing high-score screen owner does not
+The backend work is pushed as `bb2399e`. The existing high-score screen owner does not
 yet invoke the effect boundary, so no new automatic screen progression or Game
 metadata/banner transfer is enabled. Next insert the tested executor into that
 original-order handoff, transfer owned Completed names and banners exactly once,
 and cover successful live ownership plus cancellation/reentry before enabling
 the next campaign route. The final ending checkpoint remains held.
+
+### Original-order screen handoff plan (2026-11-30)
+
+The maintainer chose the existing black frame between original screens: keep
+the original ending fade, wait on black for effect agreement, then open the
+original high-score view. No new text, controls, artwork or wait widget is added.
+The high-score owner starts the executor, defers high-score preparation until
+agreement, rechecks descriptor/ending ownership, then publishes Completed names
+and pending banner IDs through one backend-owned delivery operation.
+
+Retain the delivery bundle/publication marker in the executor so a released or
+recreated screen cannot duplicate notifications. Claim banner IDs only once,
+retain an unaccepted bundle for retry, and require fresh session/profile receipt
+validation before delivery. The actual Game update is synchronous with no local
+achievement/save hook: copy the pending queue, append owned IDs, assign both
+literal names and the queue, then acknowledge publication. A failed delivery
+callback must make no external changes. No Game changes occur while merely
+waiting. Cancellation and stale deferred callbacks cannot publish or open views.
+
+Gate backend high-score context on publication, including incoming OPEN. A slow
+guest may publish an already agreed valid effect receipt before accepting host
+OPEN; a missing receipt must never bypass the gate. Keep controlled high-score
+fixtures explicit: their failed-native history tests only the preexisting score
+subsystem, so use a named fixture override for the effect prerequisite and a
+presentation-only owner override where needed; these must never award a fake run.
+Add focused owner/real-file delivery tests for ordering, waiting, duplicate
+signals, release/reentry, wrong lineage, cancellation and delivery failure, plus
+the existing high-score scene/backend regressions and real failed-history guard.
+Campaign continuation/credits/rewards remain held after the existing checkpoint.
+
+### Original-order screen handoff evidence (2026-11-30)
+
+The approved black-frame handoff is implemented in `network_high_score_owner.gd`.
+It starts the effect boundary, waits without opening a child view, checks the
+agreed descriptor against the owned ending, publishes once, then prepares the
+original high-score sequence. Back/release/generation checks protect the wait
+and deferred callbacks. No extra wait text/widget or changed name/table layout
+was introduced.
+
+The executor retains its delivery bundle and publication marker across screen
+reentry. A rejected non-mutating callback can retry the same owned bundle;
+successful publication is idempotent. The backend's synchronous consumer assigns
+both literal Completed names and appends owned IDs to a copied Game pending
+queue, without invoking the local achievement/save hook. Backend high-score
+context now requires publication. A valid already-agreed guest receipt can be
+published before accepting an early host OPEN, retaining the slow-view behavior
+without bypassing ordering or duplicating notifications.
+
+Eight owner-flow cases and nine executor/delivery cases pass (17 total), with
+actual exit 0 and no errors/failures/orphans. They cover black waiting, effect/
+publication/high-score order, unchanged original stages, wrong lineage, rejected
+publication, cancellation, stale callbacks, released/recreated owners, retained
+bundles, and real native profile receipts delivering Game names/IDs exactly once.
+Game state in the real-delivery fixture is restored before its inherited
+mutation sentinels run. Results: `build/effect-handoff-final-report` and
+`build/effect-handoff-final.log`.
+
+Four final ENet score cases pass: original live name/table ownership and host
+save, slow-guest OPEN publication, no-qualification behavior, and host persistence
+waiting for guest readiness while preserving other tables. These use explicit
+score-subsystem contract overrides because their controlled GAMEOVER histories
+must never authorize episode awards. The scene fixture bypasses only effect
+execution to preserve its independent original-screen regression coverage.
+Neither fixture override is a production fallback or proof of earned native
+episode completion. Results: `build/effect-handoff-enet-final-report` and
+`build/effect-handoff-enet-final.log`. An earlier redundant combined run was
+stopped; only the completed final run counts here.
+
+The real default-backend ENet guard also passes: incomplete observation cannot
+prepare effects or high scores, publish a receipt or write the profile; stale
+effect traffic is ignored and ineligible current traffic closes safely.
+Results: `build/effect-handoff-guard-report`/`build/effect-handoff-guard.log`.
+This is 22 focused Godot cases total. All three Windows shutdown probes exit 0
+(`build/effect-handoff-shutdown`); formatting/lint for eight changed GDScript
+files and `git diff --check` pass. Rust was unchanged and its tests/Clippy were
+not repeated. No Linux/package/APK/physical-phone/internet verification is claimed.
+
+This handoff work is uncommitted. The live original-order entry is wired, but
+successful naturally won campaign/independent-process journeys remain pending.
+Credits, approved wrap reward and next-episode loading still follow the held
+post-high-score checkpoint. Banner IDs are safely in Game's pending queue;
+`network_level._ach_start/_ach_tick` still intentionally skip local achievement
+tracking, so the next network-level presentation must explicitly play pending
+banners without reactivating those local hooks. This playback is not claimed as
+implemented by the queue transfer here.
