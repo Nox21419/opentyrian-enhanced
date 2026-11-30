@@ -21,6 +21,38 @@ thread_local! {
     static TRACKER: RefCell<Option<AchievementTracker>> = const { RefCell::new(None) };
 }
 
+/// Persisted cache fields only; runtime run/death/clock state is not evidence.
+pub(crate) fn network_cache_snapshot() -> Option<Vec<u8>> {
+    TRACKER.with(|cell| {
+        cell.borrow().as_ref().map(|tracker| {
+            let mut block = AchievementBlock { unlocked: tracker.unlocked, ..Default::default() };
+            block.set_counters(&tracker.lifetime());
+            block.write()
+        })
+    })
+}
+
+pub(crate) fn network_profile_cache(bytes: Option<&[u8]>) -> Vec<u8> {
+    let source = bytes
+        .and_then(|bytes| OtDat::parse(bytes).ok())
+        .and_then(|dat| dat.section(b"GAME").and_then(AchievementBlock::at_exact_position))
+        .unwrap_or_default();
+    let mut canonical = AchievementBlock { unlocked: source.unlocked, ..Default::default() };
+    canonical.set_counters(&source.counters());
+    canonical.write()
+}
+
+pub(crate) fn network_install_cache(bytes: &[u8]) {
+    // Called only after the strict proposal has been written successfully.
+    let block = AchievementBlock::parse(&network_profile_cache(Some(bytes))).unwrap();
+    TRACKER.with(|cell| {
+        if let Some(tracker) = cell.borrow_mut().as_mut() {
+            tracker.unlocked = block.unlocked;
+            tracker.set_lifetime(&block.counters());
+        }
+    });
+}
+
 /// Unlocks and lifetime counters of the GAME section (`JE_loadConfiguration`,
 /// OTYE block then OTY2 / OTY3 extensions); `None` if the file has none.
 fn block_from_dat(path: &str) -> Option<AchievementBlock> {

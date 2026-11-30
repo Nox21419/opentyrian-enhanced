@@ -3831,7 +3831,80 @@ Clippy gate. The earlier full-suite Windows math/CRLF limitations above remain;
 the full suite was not repeated for this observer change. No exported Linux
 package gate, APK handover, physical-phone or internet validation is claimed.
 
-This observer work is uncommitted. It does not read/write profiles, apply awards,
+The observer work is pushed as `e4c5bea`. It does not read/write profiles, apply awards,
 queue banners or release the existing held ending checkpoint. Next document and
 implement isolated persistence/cache coordination and per-peer effect receipts,
 using the verified context before the high-score stage in the original order.
+
+### Detached episode-profile persistence plan (2026-11-30)
+
+Implement a separate owned transaction, not yet called by the live ending owner.
+It accepts explicit episode context and an absolute profile path; the future live
+caller must obtain that context from the verified session observer. Snapshot the
+whole file (missing is distinct from read failure), run the strict pure proposal,
+and snapshot the local achievement cache. If that cache exists, require its
+persisted flags/counters to match the source profile; reject unsaved differences
+rather than replacing either source. Do not use cached run fields as evidence.
+An absent cache remains absent. This first writer intentionally requires a clean
+cache baseline; the later live owner must reconcile unsaved local progress before
+preparing, rather than silently discarding it or flushing an unrelated path.
+
+At commit, recheck cache and source bytes, exclusively create an adjacent unique
+temporary file, write/flush/sync it, recheck the source, and replace by same-folder
+rename. Clean up only that transaction's temporary file on failure. No repair,
+truncate-in-place, backup replacement or fallback write is allowed. Distinguish
+missing/unreadable/corrupt/oversize input. On success refresh only flags and
+persisted counters in an existing tracker, preserving its runtime state; on any
+failure leave cache unchanged. Same-object retries must not write or unlock twice
+and must reject an externally changed output. The file check protects cooperative
+in-process writers; it is not an operating-system compare-and-swap against a
+separate process racing the final check/rename, nor a directory-fsync guarantee.
+
+Expose this transaction through a detached RefCounted native bridge, with errors
+and an owned success receipt (source/output digests and newly unlocked IDs), and
+test real temporary files, existing/missing inputs, byte preservation, conflicts,
+write failures, idempotence and cache synchronization followed by ordinary save.
+No Game metadata, banner queue, live ending order or network packets change.
+After this foundation, add verified live context ownership, cache reconciliation,
+source-bound per-peer effect receipts and banner ownership before releasing the
+held checkpoint. No subset of live episode effects is enabled by this step.
+
+### Detached episode-profile persistence evidence (2026-11-30)
+
+`TyrianNetworkEpisodeProfile` implements the detached prepare/commit/receipt
+boundary in `network_episode_profile.rs`. Its explicit context parser accepts
+only correctly typed bounded integer/bool values. Receipts are unavailable before
+commit, on error, or when the committed file no longer matches; returned values
+are owned, including new IDs and the two `Completed` strings. Same-object retries
+leave any newer legitimate cache progress intact. An absent tracker is not
+created. Existing cache state is refreshed only after successful replacement,
+through the maintained persisted-counter setter; no run-start/tick/award hook is
+called on that tracker.
+
+Four Rust file-transaction tests pass, including signed unknown-section and GAME
+prefix preservation, competing prepared writers, deletion/oversize/directory
+inputs, and Windows denied replacement with unchanged source, no cache creation
+and removal of the owned temporary file. The seven pure completion proposal
+tests and six existing bridge achievement/import/save/BMP tests also pass (17
+targeted Rust cases). The native check/release build and Rust formatting pass.
+
+Six new gdUnit cases and all seven maintained lifetime-achievement cases pass
+with actual exit 0 and zero errors/failures/orphans. They cover missing/existing
+profiles, no write during preparation, repeated commits/new-object idempotence,
+ordinary quit retaining the new awards, newer cached unlocks surviving retries,
+unsaved/changed cache, changed source/output, malformed context/profile and a
+missing-parent write failure. Evidence is in `build/episode-profile-report` and
+`build/episode-profile-test.log`. Windows startup/idle/active shutdown checks all
+exit 0 (`build/episode-profile-shutdown`). GDScript format/lint and
+`git diff --check` pass. Strict bridge Clippy stops in unchanged sim/render
+dependencies (`destruct_config.rs`, `destruct.rs`, `events.rs`, `palette.rs`);
+no complete strict Clippy pass is claimed. The existing Windows full-suite and
+unavailable Linux/physical-phone/internet limitations above remain.
+
+This foundation is uncommitted and has no live ending caller. It intentionally
+rejects an unsaved cache rather than resolving that state. The next step must
+document and implement cache reconciliation with verified session ownership,
+then source-bound peer effect receipts and owned banners in original order
+before high scores; the held ending checkpoint remains held. The disk receipt
+alone is not proof that an entire network episode was observed or that the peer
+has applied its effects. No frontend or gameplay behavior changes here.
