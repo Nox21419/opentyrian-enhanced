@@ -26,6 +26,7 @@ mod hud;
 mod midi;
 mod modern_explosions;
 mod modes_api;
+mod network_episode_observer;
 mod network_fingerprint;
 mod network_load;
 pub(crate) mod playfield;

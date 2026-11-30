@@ -3744,8 +3744,94 @@ not installed, so no Linux rerun is claimed. Strict library/test Clippy reports
 none for `episode_completion.rs`. The Cargo workspace metadata warning is also
 reported, not suppressed. Rust formatting and `git diff --check` pass.
 
-The committed live-owner baseline is `f405c68`; this proposal work is uncommitted.
+The committed live-owner baseline is `f405c68`; the proposal was subsequently
+pushed as `cc6e619` (see the observer plan below).
 Next supply verified session-owned run context and persistence/cache coordination,
 then bind completion effects and per-peer receipts before the high-score stage.
 The live black checkpoint remains held; no achievements are guessed, no subset
 of episode awards is silently applied, and no later ending effect is skipped.
+
+### Session episode-observer implementation plan (2026-11-30)
+
+The isolated proposal is pushed as `cc6e619`. The original tracker counts an
+alive-to-dead transition for either co-op player after each tick, resets those
+level deaths at level start, and folds them into episode deaths only when the
+original level-completion predicate succeeds (a player remains alive or the
+source bonus-level flag is set). Its episode context resets on a different
+episode at that successful boundary. Any of the eight mutator bits on a
+completed level marks the run. The final result's bonus/warp flag is not that
+source flag. Failed normal levels do not provide an episode-completion context.
+
+Add an independent narrow Rust observer for precisely these fields. Do not run
+the entire achievement tracker: unrelated cash/score/timer calculations and
+unlock queues are unnecessary for this context and must not become new network
+side effects. Compare the narrow observer to the maintained tracker in controlled
+lifecycle fixtures. Read `&Sim` only, observe every executed tick exactly once,
+and retain history across supported same-episode native adoption. Reject missing
+tick-zero starts, gaps, duplicate observations, identity/episode/mutator changes,
+premature finishes and unsupported modes. Failed history stays unusable.
+
+Expose an owned RefCounted bridge object retaining only an instance ID, not a
+native-node owner or process-global tracker. Seal completion at the final
+post-presentation boundary against the native diagnostic. The backend creates
+it at initial activation, observes only successful advances, finishes before
+capturing the final result, rebinds only after completed adoption validation and
+clears it on stop/failure. An episode-context getter additionally requires the
+committed ending and unchanged final result/native state. Pause/resume keeps the
+same observer; stalls/render repeats never count as ticks. No files, profile
+cache, banners, unlocks or gameplay RNG are changed. Verify exact rule equivalence,
+death/respawn/bonus handling, independent peers, adoption, fail-closed coverage
+and unchanged core/RNG before considering persistence and effect receipts.
+
+Coverage errors invalidate the award context and are exposed separately; they
+must not become a new gameplay/continuation rule. In particular, existing tests
+deliberately route a normally failed level into controlled successful campaign
+candidates. Such history cannot authorize episode awards, but the observer must
+not alter the already-scoped continuation loader. Missing bridge support remains
+a native-build compatibility error. Ordinary valid observations stay read-only.
+
+### Session episode-observer evidence (2026-11-30)
+
+The narrow `tyrian-sim::episode_observer::EpisodeObserver` and owned
+`TyrianNetworkEpisodeObserver` bridge are implemented. The gameplay backend starts
+tracking at tick zero, observes each executed tick, seals the final presented
+level, and retains eligible history across validated same-episode adoption.
+`episode_run_context` additionally requires the committed episode-ending decision
+and matching result/configuration/native diagnostic. Coverage failure is separate
+from the gameplay error path; stop/failure discards the session observer.
+
+Six Rust observer tests pass: real tick/core/both-generator invariance, original
+tracker equivalence across deaths/respawns/two levels/episodes/mutators, source
+bonus versus result bonus, gaps/duplicates/identity/start coverage, unsupported
+history, and full-width cash without unrelated score arithmetic. The seven
+isolated completion proposal tests, 56 maintained achievement tests and four
+network-continuation tests also pass (73 targeted Rust cases total). Native
+`cargo check`, the Windows release build and Rust formatting pass. The rebuilt
+DLL was copied before starting Godot tests.
+
+The final Godot observer suite passes both cases, including a naturally completed
+source-bonus level, idempotent finish, unchanged diagnostic, rejected final-state
+mutation and invalid observation lifecycles. All six existing gameplay ENet
+cases pass. The focused runner-adoption ENet case passes with new assertions:
+both peers retain healthy observation through real ticks and pause/resume,
+ordinary GAMEOVER gives no successful context, and the controlled successful
+continuation invalidates award history without blocking loading, matching ticks
+or later pause/resume. Final runs report zero errors, failures and orphans and
+actual process exit 0. Reports/logs are under `build/observer-final-report`,
+`build/observer-enet-report`, `build/observer-final.log` and
+`build/observer-enet.log`. All three Windows startup/idle/active shutdown probes
+exit 0 (`build/observer-shutdown`). GDScript formatting/lint and
+`git diff --check` pass.
+
+Strict combined sim/bridge library/test Clippy remains blocked by
+`needless_range_loop` diagnostics in unchanged `achievements.rs`, `destruct.rs`,
+`destruct_config.rs`, `events.rs` and the render dependency's `palette.rs`;
+no diagnostic names either new observer file. This is not a successful full
+Clippy gate. The earlier full-suite Windows math/CRLF limitations above remain;
+the full suite was not repeated for this observer change. No exported Linux
+package gate, APK handover, physical-phone or internet validation is claimed.
+
+This observer work is uncommitted. It does not read/write profiles, apply awards,
+queue banners or release the existing held ending checkpoint. Next document and
+implement isolated persistence/cache coordination and per-peer effect receipts,
+using the verified context before the high-score stage in the original order.

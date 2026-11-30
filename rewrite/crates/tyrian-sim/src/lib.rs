@@ -57,6 +57,7 @@ pub mod dev;
 pub mod endless;
 pub mod enemies;
 pub mod episode_completion;
+pub mod episode_observer;
 pub mod events;
 pub mod explosions;
 pub mod f32ops;

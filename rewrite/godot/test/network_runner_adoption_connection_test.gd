@@ -10,6 +10,11 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 	var views: Array = pair[1]
 	var originals := [peers[0].simulation_for_view(), peers[1].simulation_for_view()]
 	for peer in peers:
+		assert_object(peer.get("_episode_observer")).is_not_null()
+		assert_str(peer.episode_observer_error()).is_empty()
+		# Every real tick, including pause/resume, was covered; ordinary GAMEOVER
+		# still supplies no successful episode context.
+		assert_dict(peer.get("_episode_observer").context(peer.simulation_for_view())).is_empty()
 		peer.set("_campaign_cursor", LevelCandidateFixture.new())
 	assert_bool(peers[0].propose_continuation()).is_true()
 	await _wait_decision(func(): return peers[0].continuation_sequence() == 1 and peers[1].continuation_sequence() == 1)
@@ -40,6 +45,11 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 	assert_bool(peers[1].views_ready()).is_true()  # Still the old view barrier.
 	views[1]._detach()
 	assert_bool(peers[1].adopt_next_level()).is_true()
+	# This fixture routes GAMEOVER into a controlled successful candidate.
+	# Its incomplete award history must not interrupt the existing loader.
+	for peer in peers:
+		assert_str(peer.episode_observer_error()).is_not_empty()
+		assert_dict(peer.episode_run_context()).is_empty()
 	assert_bool(is_instance_valid(originals[1])).is_false()
 	var second := View.new()
 	assert_bool(second.bind(peers[1])).is_true()

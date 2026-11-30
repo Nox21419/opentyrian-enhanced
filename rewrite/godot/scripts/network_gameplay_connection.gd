@@ -21,6 +21,8 @@ const EpisodeScore := preload("res://scripts/network_episode_score.gd")
 const HighScoreConnection := preload("res://scripts/network_high_score_connection.gd")
 const HighScoreWire := preload("res://scripts/network_high_score_wire.gd")
 var _high_scores := HighScoreConnection.new()
+var _episode_observer: RefCounted
+var _episode_observer_failure := ""
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -52,6 +54,8 @@ func _ready() -> void:
 
 
 func stop() -> void:
+	_episode_observer = null
+	_episode_observer_failure = ""
 	_clear_stories(true)
 	_active_context.clear()
 	_active_request.clear()
@@ -130,6 +134,9 @@ func advance() -> bool:
 	var advanced: bool = _runner.advance()
 	if not _runner.error.is_empty():
 		return _fail(_runner.error)
+	if advanced and _episode_observer != null and _episode_observer_failure.is_empty():
+		if not _episode_observer.observe_tick(simulation_for_view()):
+			_episode_observer_failure = _episode_observer.get_error()
 	return advanced
 
 
@@ -215,6 +222,7 @@ func adopt_next_level() -> bool:
 		return _fail(_pending_preparation.error)
 	if not _level_load.loaded(request.digest, _pending_preparation.preview_digest(), Time.get_ticks_msec()):
 		return _fail(_level_load.error)
+	_begin_episode_observation(native)
 	var previous: RefCounted = _preparation
 	_runner.stop()
 	_runner = runner
@@ -846,6 +854,9 @@ func note_level_result(presented_tick: int, level_name: String, elapsed_seconds:
 	if not views_ready() or not _completion_context():
 		return false
 	var native := simulation_for_view()
+	if _episode_observer != null and _episode_observer_failure.is_empty():
+		if not _episode_observer.finish_level(native):
+			_episode_observer_failure = _episode_observer.get_error()
 	if not _level_result.capture(native, configuration(), level_name, presented_tick, not _active_request.is_empty()):
 		return _fail(_level_result.error)
 	var record := _level_result.record()
@@ -856,6 +867,40 @@ func note_level_result(presented_tick: int, level_name: String, elapsed_seconds:
 
 func completion_agreed() -> bool:
 	return running() and _completion.agreed()
+
+
+func _begin_episode_observation(native: Node) -> void:
+	if _episode_observer != null and _episode_observer_failure.is_empty():
+		if not _episode_observer.begin_level(native):
+			_episode_observer_failure = _episode_observer.get_error()
+
+
+func episode_observer_error() -> String:
+	return _episode_observer_failure
+
+
+## Award eligibility only; this does not apply an effect or read a profile.
+func episode_run_context(sequence := 1) -> Dictionary:
+	if _episode_observer == null or not _episode_observer_failure.is_empty():
+		return {}
+	if not _verify_continuation_state() or committed_continuation(sequence).get("kind") != "episode_end":
+		return {}
+	var context: Dictionary = _episode_observer.context(simulation_for_view())
+	if context.is_empty():
+		_episode_observer_failure = _episode_observer.get_error()
+		return {}
+	var record := _level_result.record()
+	if (
+		context.core != record.core
+		or context.tick != record.tick
+		or context.finished_episode != configuration().episode
+		or context.mutators != configuration().mutators
+	):
+		_episode_observer_failure = "episode_observer_result_changed"
+		return {}
+	context["source_result"] = record.digest
+	context["source_configuration"] = record.config
+	return context
 
 
 func result_for_view() -> RefCounted:
@@ -950,6 +995,11 @@ func _changed() -> void:
 		):
 			_fail(_runner.error)
 			return
+		if not ClassDB.class_exists("TyrianNetworkEpisodeObserver"):
+			_fail("native_rebuild_required")
+			return
+		_episode_observer = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
+		_begin_episode_observation(_preparation.get("_preview"))
 		_activated = true
 		_pause = PauseController.new()
 		if not _pause.configure(context.session, context.epoch, context.player, configuration().input_delay):
@@ -1188,6 +1238,8 @@ func _receive_story(packet: PackedByteArray) -> void:
 
 
 func _fail(reason: String) -> bool:
+	_episode_observer = null
+	_episode_observer_failure = ""
 	_clear_stories(true)
 	_active_context.clear()
 	_active_request.clear()
