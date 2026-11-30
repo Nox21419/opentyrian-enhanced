@@ -604,7 +604,7 @@ func _enter_name(score: int, p: int, two_p: bool, timed: bool, muts: int, mult: 
 		Music.play_song(Music.SONG_HIGH_SCORES)
 	var flash := 8 * 16 + 10
 	var fadein := true
-	_name_text = ""
+	_name_text = _name_initial_text()
 	var cancel := false
 	if timed:
 		vga.load_pic(VGA_SCREEN, 13, false)
@@ -681,13 +681,17 @@ func _enter_name(score: int, p: int, two_p: bool, timed: bool, muts: int, mult: 
 					# highscore.c:475-482: fade between JE_mouseStart and JE_mouseReplace.
 					await fade_palette_over_pointer(15)
 					fadein = false
-				_name_ready = true
+				if not _name_ready:
+					_name_ready = true
+					_name_entry_ready()
 				if Capture.active:
 					_name_keys.append(TyrianControls.ACCEPT)
 				await wait_units(1)
 				if not _name_keys.is_empty() or _click.x >= 0 or _name_redraw:
 					got = true
 					break
+		if not _story_alive():
+			break
 		if not Music.is_playing():
 			Music.play_song(Music.SONG_ZANAC)
 		if _click.x >= 0:
@@ -718,6 +722,7 @@ func _enter_name(score: int, p: int, two_p: bool, timed: bool, muts: int, mult: 
 					and _name_text.length() < HIGH_SCORE_NAME_MAX
 				):
 					_name_text += up
+		_name_changed()
 		_name_keys.clear()
 	_hide_name_keyboard()
 	_name_ready = false
@@ -725,6 +730,19 @@ func _enter_name(score: int, p: int, two_p: bool, timed: bool, muts: int, mult: 
 	name_entry = false
 	mouse_cursor = false
 	return {"name": _name_text, "cancel": cancel}
+
+
+## Presentation adapters may observe input without changing local ownership.
+func _name_entry_ready() -> void:
+	pass
+
+
+func _name_initial_text() -> String:
+	return ""
+
+
+func _name_changed() -> void:
+	pass
 
 
 ## Table after the entry: "High Scores", episode (or battle), the

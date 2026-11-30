@@ -3481,3 +3481,60 @@ providers/hooks, then give the session its live high-score presentation owner.
 Achievements, credits, the approved wrap reward and next-episode adoption remain
 pending. No second commit, APK, physical-phone or exported-package gate is
 claimed by this backend step.
+
+### Original network name-entry implementation plan (2026-11-27)
+
+The backend step above is pushed as `97f9b72`. Work on the approved name-entry
+screen first; defer the table renderer and session scene transition until this
+screen is reviewable. Add no-op readiness/text notifications to the original
+name routine, retaining its local defaults, layout, fades, input, character
+filter and keyboard behavior. Permit the network subclass to delegate original
+name input only for its host. The guest mirrors bounded coordinator text and
+uses the existing original-font host-wait prompt; it never opens a keyboard or
+submits a name. A detached adapter binds a verified name-stage snapshot and
+forwards readiness/edits/submission to the live backend. It completes only when
+the backend exposes the matching next table stage. Releasing it cancels input,
+keyboard and render coroutines and disconnects backend callbacks. Compare its
+host framebuffer to the original routine, exercise host/guest input, cancel,
+delayed readiness and stale callbacks, and verify local behavior is unchanged.
+
+### Original name-entry view evidence (2026-11-27, working tree)
+
+`network_high_score_name_view.gd` now binds one verified backend name stage.
+It reuses `_enter_name`, including the original fonts, artwork, palette/fade,
+cursor, character filter, Yes/No regions and host keyboard/gamepad/mouse paths.
+The base routine's new initial-text/readiness/text hooks retain empty/no-op
+local defaults. Network story input remains blocked unless this name adapter
+explicitly enables host input. Guest text comes from backend snapshots; the
+guest neither submits nor opens a keyboard and sees the existing original-font
+host-wait prompt. A late-opening view starts with the current mirrored text.
+
+The host forwards the original confirmation/cancellation result and holds the
+view until the backend exposes the matching persisted table stage. Both roles
+clear name/cursor/keyboard state at that boundary. Release disconnects callbacks
+and stops fades/rendering; an original-loop liveness guard avoids continuing
+after cancellation. No table renderer or live session scene transition is added
+in this screen-sized step. Its completion signal is the future table owner's
+handoff, not permission to skip the remaining ending effects.
+
+Final checks passed with actual process exit 0: 17 view/input/story/ending-score
+cases, the focused ENet name-view case, and startup/idle/active-audio shutdown
+probes. The ENet case uses normal firing inputs, a natural terminal result and
+the controlled ending candidate: host typing and confirmation precede the guest
+view, the file stays unchanged until guest readiness, then both views receive
+the same table stage and retain matching native diagnostics. This is not a
+naturally completed episode, APK or physical-phone verification.
+
+Host pixels match the maintained original routine. Guest checks preserve the
+original upper screen and palette while mirrored text changes; the isolated
+guest run was also visually inspected with full original artwork and the wait
+prompt. A sequential-suite guest capture was incomplete even for its original
+reference, so it is not claimed as visual evidence; the cross-test rendering
+interference is not diagnosed here. The isolated capture is under ignored
+`build/network-name-guest-isolated.png`. An expanded cleanup assertion initially
+found delayed name-state teardown; final code clears that state immediately and
+the final suite passes. Headless virtual-keyboard warnings in the unchanged
+Android input tests reflect the unavailable display feature, not phone testing.
+All five changed/new GDScript files pass formatting/lint, and `git diff --check`
+passes. The backend commit is `97f9b72`; this screen work remains uncommitted.
+Next implement the original table view, then the live session presentation owner.

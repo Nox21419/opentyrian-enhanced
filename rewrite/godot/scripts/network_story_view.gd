@@ -161,8 +161,13 @@ func _input(event: InputEvent) -> void:
 		super._input(event)
 
 
-func _unhandled_input(_event: InputEvent) -> void:
-	pass  # Local campaign/name-entry handlers never own this view.
+func _unhandled_input(event: InputEvent) -> void:
+	if _network_name_input_enabled():
+		super._unhandled_input(event)
+
+
+func _network_name_input_enabled() -> bool:
+	return false
 
 
 func _any_button() -> bool:
