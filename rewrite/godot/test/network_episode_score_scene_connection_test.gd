@@ -14,12 +14,21 @@ class FastEnding:
 
 class EndingScenes:
 	extends SceneFixtures.Scenes
+	var high_score_factory: Callable
 
 	func change(path: String, prepare: Callable) -> Node:
-		if path != SessionDriver.ENDING_SCENE:
+		if path not in [SessionDriver.ENDING_SCENE, SessionDriver.HIGH_SCORES_SCENE]:
 			return super.change(path, prepare)
 		paths.append(path)
-		var scene := FastEnding.new()
+		var scene: Node
+		if path == SessionDriver.ENDING_SCENE:
+			scene = FastEnding.new()
+		else:
+			scene = (
+				high_score_factory.call()
+				if high_score_factory.is_valid()
+				else load("res://scripts/network_high_score_owner.gd").new()
+			)
 		scene.scene_file_path = path
 		if prepare.is_valid() and not prepare.call(scene):
 			scene.free()
@@ -38,6 +47,8 @@ func _track_ending(scene: Node) -> void:
 
 
 func test_live_ending_owners_hold_agreed_black_checkpoint_and_both_leave_cleanly() -> void:
+	var score_path: String = preload("res://scripts/high_scores.gd").SCORES_PATH
+	var score_hash := FileAccess.get_sha256(score_path) if FileAccess.file_exists(score_path) else "missing"
 	var pair := await _terminal_pair(true)
 	if pair.is_empty():
 		return
@@ -89,6 +100,9 @@ func test_live_ending_owners_hold_agreed_black_checkpoint_and_both_leave_cleanly
 			func(): return peers[0].story_committed_page(1) == page and peers[1].story_committed_page(1) == page
 		)
 	await _wait_decision(func(): return drivers[0].ending_checkpoint() and drivers[1].ending_checkpoint())
+	assert_str(FileAccess.get_sha256(score_path) if FileAccess.file_exists(score_path) else "missing").is_equal(
+		score_hash
+	)
 	for i in 2:
 		assert_bool(peers[i].running()).is_true()
 		assert_object(peers[i].simulation_for_view()).is_same(old[i])
@@ -96,9 +110,10 @@ func test_live_ending_owners_hold_agreed_black_checkpoint_and_both_leave_cleanly
 		assert_str(peers[i].diagnostic_digest()).is_equal(diagnostic)
 		assert_dict(peers[i].next_level_request()).is_empty()
 		assert_bool(peers[i].episode_end_plan().effects.applied).is_false()
-		assert_str(scenes[i].current.scene_file_path).is_equal(SessionDriver.ENDING_SCENE)
+		assert_str(scenes[i].current.scene_file_path).is_equal(SessionDriver.HIGH_SCORES_SCENE)
 		assert_bool(scenes[i].current.get("_released")).is_false()
 		assert_int(scenes[i].paths.count(SessionDriver.ENDING_SCENE)).is_equal(1)
+		assert_int(scenes[i].paths.count(SessionDriver.HIGH_SCORES_SCENE)).is_equal(1)
 	# Back on the guest leaves the checkpoint; disconnect cleanup returns the host.
 	scenes[1].current._input(TyrianControls.key_event(KEY_ESCAPE))
 	await _wait_decision(func(): return not drivers[0].continuing and not drivers[1].continuing)

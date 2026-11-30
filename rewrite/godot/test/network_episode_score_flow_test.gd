@@ -21,6 +21,13 @@ func test_live_ending_holds_owner_and_backend_after_both_finishes_without_loadin
 	assert_bool(session.ending_checkpoint()).is_false()
 	session.backend.story_done = true
 	_drive(session)
+	assert_bool(owner.released).is_true()
+	owner = _current
+	assert_str(owner.scene_file_path).is_equal(Session.HIGH_SCORES_SCENE)
+	assert_bool(session.ending_checkpoint()).is_false()
+	owner.completed.emit()
+	session.backend.high_scores_done = true
+	_drive(session)
 	assert_bool(session.ending_checkpoint()).is_true()
 	assert_bool(owner.released).is_false()
 	assert_bool(session.backend.running()).is_true()
@@ -28,7 +35,7 @@ func test_live_ending_holds_owner_and_backend_after_both_finishes_without_loadin
 	assert_int(session.backend.load_requests).is_equal(0)
 	assert_bool(session.can_ready()).is_false()
 	assert_bool(session.can_start()).is_false()
-	assert_str(session.last_player_exit).is_equal("episode_score_agreed")
+	assert_str(session.last_player_exit).is_equal("episode_high_scores_agreed")
 	_drive(session)
 	assert_object(_current).is_same(owner)
 
@@ -39,6 +46,7 @@ func test_ending_checkpoint_leave_and_stale_callbacks_use_deferred_cleanup() -> 
 	owner.completed.emit()
 	session.backend.story_done = true
 	_drive(session)
+	owner = _current
 	owner.failed.emit("left_ending")
 	assert_bool(is_instance_valid(session.backend)).is_true()
 	await get_tree().process_frame
@@ -84,3 +92,8 @@ func test_host_arcade_start_can_route_second_decision_to_the_ending_owner() -> v
 	assert_str(_current.scene_file_path).is_equal(Session.ENDING_SCENE)
 	assert_int(session.get("_story_sequence")).is_equal(2)
 	assert_int(session.backend.load_requests).is_equal(0)
+	_current.completed.emit()
+	session.backend.story_done = true
+	_drive(session)
+	assert_str(_current.scene_file_path).is_equal(Session.HIGH_SCORES_SCENE)
+	assert_int(session.get("_story_sequence")).is_equal(2)

@@ -3598,3 +3598,64 @@ live session presentation owner across name/table/done stages, preserving both
 view/fade barriers and the held checkpoint for later achievements, credits,
 approved reward and episode adoption. No APK/build handover, physical-phone or
 exported Linux package gate is claimed by this source-only table step.
+
+### Live high-score ownership implementation plan (2026-11-30)
+
+The table adapter is pushed as `435638e`. Add one session-owned presentation
+scene after both original ending-score finishes. Bind it to the verified ending
+source and use the existing backend as the sole stage authority. It creates
+only the agreed original name/table view, validates completion lineage, releases
+each view after its own completion/fade, and defers transitions to avoid signal
+reentrancy. No-qualification goes directly to the original black surface. At
+done, local readiness/finish is sent only after the last local view is released;
+both-finish agreement leaves the live owner/backend/native runner at the held
+checkpoint for subsequent ending effects. Keep Back/disconnect/focus/replacement
+cleanup, generation guards and host-only persistence. Test full real ENet/session
+drivers, two qualifying names, no-qualification, cancellation and late callbacks;
+check actual files and unchanged native state. Do not apply achievements, credits,
+reward or next-episode loading in this ownership step.
+
+### Live name/table ownership evidence (2026-11-30, working tree)
+
+`network_high_score_owner.gd` and its scene now own the approved name/table
+sequence. After both original ending-score presentations finish, the Android
+session releases that score owner and opens the high-score owner. It binds the
+verified ending digest, prepares the backend, creates only the current agreed
+name/table view, checks child completion lineage and releases the old child
+before deferring the next view. A table's final fade completes before that local
+child reports completion; the following view/done stage still has its own peer
+readiness barrier. Empty qualification goes straight to the existing black
+surface. Done readiness/finish is sent only after the last child is released.
+
+Only both backend finishes plus local owner completion move the session to
+`ENDING_WAIT`, now reported as `episode_high_scores_agreed`. The owner, backend
+and original native runner remain held there. Back, disconnect, focus loss and
+external scene replacement retain the existing deferred cleanup/generation
+guards. The host alone creates a profile writer. No local campaign hooks or
+additional ending effects are invoked; the detached ledger remains a pending
+ledger rather than a claim that achievements, credits or rewards were applied.
+
+Validation passed with actual process exit 0 and zero failures/errors/orphans:
+
+- Eighteen owner/campaign/ending-flow cases cover child release before the next
+  stage, delayed peer completion, black held output, invalid lineage, stale
+  generations/callbacks, actual scene instantiation, both decision slots, focus
+  loss and replacement handling. Earlier ending-flow assertions were updated
+  to expect the new high-score owner rather than a score-only checkpoint.
+- Two real ENet/session-driver journeys cover no qualification and both
+  qualifying player names through the original views. Both reach the retained
+  owner exactly once, keep the same native object/tick/diagnostic, do not offer
+  another level load, and leave to the lobby cleanly with the old native freed.
+  The qualifying path reads back both host-saved names and proves the guest has
+  no writer. The no-qualification journey was repeated with a file-hash sentinel
+  and leaves the score file unchanged. These are normal firing/native-terminal
+  fixtures with a controlled ending route and accelerated view waits, not a
+  naturally won campaign, wall-clock animation or physical-phone verification.
+- Startup, idle and active-audio shutdown probes each exit 0 without errors or
+  leaks. Seven affected GDScript files pass formatting/lint; `git diff --check`
+  passes. No native rebuild, APK or exported Linux package gate is claimed.
+
+The table-view commit is `435638e`; this live ownership work is uncommitted.
+Next implement session-owned Completed names/episode-achievement effects and
+their per-peer receipts before allowing the held checkpoint to advance toward
+credits, the already approved wrap reward and next-episode loading.

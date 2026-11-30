@@ -15,7 +15,8 @@ const LOBBY_SCENE := "res://scenes/network_lobby.tscn"
 const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
 const STORY_SCENE := "res://scenes/network_story_owner.tscn"
 const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
-enum Progress { NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT }
+const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
+enum Progress { NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES }
 
 var lobby := Lobby.new()
 var selected_episode := 0
@@ -447,7 +448,14 @@ func _drive_progress() -> void:
 		and current != null
 		and (
 			current.scene_file_path
-			not in [ARCADE_SCENE, LOBBY_SCENE, STORY_SCENE, ENDING_SCENE, "res://scenes/network_options.tscn"]
+			not in [
+				ARCADE_SCENE,
+				LOBBY_SCENE,
+				STORY_SCENE,
+				ENDING_SCENE,
+				HIGH_SCORES_SCENE,
+				"res://scenes/network_options.tscn"
+			]
 		)
 	):
 		stop()
@@ -484,19 +492,23 @@ func _drive_progress() -> void:
 				return
 			_progress_candidate = backend.committed_continuation(2)
 			_route_candidate(2)
-		Progress.STORY, Progress.ENDING_WAIT:
+		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES:
 			if not is_instance_valid(_story_scene) or current != _story_scene:
 				stop()
 				last_player_exit = "continuation_scene_replaced"
 				return
 			if _progress == Progress.STORY and _story_done and backend.story_complete(_story_sequence):
 				var next := _story_after
-				if next == Progress.ENDING_WAIT:
-					_progress = next
-					last_player_exit = "episode_score_agreed"
+				if next == Progress.HIGH_SCORES:
+					var sequence := _story_sequence
+					_release_story()
+					_open_high_scores(sequence)
 				else:
 					_release_story()
 					_enter_progress(next)
+			elif _progress == Progress.HIGH_SCORES and _story_done and backend.high_scores_complete():
+				_progress = Progress.ENDING_WAIT
+				last_player_exit = "episode_high_scores_agreed"
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:
@@ -522,7 +534,7 @@ func _route_candidate(sequence: int) -> void:
 		if not script is Dictionary or script.get("stop") != "episode_end":
 			_end_progress("unsupported_continuation_ending")
 		else:
-			_open_story(sequence, Progress.ENDING_WAIT, ENDING_SCENE)
+			_open_story(sequence, Progress.HIGH_SCORES, ENDING_SCENE)
 		return
 	if kind not in ["shop", "level"] or (sequence == 2 and kind != "level") or not script is Dictionary:
 		_end_progress("unsupported_continuation_route")
@@ -543,6 +555,14 @@ func _route_candidate(sequence: int) -> void:
 
 func ending_checkpoint() -> bool:
 	return continuing and _progress == Progress.ENDING_WAIT
+
+
+func _open_high_scores(sequence: int) -> void:
+	_progress = Progress.HIGH_SCORES
+	_story_sequence = sequence
+	_story_done = false
+	if scene_change.call(HIGH_SCORES_SCENE, _prepare_story) == null:
+		_end_progress("high_score_scene_failed")
 
 
 func _open_story(sequence: int, next: int, path: String) -> void:

@@ -23,6 +23,10 @@ class Backend:
 	var load_requests := 0
 	var metadata := {}
 	var story_done := false
+	var high_scores_done := false
+
+	func high_scores_complete() -> bool:
+		return high_scores_done
 
 	func story_complete(_sequence: int) -> bool:
 		return story_done
@@ -342,3 +346,35 @@ func test_external_scene_replacement_is_preserved_when_story_fails() -> void:
 	assert_bool(story.released).is_true()
 	assert_object(session.backend).is_null()
 	assert_str(_current.scene_file_path).is_equal("res://scenes/title.tscn")
+
+
+func test_ending_routes_high_score_owner_then_holds_until_both_finish_and_cleans_focus_loss() -> void:
+	var session := _session(true)
+	assert_bool(session.continue_player(_current)).is_true()
+	_drive(session)
+	session.backend.sequence = 1
+	session.backend.kind = "episode_end"
+	session.backend.metadata = {"stop": "episode_end"}
+	_drive(session)
+	var score: Node = _current
+	assert_str(score.scene_file_path).is_equal(Session.ENDING_SCENE)
+	score.completed.emit()
+	session.backend.story_done = true
+	_drive(session)
+	assert_bool(score.released).is_true()
+	var high_scores: Node = _current
+	assert_str(high_scores.scene_file_path).is_equal(Session.HIGH_SCORES_SCENE)
+	high_scores.completed.emit()
+	_drive(session)
+	assert_bool(session.ending_checkpoint()).is_false()
+	session.backend.high_scores_done = true
+	_drive(session)
+	assert_bool(session.ending_checkpoint()).is_true()
+	assert_str(session.last_player_exit).is_equal("episode_high_scores_agreed")
+	score.failed.emit("stale_score_failure")
+	await get_tree().process_frame
+	assert_bool(session.backend.running()).is_true()
+	session._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await get_tree().process_frame
+	assert_bool(high_scores.released).is_true()
+	assert_object(session.backend).is_null()
