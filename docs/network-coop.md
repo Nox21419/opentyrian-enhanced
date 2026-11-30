@@ -3659,3 +3659,93 @@ The table-view commit is `435638e`; this live ownership work is uncommitted.
 Next implement session-owned Completed names/episode-achievement effects and
 their per-peer receipts before allowing the held checkpoint to advance toward
 credits, the already approved wrap reward and next-episode loading.
+
+### Completion-effect audit and isolated transaction plan (2026-11-30)
+
+Live ownership is pushed as `f405c68`. The maintained `_episode_end` assigns
+both level-name fields the literal `Completed`, calls `Game.ach_episode_done`,
+then opens high scores. That helper uses the process-global native tracker,
+queues unlock banners in `Game.ach_pending`, and saves only when new IDs exist.
+Network views deliberately override `_ach_start` and `_ach_tick` with no-ops.
+Therefore that global tracker's episode-start, deaths and mutator-run fields
+cannot be used as network evidence: `episode_complete` needs them for Flawless
+Episode and Chaos Theory, as well as stored episode masks. Its save path also
+shares cached lifetime counters with local play. Do not call the local hook or
+infer a deathless episode from the final level result alone.
+
+First implement a pure profile-byte transaction outside `Sim::step`, using the
+existing `AchievementTracker::episode_complete` rules with an explicit episode
+run context. It must never load a path, write a file, access the global tracker,
+consume RNG, or touch Game/native gameplay. Require valid finished/start episode
+IDs and explicit death/mutator context; do not substitute file counters for
+missing run evidence. Return proposed profile bytes, newly unlocked IDs and the
+two Completed name values. Keep all profile sections, GAME prefix/save slots/
+embedded score bytes, unknown flags and achievement extension tails intact.
+Reject malformed, invalidly signed, duplicate or unsupported data rather than
+rewriting a damaged profile. Repeated application must not unlock twice or alter
+the already-produced bytes. Test original-rule equivalence, all episode rules,
+mutation/death cases, preservation, malformed inputs and idempotence.
+
+This transaction is a dependency for live effects, not authorization to award
+achievements from unobserved history. Follow it with session-owned read-only run
+tracking/context verification, a conflict-checked atomic writer and local cache
+coordination (ordinary quit saves the global tracker), owned banner receipts,
+and source-bound per-peer effect completion. Preserve original ordering before
+high-score entry when wiring these effects; the current high-score checkpoint
+remains held meanwhile. No frontend, gameplay, profile write or partial set of
+episode awards is introduced by this isolated transaction step.
+
+### Isolated completion proposal evidence (2026-11-30, working tree)
+
+`tyrian-sim::episode_completion::prepare_episode_completion` now produces the
+profile-byte proposal and both literal Completed metadata values. It constructs
+a private tracker from supplied profile bytes, overrides episode-start/deaths/
+mutator-run fields with explicit caller context and delegates award order to the
+maintained `AchievementTracker::episode_complete`. It never accesses Sim, Game,
+filesystem paths, RNG, the Godot tracker or banner queues. It does not establish
+that a supplied context was observed; the future session observer must do that.
+No Godot binding, profile writer or live award application is added here.
+
+The proposal preserves the original GAME prefix (including encrypted slots and
+embedded score tables) verbatim, updates the achievement block through its
+existing counter writer, preserves unknown extension tails/section flags, and
+returns newly unlocked IDs. Reapplication produces identical profile bytes with
+no duplicate unlocks. Invalid episodes, oversized data, corrupt/ambiguous
+containers, invalid section digests, unsupported achievement versions and
+truncated known counter extensions are rejected. Noncanonical container headers
+that the general writer would normalize are also rejected, preventing unrelated
+checksum-word changes. This stricter proposal policy does not change the normal
+profile reader's legacy recovery behavior.
+
+All 7 proposal cases pass, including 450 episode/start/death/mutator combinations
+compared to the maintained rule. All 56 existing achievement cases also pass.
+The preservation fixture initially expected full-width values for legacy u32
+counter fields; it now compares values actually represented by the input format.
+Truncated extensions and noncanonical unsigned checksum words have explicit
+rejection cases. The release MSVC native DLL was rebuilt after the final source
+changes; generated binaries remain ignored and are not handover artifacts.
+
+With that final DLL, all 6 existing ENet/gameplay-view/clock/malformed-input
+regressions pass with matching peers and process exit 0, zero errors/orphans.
+Startup, idle and active-audio shutdown checks each exit 0 without errors/leaks.
+These validate the rebuilt runtime, not live invocation of the new proposal
+API (which intentionally has no Godot binding yet). No APK, phone or exported
+Linux package gate is claimed.
+
+Broader checks are not fully green. A Windows `cargo test -p tyrian-sim --lib`
+run reported 136 passed, 3 failed, 1 ignored: the two hardware-libm comparisons
+(`sincos_match_hardware`, `sincos_large_match_hardware`) and Destruct's LF-output
+versus checked-out CRLF fixture comparison. Both numerical failures reproduce
+with the unmodified HEAD math source compiled as standalone tests, with the
+same one-bit differences; no math/Destruct source or fixture was edited. WSL is
+not installed, so no Linux rerun is claimed. Strict library/test Clippy reports
+`needless_range_loop` errors in four unchanged files (`achievements.rs`,
+`destruct.rs`, `destruct_config.rs`, `events.rs`); its JSON diagnostics contain
+none for `episode_completion.rs`. The Cargo workspace metadata warning is also
+reported, not suppressed. Rust formatting and `git diff --check` pass.
+
+The committed live-owner baseline is `f405c68`; this proposal work is uncommitted.
+Next supply verified session-owned run context and persistence/cache coordination,
+then bind completion effects and per-peer receipts before the high-score stage.
+The live black checkpoint remains held; no achievements are guessed, no subset
+of episode awards is silently applied, and no later ending effect is skipped.

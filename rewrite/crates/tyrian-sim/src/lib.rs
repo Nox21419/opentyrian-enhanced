@@ -56,6 +56,7 @@ pub mod destruct_config;
 pub mod dev;
 pub mod endless;
 pub mod enemies;
+pub mod episode_completion;
 pub mod events;
 pub mod explosions;
 pub mod f32ops;
