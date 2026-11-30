@@ -20,6 +20,9 @@ const EpisodeHint := preload("res://scripts/network_episode_hint.gd")
 const EpisodeScore := preload("res://scripts/network_episode_score.gd")
 const HighScoreConnection := preload("res://scripts/network_high_score_connection.gd")
 const HighScoreWire := preload("res://scripts/network_high_score_wire.gd")
+const EffectExecutor := preload("res://scripts/network_episode_effect_executor.gd")
+const EffectWire := preload("res://scripts/network_episode_effect_wire.gd")
+var _episode_effects: RefCounted
 var _high_scores := HighScoreConnection.new()
 var _episode_observer: RefCounted
 var _episode_observer_failure := ""
@@ -329,6 +332,9 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _episode_effects != null:
+		if not _episode_effects.poll():
+			_fail(_episode_effects.error)
 	if running() and not _high_scores.settle(_connection.transport):
 		_fail(_high_scores.error)
 	if running():
@@ -514,6 +520,7 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_episode_effects = null
 	_high_scores = HighScoreConnection.new()
 	_story_pages.clear()
 	_story_descriptors.clear()
@@ -920,6 +927,72 @@ func episode_effect_descriptor(sequence := 1) -> Dictionary:
 	)
 
 
+## Explicit backend entry; the screen owner does not invoke this yet.
+func prepare_episode_effects(sequence := 1) -> bool:
+	var descriptor := episode_effect_descriptor(sequence)
+	if descriptor.is_empty() or not story_complete(sequence):
+		return false
+	if _episode_effects == null:
+		var executor := EffectExecutor.new()
+		if not executor.begin(self, descriptor, Game.ach_dat_path()):
+			return _fail(executor.error)
+		_episode_effects = executor
+	return _settle_episode_effects()
+
+
+func episode_effects_complete() -> bool:
+	return running() and _episode_effects != null and _episode_effects.complete()
+
+
+func episode_effect_receipt() -> Dictionary:
+	return _episode_effects.receipt() if episode_effects_complete() else {}
+
+
+func claim_episode_banners(source: String) -> PackedInt32Array:
+	return _episode_effects.claim_banners(source) if episode_effects_complete() else PackedInt32Array()
+
+
+func _settle_episode_effects(notify := true) -> bool:
+	var executor: RefCounted = _episode_effects
+	if executor == null:
+		return false
+	if not executor.settle(_connection.transport):
+		return _fail(executor.error)
+	if notify:
+		changed.emit()
+	return running()
+
+
+func _receive_episode_effects(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := EffectWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_episode_effect_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var descriptor := episode_effect_descriptor(message.decision)
+	if (
+		descriptor.is_empty()
+		or not story_complete(message.decision)
+		or message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or message.descriptor != descriptor.digest
+	):
+		_fail("episode_effect_context_mismatch")
+		return
+	if _episode_effects == null:
+		if message.kind != "ready":
+			_fail("episode_effect_before_preparation")
+			return
+		if not prepare_episode_effects(message.decision):
+			return
+	if not _episode_effects.receive(message):
+		_fail(_episode_effects.error)
+		return
+	_settle_episode_effects()
+
+
 func result_for_view() -> RefCounted:
 	return _level_result if completion_agreed() else null
 
@@ -1028,6 +1101,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == EffectWire.MAGIC.to_utf8_buffer():
+		_receive_episode_effects(packet)
 		return
 	if packet.slice(0, 4) == HighScoreWire.MAGIC.to_utf8_buffer():
 		_receive_high_scores(packet)

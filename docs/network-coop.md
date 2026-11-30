@@ -4056,10 +4056,104 @@ Formatting/lint passes for all six changed/new GDScript files, and
 The existing strict Clippy and unavailable Linux/physical-phone/internet
 limitations above remain. No APK or package handover is claimed.
 
-This work is uncommitted. The coordinator is detached and its real-ENet test is
+This work is pushed as `aa24a9b`. The coordinator is detached and its real-ENet test is
 an explicit harness; the live gameplay receiver does not route these packets.
 No profile writes, Completed metadata, banner queues or frontend transitions are
 automatically introduced. Next implement the owned live effect executor and
 transport routing, recheck descriptor/native/session ownership at persistence,
 retain owned banner receipts, then insert the original-order boundary before
 high scores. The held ending checkpoint remains held.
+
+### Backend-owned episode-effect execution plan (2026-11-30)
+
+Add a RefCounted executor with a weak session reference, owned descriptor/player/
+path, receipt coordinator and native reconciled writer. Explicit preparation
+requires both the verified descriptor accessor and completed ending presentation.
+Recheck running session and exact descriptor before each settle and immediately
+before commit; do not accept a caller-provided replacement run context. Send
+queued READY before attempting persistence. Once both roles are ready, prepare
+and commit the strict reconciled writer synchronously, retain its owned receipt,
+report application to the coordinator and flush APPLIED/ACK. Revalidate the disk
+receipt before exposing completion. No native stepping, rendering, local
+achievement hook or Game metadata/banner write belongs in this executor.
+
+Route the distinct fixed effect packets in the gameplay backend. A valid early
+READY may initialize the other peer only after its own verified ending and
+presentation checks; old-session/old-epoch packets are ignored, conflicting
+current context or ordering fails closed. Process polling checks only the fixed
+deadline; explicit preparation and incoming messages settle the executor. Avoid
+rehashing the profile/native diagnostic every rendered frame. Stop/failure/adoption discard the weak
+owner and protocol state. Preparation failures from missing eligibility do not
+invent successful run history; persistence/transport failures close the session.
+
+Expose explicit prepare/complete/receipt and one-time banner-claim APIs. Claims
+are bound to the descriptor and available only after receipt agreement and
+successful outgoing flush. Return owned banner IDs without appending to Game's
+queue; reject wrong-source claims and make repeated claims empty. Retain the
+original Completed names in the owned receipt. This backend step does not yet
+change the high-score screen owner or existing scene progression, so controlled
+UI fixtures do not have to fabricate award eligibility. Next insert this tested
+boundary into the existing original-order scene handoff, transferring names and
+banners exactly once before high scores.
+
+Test the executor against contract fixtures with real native profile files,
+both-role readiness, independent profiles, source/session changes during prepare,
+disk/cache/write/send failure and banner ownership. Keep those fixtures explicit:
+they test execution ownership, not proof of native episode history. Use the real
+gameplay ENet ending harness to verify that failed history cannot start the live
+executor or cause a profile write. Preserve existing high-score/backend behavior
+until the screen-owner insertion step; report this remaining limitation.
+
+### Backend-owned episode-effect execution evidence (2026-11-30)
+
+`network_episode_effect_executor.gd` owns a weak session reference, immutable
+descriptor, native reconciled writer, disk receipt and unclaimed banner IDs.
+It rechecks running role/session/ending ownership at execution and again after
+native preparation, immediately before commit. READY is flushed before any
+write; APPLIED/ACK are flushed before completion can be exposed. The live
+backend exposes explicit prepare/complete/receipt/claim methods and routes the
+fixed effect packets, including authenticated early READY preparation, stale
+session/epoch handling and current-context rejection. Stop/failure/adoption
+clears its executor. Frame polling only checks the deadline; native/profile
+hashing stays at execution/receipt boundaries.
+
+The executor exposes owned Completed metadata and a descriptor-bound one-time
+banner claim only after both peer receipts and acknowledgement, successful
+flush and fresh session/disk verification. It does not call local achievement
+hooks or modify Game metadata/banner queues. A local commit is durable even if
+the subsequent send/peer agreement fails: there is no distributed rollback of
+earned local awards. That failure withholds agreement and banner claims; the
+future screen owner must handle abort/notification ownership explicitly rather
+than pretending both phones completed. This behavior is covered by a send-failure
+test on each side of the commit boundary.
+
+Eight executor contract cases pass against real native profile files, alongside
+the eight inherited descriptor/receipt/real-ENet cases (16 total). Coverage
+includes no write before READY, independent local profiles, changed ownership
+immediately before commit, freed weak owner, corrupt/missing-parent profiles,
+send failure before/after commit, changed committed output, owned receipt copies,
+source-bound one-time banners, unsaved cached unlocks/counters surviving ordinary
+save, and deadline polling without owner hashing or writes. These fixtures are
+explicit contract inputs, not claims that a native episode was observed.
+
+The strengthened real gameplay ENet ending case passes: failed run observation
+cannot start the executor, create an executor receipt or change the profile;
+an injected stale effect packet is ignored and an ineligible current packet
+closes the session without writing. All six existing gameplay ENet regressions
+also pass. This is 23 focused Godot cases total, actual exit 0 and zero errors,
+failures and orphans. Final executor results are in
+`build/effect-executor-final-report`/`build/effect-executor-final.log`; gameplay
+results are in `build/effect-executor-enet-report`/`build/effect-executor-enet.log`.
+
+All three Windows startup/idle/active shutdown checks exit 0
+(`build/effect-executor-shutdown`). Formatting/lint passes for the four changed/
+new GDScript files, and `git diff --check` passes. Rust was unchanged and its
+tests/Clippy were not repeated. Existing Linux/package/phone/internet validation
+limits above remain; no build handover is claimed.
+
+This backend work is uncommitted. The existing high-score screen owner does not
+yet invoke the effect boundary, so no new automatic screen progression or Game
+metadata/banner transfer is enabled. Next insert the tested executor into that
+original-order handoff, transfer owned Completed names and banners exactly once,
+and cover successful live ownership plus cancellation/reentry before enabling
+the next campaign route. The final ending checkpoint remains held.
