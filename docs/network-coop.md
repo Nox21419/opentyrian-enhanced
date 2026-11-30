@@ -42,7 +42,8 @@ publishes each phone's Completed names/pending awards once, then opens the origi
 host-operated high-score sequence; score names/tables save only on the host.
 Eligible endings now route through original credits on both phones, with host
 skip and both final fades/receipts before a held post-credits checkpoint.
-The approved wrap reward, next-episode adoption, autosave/retry routes,
+The backend now supports a retained agreed wrap-reward outcome; automatic reward
+application, next-episode adoption, autosave/retry routes,
 naturally won multi-level/bonus-death and independent-process lifecycle journeys,
 physical phone verification and internet integration remain unfinished. The final
 post-high-score checkpoint stays held. Unsupported routes exit explicitly. Desktop networking remains a
@@ -4400,8 +4401,95 @@ GDScript files and `git diff --check` pass. Rust was unchanged, so its tests and
 Clippy were not repeated. Existing package/phone/internet and naturally won
 campaign/independent-process coverage limits remain; no build handover is claimed.
 
-This credits routing work is uncommitted. Next implement the already approved
+The credits routing work is pushed as `b0be4e1`. Next implement the already approved
 agreed wrap reward and owned episode history/next-episode transition, plus network
 pending-banner playback on the newly enabled level. Do not release the held
 checkpoint by skipping any remaining ending effect or invoking local campaign
 hooks against stale Game state.
+
+### Agreed episode-wrap reward implementation plan (2026-11-30)
+
+The maintainer already expressly approved this scoped original reward adaptation,
+including the known unavailable `c-final` reference. Rechecked maintained source:
+`Game.give_super_carrot` sets P1 loadout indices 0..4 to [2,23,1,24,1] and P2 rear
+weapon index 3 to 24. P1 index 4 is co-op lives; P2 power/lives are unchanged.
+Preserve cash, armor/shield/sidekick/link carry and all other fields. Do not call
+the local Game hook against stale network Game equipment or mutate the ended
+native. Native adoption of the resulting equipment is a subsequent owned request.
+
+Build a pure source-bound outcome from the validated ending and final equipment/
+carry. Non-wrap endings use no roll and unchanged equipment. Wrap uses one
+explicit 0..5 choice, with zero winning. Host sampling uses independent Crypto
+bytes and bounded rejection of 252..255 for an unbiased six-way result; do not
+consume simulation or cosmetic-hint RNG and do not fall back to a biased draw.
+Exhausted entropy fails. Retain the first accepted choice; retries/duplicates may
+not reroll. Bind original result/configuration/proposal/ending and seal the
+owned output; validate by independently reconstructing it.
+
+Add a separate bounded binary OFFER/ACK/COMMIT domain containing only context,
+ending/outcome digests and the small roll. Guest independently derives the
+original equipment result before ACK. Host exposes completion only after COMMIT
+send; guest only after COMMIT receipt. Reject role/context/choice conflicts,
+premature controls and timeouts; duplicates are idempotent and do not extend the
+deadline. Reuse reliable transport without sending equipment or decoded objects.
+
+Expose explicit backend preparation/result APIs only after published episode
+effects, completed high scores and required credits receipts. Revalidate current
+source around proposal/receive/result access and clear on stop/failure/adoption.
+This increment has no automatic scene transition, Game/profile mutation, new
+frontend or native load: retain the checkpoint and the agreed outcome for the
+next-episode builder. Test all rolls against maintained local equipment changes,
+both life/power bytes and unowned carry/cash, entropy boundaries, role/order/
+duplicate/conflict/timeout cases, real ENet agreement, and default-backend early
+rejection with unchanged native diagnostics. Do not claim frozen-reference or
+physical-phone evidence. Follow with owned history/next-episode loading and
+network banner playback, using this committed choice rather than drawing again.
+
+### Agreed episode-wrap reward evidence (2026-11-30)
+
+`network_episode_reward.gd` reconstructs an owned outcome from the validated
+ending/result/configuration/proposal and an explicit roll. Source equipment is
+validated before and after the assignment, so a winning reward cannot sanitize
+invalid input. Non-wrap requires -1 and no equipment change; wrap accepts 0..5,
+with zero assigning exactly the approved maintained fields. Both full cash
+values, raw equipment tails and all seven carry fields are preserved.
+
+`network_reward_protocol.gd` carries only context, roll and ending/outcome digests
+in exactly 96 `OT2R` bytes. `network_reward_agreement.gd` retains the first choice
+and independently reconstructs the guest outcome before ACK. It rejects ACK
+before OFFER send and COMMIT before ACK send; host completion requires successful
+COMMIT flush. Duplicates do not reroll or extend the deadline. Wrong role/source/
+context, conflicting choice, timeout and send failure cannot expose a result.
+Backend explicit preparation is gated by published effects, high scores and any
+required credits; its first host preparation samples at most 32 independent
+Crypto bytes with rejection, and retries use the retained choice. Result access
+rechecks the unchanged ending. Stop/failure/adoption clears the agreement.
+
+Seven reward cases pass. They compare all original ending conditions and every
+allowed roll with the maintained `Game.give_super_carrot` hook, restoring Game
+state before mutation sentinels; verify P1 life reset/P2 power-and-life preservation,
+255/256 boundaries, carry/cash preservation and malformed source rejection;
+count exactly 42 accepted byte values per outcome; check entropy exhaustion,
+send ordering, duplicate/conflict/stale behavior, timeout, malformed codec and
+send failure; and agree a result over real ENet with unchanged full native
+diagnostic and Game/save sentinels. This is maintained-source evidence under the
+existing express approval, not new frozen `c-final` verification.
+
+One real default-backend ENet prerequisite case also passes: repeated early
+requests leave no agreement/draw/result and preserve native identity/diagnostic;
+old-session offers are ignored and ineligible current offers close safely.
+Eight Godot cases total report actual exit 0, zero errors/failures/orphans.
+Reports/logs: `build/episode-reward-final-report`/`build/episode-reward-final.log`
+and `build/episode-reward-guard-report`/`build/episode-reward-guard.log`.
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/episode-reward-shutdown`). Formatting/lint for six changed/new GDScript
+files and `git diff --check` pass. Rust was unchanged and its tests/Clippy were
+not repeated; no package/APK/phone/internet validation is claimed.
+
+This reward work is uncommitted. Preparation is explicit backend functionality;
+the live checkpoint does not yet schedule it automatically or apply equipment.
+No frontend, Game/profile write, native adoption or campaign-history mutation was
+added. Next consume the retained agreed outcome in an owned next-episode request,
+schedule the original announcement/continuation, preserve initial/repeated history,
+and enable pending-banner presentation without local achievement hooks. Never
+draw a second reward choice while building or adopting that request.

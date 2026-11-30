@@ -1,0 +1,33 @@
+extends "res://test/network_gameplay_connection_test.gd"
+
+const RewardWire := preload("res://scripts/network_reward_protocol.gd")
+
+
+func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_milestones() -> void:
+	var peers := await _pair()
+	for peer in peers:
+		var native: Node = peer.simulation_for_view()
+		var core: String = peer.diagnostic_digest()
+		assert_bool(peer.prepare_episode_reward(1)).is_false()
+		assert_bool(peer.prepare_episode_reward(1)).is_false()
+		assert_dict(peer.episode_reward_result(1)).is_empty()
+		assert_object(peer.get("_reward")).is_null()
+		assert_object(peer.simulation_for_view()).is_same(native)
+		assert_str(peer.diagnostic_digest()).is_equal(core)
+	var context: Dictionary = peers[1]._gameplay_context()
+	var message := {
+		"kind": "offer",
+		"player": 1,
+		"session": "ff".repeat(16),
+		"epoch": context.epoch,
+		"tick": 1,
+		"decision": 1,
+		"roll": 0,
+		"ending": "ff".repeat(32),
+		"digest": "ff".repeat(32)
+	}
+	peers[1]._receive_input(RewardWire.encode(message))
+	assert_bool(peers[1].running()).is_true()
+	message.session = context.session
+	peers[1]._receive_input(RewardWire.encode(message))
+	assert_bool(peers[1].running()).is_false()

@@ -25,6 +25,11 @@ const EffectWire := preload("res://scripts/network_episode_effect_wire.gd")
 const Credits := preload("res://scripts/network_episode_credits.gd")
 const CreditsConnection := preload("res://scripts/network_episode_credits_connection.gd")
 const CreditsWire := preload("res://scripts/network_credits_protocol.gd")
+const Reward := preload("res://scripts/network_episode_reward.gd")
+const RewardAgreement := preload("res://scripts/network_reward_agreement.gd")
+const RewardWire := preload("res://scripts/network_reward_protocol.gd")
+var _reward: RefCounted
+var _reward_sequence := 0
 var _credits: RefCounted
 var _credits_sequence := 0
 var _episode_effects: RefCounted
@@ -337,6 +342,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _reward != null and not _reward.poll():
+		_fail(_reward.error)
 	if running() and _credits != null and not _credits.poll():
 		_fail(_credits.error)
 	if running() and _episode_effects != null:
@@ -527,6 +534,8 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_reward = null
+	_reward_sequence = 0
 	_credits = null
 	_credits_sequence = 0
 	_episode_effects = null
@@ -1096,6 +1105,86 @@ func _receive_credits(packet: PackedByteArray) -> void:
 	_settle_credits()
 
 
+func _reward_ending(sequence: int) -> Dictionary:
+	if not high_scores_complete() or not _episode_high_score_effects_ready():
+		return {}
+	var ending := episode_end_plan(sequence)
+	if ending.is_empty() or (ending.presentation.has("credits") and not credits_complete(sequence)):
+		return {}
+	return ending
+
+
+## Explicit backend boundary. Scene progression/native adoption is still held.
+func prepare_episode_reward(sequence: int) -> bool:
+	var ending := _reward_ending(sequence)
+	if ending.is_empty():
+		return false
+	if _reward != null:
+		return _reward_sequence == sequence and _reward.ending_digest() == ending.digest and _settle_reward()
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var agreement := RewardAgreement.new()
+	if not agreement.begin(
+		context, configuration(), _level_result.record(), committed_continuation(sequence), ending.history
+	):
+		return _fail(agreement.error)
+	_reward = agreement
+	_reward_sequence = sequence
+	if context.player == 1:
+		var roll := -1
+		if ending.script.jump_back_to_episode1:
+			roll = Reward.roll_from_bytes(Crypto.new().generate_random_bytes(32))
+			if roll < 0:
+				return _fail("reward_entropy_failed")
+		if not agreement.propose(roll):
+			return _fail(agreement.error)
+	return _settle_reward()
+
+
+func episode_reward_result(sequence: int) -> Dictionary:
+	if not running() or _reward == null or sequence != _reward_sequence:
+		return {}
+	var ending := _reward_ending(sequence)
+	return _reward.result() if not ending.is_empty() and ending.digest == _reward.ending_digest() else {}
+
+
+func _settle_reward() -> bool:
+	if not _reward.settle(_connection.transport):
+		return _fail(_reward.error)
+	changed.emit()
+	return running()
+
+
+func _receive_reward(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RewardWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_reward_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var ending := _reward_ending(message.decision)
+	if (
+		ending.is_empty()
+		or message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or message.ending != ending.digest
+	):
+		_fail("reward_context_mismatch")
+		return
+	if _reward == null:
+		if message.kind != "offer" or not prepare_episode_reward(message.decision):
+			_fail("reward_before_preparation")
+			return
+	var agreement: RefCounted = _reward
+	if _reward_sequence != message.decision or not agreement.receive(packet):
+		_fail("reward_context_mismatch" if agreement.error.is_empty() else agreement.error)
+		return
+	_settle_reward()
+
+
 func _apply_episode_metadata(bundle: Dictionary) -> bool:
 	var pending: Array[int] = Game.ach_pending.duplicate()
 	for id in bundle.banners:
@@ -1255,6 +1344,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == RewardWire.MAGIC.to_utf8_buffer():
+		_receive_reward(packet)
 		return
 	if packet.slice(0, 4) == CreditsWire.MAGIC.to_utf8_buffer():
 		_receive_credits(packet)
