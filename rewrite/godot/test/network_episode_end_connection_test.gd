@@ -46,6 +46,7 @@ func test_ending_ledger_requires_committed_decision_and_preserves_native_ownersh
 	var digest: String = peers[0].diagnostic_digest()
 	for peer in peers:
 		assert_dict(peer.episode_end_plan()).is_empty()
+		assert_dict(peer.episode_effect_descriptor()).is_empty()
 		peer.set("_campaign_cursor", EndingCandidate.new())
 	assert_bool(peers[0].propose_continuation()).is_true()
 	await _wait_decision(func(): return peers[0].continuation_sequence() == 1 and peers[1].continuation_sequence() == 1)
@@ -54,6 +55,8 @@ func test_ending_ledger_requires_committed_decision_and_preserves_native_ownersh
 	assert_dict(peers[1].episode_end_plan()).is_equal(plan)
 	plan.effects.applied = true
 	for i in 2:
+		# A controlled ending after ordinary GAMEOVER does not prove a completed run.
+		assert_dict(peers[i].episode_effect_descriptor()).is_empty()
 		assert_bool(peers[i].episode_end_plan().effects.applied).is_false()
 		assert_dict(peers[i].episode_end_plan(2)).is_empty()
 		assert_object(peers[i].simulation_for_view()).is_same(old[i])

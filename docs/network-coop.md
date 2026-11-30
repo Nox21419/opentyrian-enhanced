@@ -3976,9 +3976,90 @@ stops in unchanged sim/render dependencies (`destruct_config.rs`, `destruct.rs`,
 `events.rs`, `palette.rs`); a complete strict Clippy pass is not claimed. No Linux
 package gate, APK handover, physical-phone or internet verification was performed.
 
-This reconciliation work is uncommitted. It remains detached: no live ending
+The reconciliation work is pushed as `eff6863`. It remains detached: no live ending
 owner invokes it, no Game metadata/banner or wire behavior changes, and the
 ending checkpoint is still held. Next bind verified session context and source
 ownership to per-peer completion receipts and owned banner effects, before the
 high-score stage in the original order. A reconciled disk receipt alone must not
 release that checkpoint or substitute for verified episode observation.
+
+### Episode-effect descriptor and receipt agreement plan (2026-11-30)
+
+Build a pure immutable descriptor from the validated ending ledger, exact final
+record/configuration/proposal, session ID, current epoch and verified observer
+context. Include completed-level count and observed death/mutator fields. Add a
+read-only backend accessor that obtains that context itself; failed/incomplete
+history cannot provide a descriptor even when a controlled ending candidate is
+otherwise accepted. Test owned copies and source/session/epoch/run binding.
+
+Add a bounded fixed-size receipt codec with a distinct magic and no Variant/JSON
+deserialization. Bind sender role, session, epoch, final tick, decision and
+descriptor digest. Exchange READY, APPLIED and ACK messages. Both READY messages
+must precede local persistence authorization. APPLIED carries a digest of the
+explicit local disk receipt bound to descriptor/player; private profile bytes,
+paths and unlock IDs do not cross the wire. Local profiles and receipt digests
+may differ. Completion requires local application, remote application and the
+remote acknowledgement of the local receipt. Duplicate identical messages are
+idempotent; conflicting receipts, wrong context/sender, invalid ordering and
+timeouts fail closed. Duplicate traffic must not extend deadlines.
+
+Implement this as a detached pure coordinator. It neither writes profiles nor
+queues banners/metadata, and the existing transport/ending owner does not yet
+invoke it. Explicit local application accepts only a valid owned disk receipt
+with the two Completed values; the future live owner must obtain that receipt
+from the reconciled writer after rechecking verified descriptor ownership.
+No automatic profile effect, frontend transition or high-score gate changes in
+this step. Verify codec bounds/malformed packets, both-role barriers, asymmetric
+local receipts, duplicates/conflicts/timeouts and backend rejection of failed
+history; then integrate an owned live effect executor and transport routing
+before enabling the original-order Completed/achievement/high-score flow.
+
+### Episode-effect descriptor and receipt agreement evidence (2026-11-30)
+
+`network_episode_effects.gd` builds the owned descriptor and validates its exact
+shape/digest. The backend's read-only `episode_effect_descriptor` obtains run
+context from the native observer itself, then binds the committed ending,
+configuration/result/core, current session/epoch/tick and decision. Missing or
+failed run observation produces no descriptor; a valid ending ledger alone is
+insufficient.
+
+`network_episode_effect_wire.gd` uses exactly 96 bytes with `OTE1` magic, bounded
+roles/decision, u32 epoch/tick, fixed session/descriptor/receipt bytes and a zero
+reserved field. READY has no receipt payload. Parsing rejects wrong lengths,
+sender roles, magic/kind/reserved values and unexpected READY bytes. It never
+deserializes objects, Variants or JSON. `network_episode_effect_flow.gd` owns the
+30-second fixed deadline, both-role readiness, explicit local receipt, remote
+receipt and acknowledgement. It checks the two literal Completed fields and
+unique bounded new IDs locally, hashes the owned receipt with descriptor/player,
+and sends only the digest. Duplicate messages do not extend the deadline;
+conflicts, invalid acknowledgements, wrong context and early messages fail
+closed and discard unsent messages. Completion itself neither performs nor
+authorizes a gameplay continuation; a future transport owner must flush outgoing
+acknowledgements successfully before handing off.
+
+Eight focused gdUnit cases pass, including a real two-role ENet/lobby exchange
+of all six fixed-size messages, delayed guest application and asymmetric profile
+receipts. Other cases cover descriptor/source/run ownership, readiness and both
+receipts/ACK, duplicates/timeouts/conflicts, context/sender/order failures,
+malformed packets, invalid local receipt fields and conflicting local receipts.
+Game/save sentinels are inherited from the campaign fixture. The strengthened
+real gameplay ENet ending case also passes: a controlled committed ending after
+ordinary GAMEOVER still cannot obtain an effect descriptor, and its native
+owner/tick/diagnostic remain unchanged. These are nine focused cases total, all
+actual exit 0 with zero errors/failures/orphans. Reports/logs are under
+`build/effect-receipt-final-report`, `build/effect-receipt-final.log`,
+`build/effect-receipt-enet-report` and `build/effect-receipt-enet.log`.
+
+All three Windows shutdown probes exit 0 (`build/effect-receipt-shutdown`).
+Formatting/lint passes for all six changed/new GDScript files, and
+`git diff --check` passes. Rust was unchanged; its tests/Clippy were not repeated.
+The existing strict Clippy and unavailable Linux/physical-phone/internet
+limitations above remain. No APK or package handover is claimed.
+
+This work is uncommitted. The coordinator is detached and its real-ENet test is
+an explicit harness; the live gameplay receiver does not route these packets.
+No profile writes, Completed metadata, banner queues or frontend transitions are
+automatically introduced. Next implement the owned live effect executor and
+transport routing, recheck descriptor/native/session ownership at persistence,
+retain owned banner receipts, then insert the original-order boundary before
+high scores. The held ending checkpoint remains held.

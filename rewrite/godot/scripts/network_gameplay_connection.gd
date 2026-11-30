@@ -903,6 +903,23 @@ func episode_run_context(sequence := 1) -> Dictionary:
 	return context
 
 
+## Verified inputs only. Does not prepare/write a profile or release a checkpoint.
+func episode_effect_descriptor(sequence := 1) -> Dictionary:
+	var run := episode_run_context(sequence)
+	var ending := episode_end_plan(sequence)
+	if run.is_empty() or ending.is_empty():
+		return {}
+	return preload("res://scripts/network_episode_effects.gd").build(
+		configuration(),
+		_level_result.record(),
+		committed_continuation(sequence),
+		ending.history,
+		_gameplay_context().session,
+		_pause.epoch,
+		run
+	)
+
+
 func result_for_view() -> RefCounted:
 	return _level_result if completion_agreed() else null
 
