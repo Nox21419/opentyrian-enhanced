@@ -4239,7 +4239,7 @@ This is 22 focused Godot cases total. All three Windows shutdown probes exit 0
 files and `git diff --check` pass. Rust was unchanged and its tests/Clippy were
 not repeated. No Linux/package/APK/physical-phone/internet verification is claimed.
 
-This handoff work is uncommitted. The live original-order entry is wired, but
+The handoff work is pushed as `a4a0405`. The live original-order entry is wired, but
 successful naturally won campaign/independent-process journeys remain pending.
 Credits, approved wrap reward and next-episode loading still follow the held
 post-high-score checkpoint. Banner IDs are safely in Game's pending queue;
@@ -4247,3 +4247,77 @@ post-high-score checkpoint. Banner IDs are safely in Game's pending queue;
 tracking, so the next network-level presentation must explicitly play pending
 banners without reactivating those local hooks. This playback is not claimed as
 implemented by the queue transfer here.
+
+### Original network credits implementation plan (2026-11-30)
+
+The maintainer chose original scrolling credits on both phones, host skip, and
+both final fades before continuation. Audit result: the maintained credits loop
+holds its last tick until input; it does not automatically advance at the end.
+Preserve that behavior, artwork/fonts/palette, music, image fades, ship motion,
+scroll arithmetic and timing. Credits remain conditional on wrap from episode
+greater than two, and do not authorize reward or next-episode loading.
+
+First implement one detached screen and descriptor. Derive a single context-
+neutral story page from the validated ending ledger and owned episode, with a
+source-bound cosmetic seed. Reuse the existing story readiness/host commit and
+both-finish coordinator: the page becomes ready after the original entry fade,
+host input requests the shared skip, commit ends each scroll and each finished
+signal follows its original final fade. Rendering need not become a simulation
+tick or touch gameplay RNG. A credits descriptor is presentation permission only.
+
+Add small virtual providers to the original renderer for data directory, ships,
+cosmetic RNG, ready notification, stop/capture checks and asset availability;
+keep all local defaults identical. The network adapter supplies its owned episode
+table/data path and independent seeded RNG, avoiding stale guest Game fields.
+Reuse the detached story adapter's input filtering, guarded fades, lifetime and
+commit checks. Missing assets, early commits, wrong source and release must not
+emit a successful finish. Do not change static story context, Game campaign or
+profile state. No generic controls or extra overlay are introduced.
+
+Test all five ending conditions, strict descriptor/source validation, original
+frame equivalence for the same cosmetic seed, guest input rejection, delayed
+peer readiness/host commit, both final fade receipts, missing assets and release
+during fading. Use isolated Game/save/native diagnostic sentinels. This screen
+increment remains detached until session-owned credits routing after agreed
+high scores is added; the live final checkpoint stays held meanwhile. Reuse the
+existing bounded story phase timeout, not an automatic credits advance. Follow
+with live ownership and then reward/next-episode routes and banner playback.
+
+### Original network credits screen evidence (2026-11-30)
+
+`network_episode_credits.gd` derives a single owned context-neutral page from the
+validated ending ledger only for wrap from episode >2. Its cosmetic seed is
+derived from the ending/session and never consumes simulation RNG. The detached
+`network_episode_credits_view.gd` reuses the original scrolling renderer, its
+artwork/font/palette/music and timing through small providers with unchanged
+local defaults. It supplies its own episode ship table and data directory,
+filters guest input, reports ready after the entry fade, requests skip only on
+the host, stops only on agreed commit and finishes only after the final fade.
+The original last-tick hold remains; network capture does not silently skip it.
+
+Five credits cases pass: all five ending conditions and descriptor checks,
+66 original/network indexed frames through the first entering text with the
+same seed, unchanged full native diagnostic during rendering, delayed readiness/
+host commit with both final-fade receipts, injected unavailable assets and early/
+wrong commits, and removal during the held final fade without successful finish
+or replacement-pixel writes. Game/save mutation sentinels are inherited. The
+missing-asset case explicitly injects unavailable availability after loading
+known data; it is not an Android packaging check.
+
+The five existing detached story-view cases, six local story/score/save cases
+and eight story-page/codec cases also pass: 24 Godot cases total, actual exit 0,
+zero errors/failures/orphans. Reports/logs are in
+`build/network-credits-final-report`/`build/network-credits-final.log` and
+`build/network-credits-local-report`/`build/network-credits-local.log`.
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/network-credits-shutdown`). Formatting/lint for all four changed/new
+GDScript files and `git diff --check` pass. Rust was unchanged; no Rust rerun,
+exported Linux gate, APK handover, phone or internet verification is claimed.
+
+This credits screen work is uncommitted. It is detached: no automatic session
+route invokes it yet, and no reward, episode mutation, profile write or next
+level is authorized by its descriptor. Next add session-owned credits agreement
+and scene routing after high scores, retain the checkpoint for remaining reward/
+next-episode adoption, and explicitly wire network pending-banner playback when
+that next level is enabled. Review this original screen independently before
+adding another frontend screen.

@@ -443,12 +443,12 @@ func _items() -> Dictionary:
 ## Scrolling text of tyrian.cdt, images of estsc.shp fading in on the right,
 ## ships crossing the screen; a key stops it.
 func play_credits() -> void:
-	var count: int = vga.load_sprite_table(EXTRA_SHAPES, Game.data_dir.path_join("estsc.shp"))
-	var lines: PackedStringArray = vga.credits_lines(Game.data_dir.path_join("tyrian.cdt"))
-	if count <= 0 or lines.is_empty():
+	var count: int = vga.load_sprite_table(EXTRA_SHAPES, _credits_data_dir().path_join("estsc.shp"))
+	var lines: PackedStringArray = vga.credits_lines(_credits_data_dir().path_join("tyrian.cdt"))
+	if not _credits_available(count, lines):
 		return
-	var rng := RandomNumberGenerator.new()
-	var ships: Array = _items()["ships"]
+	var rng := _credits_rng()
+	var ships: Array = _credits_ships()
 	var delay2_end := _now_ms() + _units_ms(1000)
 	Music.play_song(Music.SONG_CREDITS)
 	vga.load_palette(5)
@@ -466,6 +466,7 @@ func play_credits() -> void:
 	var ticks_max := lines.size() * 20 * 3
 	var ticks := 0
 	_reset_story_input()
+	_credits_ready()
 	# The C's setDelay(1) waits exactly 1 unit; here the deadline accumulates so that the
 	# engine's frame rate (14 ms at 70 fps) does not lengthen each tick.
 	var next_tick_ms := float(_now_ms())
@@ -543,14 +544,42 @@ func play_credits() -> void:
 			ticks -= 1
 			Music.play_song(SONG_CREDITS_END)
 		present()
-		if Capture.active:
+		if _credits_capture_stop():
 			break
 		while float(_now_ms()) < next_tick_ms and _story_alive():
 			await get_tree().process_frame
-		if _any_button():
+		if _credits_should_stop():
 			break
 		ticks += 1
 	await fade_black(10)
+
+
+func _credits_data_dir() -> String:
+	return Game.data_dir
+
+
+func _credits_ships() -> Array:
+	return _items()["ships"]
+
+
+func _credits_rng() -> RandomNumberGenerator:
+	return RandomNumberGenerator.new()
+
+
+func _credits_available(count: int, lines: PackedStringArray) -> bool:
+	return count > 0 and not lines.is_empty()
+
+
+func _credits_ready() -> void:
+	pass
+
+
+func _credits_should_stop() -> bool:
+	return _any_button()
+
+
+func _credits_capture_stop() -> bool:
+	return Capture.active
 
 
 # --- High scores (highscore.c:JE_highScoreCheck) ----------------------------------
