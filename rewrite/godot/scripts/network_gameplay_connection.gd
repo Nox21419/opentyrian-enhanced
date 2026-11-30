@@ -22,6 +22,11 @@ const HighScoreConnection := preload("res://scripts/network_high_score_connectio
 const HighScoreWire := preload("res://scripts/network_high_score_wire.gd")
 const EffectExecutor := preload("res://scripts/network_episode_effect_executor.gd")
 const EffectWire := preload("res://scripts/network_episode_effect_wire.gd")
+const Credits := preload("res://scripts/network_episode_credits.gd")
+const CreditsConnection := preload("res://scripts/network_episode_credits_connection.gd")
+const CreditsWire := preload("res://scripts/network_credits_protocol.gd")
+var _credits: RefCounted
+var _credits_sequence := 0
 var _episode_effects: RefCounted
 var _high_scores := HighScoreConnection.new()
 var _episode_observer: RefCounted
@@ -332,6 +337,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _credits != null and not _credits.poll():
+		_fail(_credits.error)
 	if running() and _episode_effects != null:
 		if not _episode_effects.poll():
 			_fail(_episode_effects.error)
@@ -520,6 +527,8 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_credits = null
+	_credits_sequence = 0
 	_episode_effects = null
 	_high_scores = HighScoreConnection.new()
 	_story_pages.clear()
@@ -979,6 +988,114 @@ func episode_effects_published() -> bool:
 	return running() and _episode_effects != null and _episode_effects.published()
 
 
+func episode_credits_descriptor(sequence: int) -> Dictionary:
+	if not high_scores_complete() or not _episode_high_score_effects_ready():
+		return {}
+	var ending := episode_end_plan(sequence)
+	if ending.is_empty():
+		return {}
+	return Credits.build(
+		configuration(),
+		_level_result.record(),
+		committed_continuation(sequence),
+		ending.history,
+		_gameplay_context().session
+	)
+
+
+func prepare_episode_credits(sequence: int) -> bool:
+	var descriptor := episode_credits_descriptor(sequence)
+	if descriptor.is_empty():
+		return false
+	if _credits != null:
+		return _credits_sequence == sequence and _credits.descriptor() == descriptor
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var owner := CreditsConnection.new()
+	if not owner.begin(context, descriptor):
+		return _fail(owner.error)
+	_credits = owner
+	_credits_sequence = sequence
+	return _settle_credits()
+
+
+func credits_for_view(sequence: int) -> Dictionary:
+	return _credits.descriptor() if _credits_current(sequence) else {}
+
+
+func credits_complete(sequence: int) -> bool:
+	return _credits_current(sequence) and _credits.complete()
+
+
+func credits_receipt(sequence: int) -> Dictionary:
+	return _credits.receipt() if credits_complete(sequence) else {}
+
+
+func credits_committed_page(sequence: int) -> int:
+	return _credits.pages.committed_page() if _credits_current(sequence) else 0
+
+
+func credits_action(sequence: int, action: String, page := 1, digest := "", context := {}) -> bool:
+	if not _credits_current(sequence):
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _credits.ready(page, digest)
+		"advance":
+			accepted = _credits.advance(page, digest)
+		"finish":
+			accepted = _credits.finish(context)
+	if not _credits.error.is_empty():
+		return _fail(_credits.error)
+	return _settle_credits() if accepted else false
+
+
+func _credits_current(sequence: int) -> bool:
+	return (
+		running()
+		and _credits != null
+		and _credits_sequence == sequence
+		and _credits.descriptor() == episode_credits_descriptor(sequence)
+	)
+
+
+func _settle_credits() -> bool:
+	if not _credits.settle(_connection.transport):
+		return _fail(_credits.error)
+	changed.emit()
+	return running()
+
+
+func _receive_credits(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := CreditsWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_credits_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var sequence: int = message.sequence >> 16
+	if (
+		message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or episode_credits_descriptor(sequence).is_empty()
+	):
+		_fail("credits_context_mismatch")
+		return
+	if _credits == null:
+		if message.kind != Wire.Kind.STORY_READY or not prepare_episode_credits(sequence):
+			_fail("credits_before_preparation")
+			return
+	var owner: RefCounted = _credits
+	if not _credits_current(sequence) or not owner.receive(packet):
+		_fail("credits_context_mismatch" if owner.error.is_empty() else owner.error)
+		return
+	_settle_credits()
+
+
 func _apply_episode_metadata(bundle: Dictionary) -> bool:
 	var pending: Array[int] = Game.ach_pending.duplicate()
 	for id in bundle.banners:
@@ -1138,6 +1255,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == CreditsWire.MAGIC.to_utf8_buffer():
+		_receive_credits(packet)
 		return
 	if packet.slice(0, 4) == EffectWire.MAGIC.to_utf8_buffer():
 		_receive_episode_effects(packet)

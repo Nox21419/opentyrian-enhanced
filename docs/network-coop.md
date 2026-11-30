@@ -40,7 +40,9 @@ ending score/hint screens are implemented on both views with host advance.
 The approved black-frame handoff now waits for verified episode-effect receipts,
 publishes each phone's Completed names/pending awards once, then opens the original
 host-operated high-score sequence; score names/tables save only on the host.
-Credits, the approved wrap reward, next-episode adoption, autosave/retry routes,
+Eligible endings now route through original credits on both phones, with host
+skip and both final fades/receipts before a held post-credits checkpoint.
+The approved wrap reward, next-episode adoption, autosave/retry routes,
 naturally won multi-level/bonus-death and independent-process lifecycle journeys,
 physical phone verification and internet integration remain unfinished. The final
 post-high-score checkpoint stays held. Unsupported routes exit explicitly. Desktop networking remains a
@@ -4314,10 +4316,92 @@ All three Windows startup/idle/active shutdown probes exit 0
 GDScript files and `git diff --check` pass. Rust was unchanged; no Rust rerun,
 exported Linux gate, APK handover, phone or internet verification is claimed.
 
-This credits screen work is uncommitted. It is detached: no automatic session
+The credits screen work is pushed as `8892088`. It is detached: no automatic session
 route invokes it yet, and no reward, episode mutation, profile write or next
 level is authorized by its descriptor. Next add session-owned credits agreement
 and scene routing after high scores, retain the checkpoint for remaining reward/
 next-episode adoption, and explicitly wire network pending-banner playback when
 that next level is enabled. Review this original screen independently before
 adding another frontend screen.
+
+### Session-owned credits routing plan (2026-11-30)
+
+Keep the approved original credits presentation and host skip. Add a distinct
+fixed-size wrapper around the existing story READY/ADVANCE/DONE messages so
+delayed score/story traffic cannot be interpreted as credits. Own a separate
+credits coordinator/descriptor/receipt in the backend, with matching session,
+epoch, final tick and decision. Require high-score completion, published episode
+effects, a valid unchanged ending ledger and the existing conditional credits
+descriptor. Early READY may prepare the remote coordinator, but never mark its
+view ready. Reject early advance/done and wrong current context; ignore valid
+old-session/old-epoch messages. Poll the existing bounded phase deadline and
+clear credits state on stop/failure/adoption.
+
+Add a credits owner/scene that binds only the independently derived descriptor,
+connects ready/host-request/final-fade signals to the backend, and reports done
+only after both finish receipts. Guard descriptor changes, connection loss,
+release/reentry and stale callbacks. Guest Back may leave; host input skips the
+original scroll through agreement. Neither owner nor backend applies reward,
+episode changes or profile effects. Reuse original music/rendering and the
+detached view's input/fade guards.
+
+After high-score agreement, the session routes to this owner only when the
+validated ending requires credits; otherwise retain the existing checkpoint.
+After both credits fades/receipts retain a post-credits checkpoint, with the
+original native runner still held. Reward and next-episode adoption remain next.
+Test packet domains/limits, actual ENet credits coordination with delayed guest
+readiness and final fade, owner/session route contracts, cancellation and owned
+receipts, native/Game/save invariance, and the default backend's prerequisite
+rejection. Explicit eligible-phase fixtures test routing, not earned episode
+history. Preserve the non-credits high-score route and report source/phone limits.
+
+### Session-owned credits routing evidence (2026-11-30)
+
+The backend now owns a separate credits descriptor/coordinator/receipt after
+high-score completion and published episode effects. The `OT2C` protocol wraps
+only the three fixed story-control kinds in exactly 72 bytes; ordinary story
+packets cannot be decoded as credits. Backend preparation, incoming messages and
+view actions revalidate the current ending/context. Early READY configures only
+agreement, never remote rendering readiness. Old session/epoch traffic is ignored;
+early/current invalid traffic fails closed. Stop/failure/adoption clears ownership.
+
+`network_episode_credits_owner.gd` and its scene bind the independently derived
+descriptor and connect the original view to readiness, host skip, commit and
+both-finish receipts. They guard changed lineage, connection loss, release and
+stale signals. Completion and failure latches are distinct so Back can leave the
+held post-credits checkpoint once. Rejected guest skip input does not invalidate
+an already completed receipt. The session now conditionally routes here after
+high scores; non-credits endings retain their previous checkpoint. The final
+native simulation remains held; no reward, episode/profile change or next-level
+load is performed by credits.
+
+Four new coordinator/owner/codec cases plus the five inherited detached credits
+cases and eleven campaign-flow regressions pass (20 total). The real-ENet
+eligible-phase contract uses both owners and session drivers with delayed guest
+readiness, host request, held final fades, both receipts, owned native diagnostic
+invariance and Back/disconnect cleanup. Other cases cover packet domain/size/
+sender rejection, stale messages, early DONE, timeout, send failure, release and
+changed source. Campaign-flow cases cover both credits and non-credits branches.
+Game/save sentinels remain unchanged. These fixtures supply explicit eligibility;
+they do not establish earned native episode history.
+
+One real default-backend ENet prerequisite case also passes: active native peers
+cannot prepare/view/advance credits without completed high scores and valid
+ending prerequisites; old-session traffic is ignored and ineligible current
+traffic closes safely. No native advance or ownership mutation occurs during
+the rejected local requests. This is 21 focused Godot cases total, actual exit 0,
+zero errors/failures/orphans. Final results are in
+`build/credits-routing-final-report`/`build/credits-routing-final.log` and
+`build/credits-routing-guard-report`/`build/credits-routing-guard.log`.
+
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/credits-routing-shutdown`). Formatting/lint for eight changed/new
+GDScript files and `git diff --check` pass. Rust was unchanged, so its tests and
+Clippy were not repeated. Existing package/phone/internet and naturally won
+campaign/independent-process coverage limits remain; no build handover is claimed.
+
+This credits routing work is uncommitted. Next implement the already approved
+agreed wrap reward and owned episode history/next-episode transition, plus network
+pending-banner playback on the newly enabled level. Do not release the held
+checkpoint by skipping any remaining ending effect or invoking local campaign
+hooks against stale Game state.

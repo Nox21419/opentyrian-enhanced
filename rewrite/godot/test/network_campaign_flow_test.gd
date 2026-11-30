@@ -24,6 +24,14 @@ class Backend:
 	var metadata := {}
 	var story_done := false
 	var high_scores_done := false
+	var include_credits := false
+	var credits_done := false
+
+	func episode_end_plan(_sequence: int) -> Dictionary:
+		return {"presentation": ["credits"] if include_credits else []}
+
+	func credits_complete(_sequence: int) -> bool:
+		return credits_done
 
 	func high_scores_complete() -> bool:
 		return high_scores_done
@@ -378,3 +386,29 @@ func test_ending_routes_high_score_owner_then_holds_until_both_finish_and_cleans
 	await get_tree().process_frame
 	assert_bool(high_scores.released).is_true()
 	assert_object(session.backend).is_null()
+
+
+func test_conditional_credits_route_holds_until_local_and_remote_finish() -> void:
+	var session := _session(true)
+	var old: Node = _current
+	old.scene_file_path = Session.HIGH_SCORES_SCENE
+	session.set("_player_scene", null)  # Already detached before the high-score phase.
+	session.continuing = true
+	session.backend.include_credits = true
+	session.backend.high_scores_done = true
+	session.set("_progress", Session.Progress.HIGH_SCORES)
+	session.set("_story_scene", old)
+	session.set("_story_sequence", 1)
+	session.set("_story_done", true)
+	_drive(session)
+	assert_bool(old.released).is_true()
+	assert_str(_current.scene_file_path).is_equal(Session.CREDITS_SCENE)
+	var credits: Node = _current
+	credits.completed.emit()
+	_drive(session)
+	assert_bool(session.ending_checkpoint()).is_false()
+	session.backend.credits_done = true
+	_drive(session)
+	assert_bool(session.ending_checkpoint()).is_true()
+	assert_str(session.last_player_exit).is_equal("episode_credits_agreed")
+	assert_int(_paths.count(Session.CREDITS_SCENE)).is_equal(1)

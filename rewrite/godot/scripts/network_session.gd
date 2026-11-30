@@ -16,7 +16,8 @@ const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
 const STORY_SCENE := "res://scenes/network_story_owner.tscn"
 const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
-enum Progress { NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES }
+const CREDITS_SCENE := "res://scenes/network_episode_credits_owner.tscn"
+enum Progress { NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES, CREDITS }
 
 var lobby := Lobby.new()
 var selected_episode := 0
@@ -454,6 +455,7 @@ func _drive_progress() -> void:
 				STORY_SCENE,
 				ENDING_SCENE,
 				HIGH_SCORES_SCENE,
+				CREDITS_SCENE,
 				"res://scenes/network_options.tscn"
 			]
 		)
@@ -492,7 +494,7 @@ func _drive_progress() -> void:
 				return
 			_progress_candidate = backend.committed_continuation(2)
 			_route_candidate(2)
-		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES:
+		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES, Progress.CREDITS:
 			if not is_instance_valid(_story_scene) or current != _story_scene:
 				stop()
 				last_player_exit = "continuation_scene_replaced"
@@ -507,8 +509,10 @@ func _drive_progress() -> void:
 					_release_story()
 					_enter_progress(next)
 			elif _progress == Progress.HIGH_SCORES and _story_done and backend.high_scores_complete():
+				_after_high_scores()
+			elif _progress == Progress.CREDITS and _story_done and backend.credits_complete(_story_sequence):
 				_progress = Progress.ENDING_WAIT
-				last_player_exit = "episode_high_scores_agreed"
+				last_player_exit = "episode_credits_agreed"
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:
@@ -563,6 +567,24 @@ func _open_high_scores(sequence: int) -> void:
 	_story_done = false
 	if scene_change.call(HIGH_SCORES_SCENE, _prepare_story) == null:
 		_end_progress("high_score_scene_failed")
+
+
+func _after_high_scores() -> void:
+	var ending: Dictionary = backend.episode_end_plan(_story_sequence)
+	if ending.is_empty():
+		_end_progress("ending_source_changed")
+		return
+	if not ending.presentation.has("credits"):
+		_progress = Progress.ENDING_WAIT
+		last_player_exit = "episode_high_scores_agreed"
+		return
+	var sequence := _story_sequence
+	_release_story()
+	_progress = Progress.CREDITS
+	_story_sequence = sequence
+	_story_done = false
+	if scene_change.call(CREDITS_SCENE, _prepare_story) == null:
+		_end_progress("credits_scene_failed")
 
 
 func _open_story(sequence: int, next: int, path: String) -> void:
