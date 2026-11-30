@@ -5,7 +5,10 @@
 //! the "Achievement: ..." banner and their saving into `opentyrian.dat`
 //! (`achievements_unlock` -> `JE_saveConfiguration`).
 
-use std::cell::RefCell;
+use std::{
+    cell::{Cell, RefCell},
+    path::{Path, PathBuf},
+};
 
 use godot::prelude::*;
 use tyrian_formats::achievements::{AchievementBlock, LifetimeCounters, ACH_MAX};
@@ -15,10 +18,41 @@ use tyrian_sim::achievements::{AchievementTracker, CheckView};
 use crate::vga::TyrianVga;
 use crate::TyrianSim;
 
+type CacheOrigin = (PathBuf, Option<Vec<u8>>);
+
 thread_local! {
     /// Achievement tracking for the session: lifetime counters and unlocks
     /// persist from one level to the next like the C globals.
     static TRACKER: RefCell<Option<AchievementTracker>> = const { RefCell::new(None) };
+    static CACHE_ORIGIN: RefCell<Option<CacheOrigin>> = const { RefCell::new(None) };
+    static CACHE_GENERATION: Cell<u64> = const { Cell::new(0) };
+}
+
+pub(crate) fn network_cache_generation() -> u64 {
+    CACHE_GENERATION.with(Cell::get)
+}
+
+pub(crate) fn network_cache_origin_matches(path: &Path, bytes: Option<&[u8]>) -> bool {
+    CACHE_ORIGIN.with(|origin| {
+        origin.borrow().as_ref().is_some_and(|(source, before)| source == path && before.as_deref() == bytes)
+    })
+}
+
+fn cache_origin(path: &str) -> Option<CacheOrigin> {
+    if path.is_empty() {
+        return None;
+    }
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => Some(bytes),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(_) => return None,
+    };
+    Some((path.into(), bytes))
+}
+
+fn replace_cache_origin(origin: Option<CacheOrigin>) {
+    CACHE_ORIGIN.with(|value| *value.borrow_mut() = origin);
+    CACHE_GENERATION.with(|value| value.set(value.get().wrapping_add(1)));
 }
 
 /// Persisted cache fields only; runtime run/death/clock state is not evidence.
@@ -42,7 +76,7 @@ pub(crate) fn network_profile_cache(bytes: Option<&[u8]>) -> Vec<u8> {
     canonical.write()
 }
 
-pub(crate) fn network_install_cache(bytes: &[u8]) {
+pub(crate) fn network_install_cache(bytes: &[u8], path: &Path) {
     // Called only after the strict proposal has been written successfully.
     let block = AchievementBlock::parse(&network_profile_cache(Some(bytes))).unwrap();
     TRACKER.with(|cell| {
@@ -51,19 +85,20 @@ pub(crate) fn network_install_cache(bytes: &[u8]) {
             tracker.set_lifetime(&block.counters());
         }
     });
-}
-
-/// Unlocks and lifetime counters of the GAME section (`JE_loadConfiguration`,
-/// OTYE block then OTY2 / OTY3 extensions); `None` if the file has none.
-fn block_from_dat(path: &str) -> Option<AchievementBlock> {
-    std::fs::read(path)
-        .ok()
-        .and_then(|b| OtDat::parse(&b).ok())
-        .and_then(|d| d.section(b"GAME").and_then(AchievementBlock::at_exact_position))
+    if network_cache_snapshot().is_some() {
+        CACHE_ORIGIN.with(|origin| *origin.borrow_mut() = Some((path.into(), Some(bytes.to_vec()))));
+    }
 }
 
 fn new_tracker(dat_path: &str, spectator: bool) -> AchievementTracker {
-    let mut tr = match if dat_path.is_empty() { None } else { block_from_dat(dat_path) } {
+    let origin = cache_origin(dat_path);
+    let block = origin
+        .as_ref()
+        .and_then(|(_, bytes)| bytes.as_deref())
+        .and_then(|bytes| OtDat::parse(bytes).ok())
+        .and_then(|dat| dat.section(b"GAME").and_then(AchievementBlock::at_exact_position));
+    replace_cache_origin(origin);
+    let mut tr = match block {
         Some(b) => {
             let mut tr = AchievementTracker::new(b.unlocked, spectator);
             tr.set_lifetime(&b.counters());
@@ -372,7 +407,7 @@ pub(crate) fn note_purchases(purchases: &[(u64, u8)]) {
 pub(crate) fn unlock_all() {
     TRACKER.with(|t| {
         let mut t = t.borrow_mut();
-        let tr = t.get_or_insert_with(|| AchievementTracker::new([false; ACH_MAX], false));
+        let tr = t.get_or_insert_with(|| new_tracker("", false));
         tr.unlocked = [true; ACH_MAX];
     });
 }
@@ -384,6 +419,7 @@ impl TyrianSim {
     #[func]
     fn ach_tracker_reset(&self) {
         TRACKER.with(|t| *t.borrow_mut() = None);
+        replace_cache_origin(None);
     }
 }
 
@@ -559,11 +595,20 @@ impl TyrianVga {
 
 /// Reloads unlocks and counters of the in-memory tracking (if it exists) from `p`.
 fn reload_tracker_from(p: &str) {
-    let Some(b) = block_from_dat(p) else { return };
+    let origin = cache_origin(p);
+    let Some(b) = origin
+        .as_ref()
+        .and_then(|(_, bytes)| bytes.as_deref())
+        .and_then(|bytes| OtDat::parse(bytes).ok())
+        .and_then(|dat| dat.section(b"GAME").and_then(AchievementBlock::at_exact_position))
+    else {
+        return;
+    };
     TRACKER.with(|t| {
         if let Some(tr) = t.borrow_mut().as_mut() {
             tr.unlocked = b.unlocked;
             tr.set_lifetime(&b.counters());
+            replace_cache_origin(origin);
         }
     });
 }
@@ -613,8 +658,11 @@ pub(crate) fn save_tracker(p: &str) -> bool {
         }
         godot_warn!("opentyrian.dat unreadable: discarded and rewritten ({p})");
     }
-    match std::fs::write(p, out) {
-        Ok(()) => true,
+    match std::fs::write(p, &out) {
+        Ok(()) => {
+            CACHE_ORIGIN.with(|origin| *origin.borrow_mut() = Some((p.into(), Some(out))));
+            true
+        }
         Err(e) => {
             godot_error!("opentyrian.dat not written ({p}): {e}");
             false

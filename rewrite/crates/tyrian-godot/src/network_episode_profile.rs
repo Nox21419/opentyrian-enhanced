@@ -8,9 +8,15 @@ use std::{
 
 use godot::prelude::*;
 use sha2::{Digest, Sha256};
-use tyrian_sim::episode_completion::{prepare_episode_completion, EpisodeCompletion, EpisodeRunContext};
+use tyrian_formats::achievements::AchievementBlock;
+use tyrian_sim::episode_completion::{
+    prepare_episode_completion, prepare_episode_completion_with_cache, EpisodeCompletion, EpisodeRunContext,
+};
 
-use crate::ach_api::{network_cache_snapshot, network_install_cache, network_profile_cache};
+use crate::ach_api::{
+    network_cache_generation, network_cache_origin_matches, network_cache_snapshot, network_install_cache,
+    network_profile_cache,
+};
 
 const MAX_BYTES: u64 = 8 * 1024 * 1024;
 static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
@@ -40,22 +46,42 @@ struct Transaction {
     path: PathBuf,
     before: Option<Vec<u8>>,
     cache: Option<Vec<u8>>,
+    generation: u64,
+    reconciled: bool,
     proposal: EpisodeCompletion,
     committed: bool,
 }
 
 impl Transaction {
     fn prepare(path: PathBuf, context: EpisodeRunContext) -> Result<Self, &'static str> {
+        Self::prepare_using(path, context, false)
+    }
+
+    fn prepare_using(path: PathBuf, context: EpisodeRunContext, reconciled: bool) -> Result<Self, &'static str> {
         if !path.is_absolute() || path.file_name().is_none() {
             return Err("invalid_profile_path");
         }
         let before = read_profile(&path)?;
-        let proposal = prepare_episode_completion(before.as_deref(), context)?;
+        let mut proposal = prepare_episode_completion(before.as_deref(), context)?;
         let cache = network_cache_snapshot();
-        if cache.as_ref().is_some_and(|cache| *cache != network_profile_cache(before.as_deref())) {
+        if reconciled && cache.is_some() {
+            if !network_cache_origin_matches(&path, before.as_deref()) {
+                return Err("changed_profile_cache_origin");
+            }
+            let block = AchievementBlock::parse(cache.as_ref().unwrap()).map_err(|_| "invalid_profile_cache")?;
+            proposal = prepare_episode_completion_with_cache(before.as_deref(), context, &block)?;
+        } else if cache.as_ref().is_some_and(|cache| *cache != network_profile_cache(before.as_deref())) {
             return Err("unsaved_profile_cache");
         }
-        Ok(Self { path, before, cache, proposal, committed: false })
+        Ok(Self { path, before, cache, generation: network_cache_generation(), reconciled, proposal, committed: false })
+    }
+
+    fn cache_unchanged(&self) -> bool {
+        network_cache_generation() == self.generation
+            && network_cache_snapshot() == self.cache
+            && (!self.reconciled
+                || self.cache.is_none()
+                || network_cache_origin_matches(&self.path, self.before.as_deref()))
     }
 
     fn commit(&mut self) -> Result<(), &'static str> {
@@ -66,7 +92,7 @@ impl Transaction {
             // Do not overwrite any legitimate cache changes made after success.
             return Ok(());
         }
-        if network_cache_snapshot() != self.cache {
+        if !self.cache_unchanged() {
             return Err("changed_profile_cache");
         }
         if read_profile(&self.path)? != self.before {
@@ -85,7 +111,7 @@ impl Transaction {
         drop(file);
         let result = (|| {
             written.map_err(|_| "profile_write_failed")?;
-            if read_profile(&self.path)? != self.before || network_cache_snapshot() != self.cache {
+            if read_profile(&self.path)? != self.before || !self.cache_unchanged() {
                 return Err("changed_profile_source");
             }
             fs::rename(&temporary, &self.path).map_err(|_| "profile_replace_failed")
@@ -94,7 +120,7 @@ impl Transaction {
             let _ = fs::remove_file(&temporary);
             return result;
         }
-        network_install_cache(&self.proposal.profile);
+        network_install_cache(&self.proposal.profile, &self.path);
         self.committed = true;
         Ok(())
     }
@@ -117,6 +143,15 @@ impl TyrianNetworkEpisodeProfile {
     /// Detached explicit-context tool. Live callers must use verified run context.
     #[func]
     fn prepare(&mut self, path: GString, context: VarDictionary) -> bool {
+        self.prepare_using(path, context, false)
+    }
+
+    #[func]
+    fn prepare_reconciled(&mut self, path: GString, context: VarDictionary) -> bool {
+        self.prepare_using(path, context, true)
+    }
+
+    fn prepare_using(&mut self, path: GString, context: VarDictionary, reconciled: bool) -> bool {
         if self.transaction.is_some() || !self.error.is_empty() {
             return false;
         }
@@ -140,9 +175,13 @@ impl TyrianNetworkEpisodeProfile {
                     .ok()?,
             })
         })();
-        let result = parsed
-            .ok_or("invalid_episode_context")
-            .and_then(|parsed| Transaction::prepare(path.to_string().into(), parsed));
+        let result = parsed.ok_or("invalid_episode_context").and_then(|parsed| {
+            if reconciled {
+                Transaction::prepare_using(path.to_string().into(), parsed, true)
+            } else {
+                Transaction::prepare(path.to_string().into(), parsed)
+            }
+        });
         match result {
             Ok(transaction) => {
                 self.transaction = Some(transaction);

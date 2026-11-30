@@ -60,6 +60,23 @@ pub fn prepare_episode_completion(
     existing: Option<&[u8]>,
     context: EpisodeRunContext,
 ) -> Result<EpisodeCompletion, &'static str> {
+    prepare_completion(existing, context, None)
+}
+
+/// The caller must verify that this cache originates from the supplied profile.
+pub fn prepare_episode_completion_with_cache(
+    existing: Option<&[u8]>,
+    context: EpisodeRunContext,
+    cache: &AchievementBlock,
+) -> Result<EpisodeCompletion, &'static str> {
+    prepare_completion(existing, context, Some(cache))
+}
+
+fn prepare_completion(
+    existing: Option<&[u8]>,
+    context: EpisodeRunContext,
+    cache: Option<&AchievementBlock>,
+) -> Result<EpisodeCompletion, &'static str> {
     if !(1..=5).contains(&context.finished_episode) || !(1..=5).contains(&context.started_episode) {
         return Err("invalid_episode_context");
     }
@@ -96,6 +113,16 @@ pub fn prepare_episode_completion(
     }
     if !valid_counter_tail(&block.trailing) {
         return Err("invalid_achievement_counters");
+    }
+    if let Some(cache) = cache {
+        if cache.version != 1 || !valid_counter_tail(&cache.trailing) {
+            return Err("invalid_profile_cache");
+        }
+        if block.unlocked.iter().zip(cache.unlocked).any(|(source, cached)| *source && !cached) {
+            return Err("cache_lost_unlocks");
+        }
+        block.unlocked = cache.unlocked;
+        block.set_counters(&cache.counters());
     }
     let mut tracker = AchievementTracker::new(block.unlocked, false);
     tracker.set_lifetime(&block.counters());
@@ -160,6 +187,53 @@ mod tests {
         assert_eq!(counters.episodes_completed_mask, 1);
         assert_eq!(counters.episode_start_episode, 0);
         assert_eq!(counters.episode_death_count, 0);
+    }
+
+    #[test]
+    fn reconciled_cache_preserves_local_progress_and_unknown_source_bytes() {
+        let mut source = AchievementBlock::default();
+        source.set_counters(&LifetimeCounters::default());
+        source.trailing.extend_from_slice(b"unknown future extension");
+        let bytes = profile(&source);
+        let mut cache = AchievementBlock::default();
+        let arcade = achievement_index("ARCADE_ENTRY").unwrap();
+        cache.unlocked[arcade] = true;
+        cache.set_counters(&LifetimeCounters { screenshots_taken: 42, episode_start_episode: 1, ..Default::default() });
+        let mut observed = context();
+        observed.deaths = 1; // The cached deathless run must not authorize Flawless.
+        let out = prepare_episode_completion_with_cache(Some(&bytes), observed, &cache).unwrap();
+        let result = block(&out.profile);
+        assert!(result.unlocked[arcade]);
+        assert!(!out.unlocked.contains(&arcade));
+        assert!(!result.unlocked[achievement_index("FLAWLESS_EPISODE").unwrap()]);
+        assert_eq!(result.counters().screenshots_taken, 42);
+        assert!(result.trailing.ends_with(b"unknown future extension"));
+        let before = OtDat::parse(&bytes).unwrap();
+        let after = OtDat::parse(&out.profile).unwrap();
+        assert_eq!(before.section(b"XTRA"), after.section(b"XTRA"));
+        let before_game = before.section(b"GAME").unwrap();
+        let prefix = before_game.len() - GameSave::parse(before_game).unwrap().tail.len();
+        assert_eq!(&before_game[..prefix], &after.section(b"GAME").unwrap()[..prefix]);
+        let again = prepare_episode_completion_with_cache(Some(&out.profile), observed, &result).unwrap();
+        assert!(again.unlocked.is_empty());
+        assert_eq!(again.profile, out.profile);
+    }
+
+    #[test]
+    fn reconciled_cache_cannot_remove_unlocks_or_use_unsupported_blocks() {
+        let mut source = AchievementBlock::default();
+        source.unlocked[0] = true;
+        let bytes = profile(&source);
+        let mut cache = AchievementBlock::default();
+        assert_eq!(
+            prepare_episode_completion_with_cache(Some(&bytes), context(), &cache).unwrap_err(),
+            "cache_lost_unlocks"
+        );
+        cache.version = 2;
+        assert_eq!(
+            prepare_episode_completion_with_cache(Some(&bytes), context(), &cache).unwrap_err(),
+            "invalid_profile_cache"
+        );
     }
 
     #[test]

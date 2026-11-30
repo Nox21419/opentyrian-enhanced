@@ -3901,10 +3901,84 @@ dependencies (`destruct_config.rs`, `destruct.rs`, `events.rs`, `palette.rs`);
 no complete strict Clippy pass is claimed. The existing Windows full-suite and
 unavailable Linux/physical-phone/internet limitations above remain.
 
-This foundation is uncommitted and has no live ending caller. It intentionally
+This foundation is pushed as `5589183` and has no live ending caller. It intentionally
 rejects an unsaved cache rather than resolving that state. The next step must
 document and implement cache reconciliation with verified session ownership,
 then source-bound peer effect receipts and owned banners in original order
 before high scores; the held ending checkpoint remains held. The disk receipt
 alone is not proof that an entire network episode was observed or that the peer
 has applied its effects. No frontend or gameplay behavior changes here.
+
+### Detached cache-reconciliation plan (2026-11-30)
+
+Record the local achievement tracker's exact originating path/file bytes when
+created or reloaded, and update that provenance only after successful saves.
+Track its generation across creation/reset. Keep existing local achievement
+rules and save behavior unchanged; this metadata is only a network-write guard.
+An empty-path tool tracker, unreadable origin or tracker created outside a known
+profile must not authorize reconciliation. A strict clean-cache transaction
+remains available for the existing detached caller.
+
+Add an explicit detached reconciled preparation path. Require the current disk
+bytes/path to match the cache provenance, and carry the generation through commit
+so a reset/recreated tracker cannot impersonate the original even with identical
+flags/counters. Merge the cached flags and persisted counters into the original
+profile's achievement block before the isolated episode rule runs, retaining
+unrelated sections, GAME prefix and unknown extensions. Reject a cache that has
+lost source unlocks. Explicit observed run context still overrides cached run
+fields; cached data is not proof of network history. No preliminary flush is
+allowed: cached progress and episode effects are one conflict-checked write.
+
+Use the existing adjacent temporary/rename boundary and source/cache checks.
+After successful replacement update the existing tracker and its provenance;
+failures change neither. Retries do not replace newer cached progress. Test
+unsaved counters/unlocks, source/reset/path conflicts, missing origins, preserved
+profile bytes, write failure and ordinary-save/restart survival. Keep the live
+ending checkpoint, frontend, Game metadata, banner queues and wire protocol
+unchanged. Verified live session ownership and peer receipts remain a subsequent
+step, before any automatic use of this detached reconciler.
+
+### Detached cache-reconciliation evidence (2026-11-30)
+
+The native tracker records its exact source path/bytes on creation/reload and
+successful local/network saves. Creation, reset and reload change the generation.
+Empty-path tool creation has no verified origin. Existing local load fallback,
+achievement rules and save/recovery behavior are retained; provenance does not
+authorize a write when strict profile validation fails. Path aliases that do
+not match the recorded path are conservatively rejected.
+
+`TyrianNetworkEpisodeProfile.prepare_reconciled` now merges persisted cache fields
+only against that unchanged source. It performs no preliminary save. The pure
+`prepare_episode_completion_with_cache` preserves source-owned unknown data and
+rejects lost unlocks/unsupported cache blocks; observed context still overrides
+cached episode-start/death/mutator evidence. Commit checks cache generation as
+well as bytes and origin, preventing reset/recreation with identical fields from
+passing as the prepared tracker. Successful replacement updates provenance with
+the existing cache; failure changes neither. The strict preparation path remains
+available and retains its unsaved-cache rejection.
+
+Nine pure proposal tests (including two new reconciliation cases), four native
+file-transaction cases, six bridge achievement/import/save/BMP regressions and
+56 maintained achievement cases pass: 75 targeted Rust tests total. Native check,
+the rebuilt Windows release DLL and Rust formatting pass. The new Godot suite
+passes seven reconciliation cases plus its six inherited persistence cases;
+the seven maintained lifetime-achievement cases also pass (20 total), actual
+process exit 0, no errors/failures/orphans. These cover unsaved counters/unlocks,
+unchanged runtime statistics, ordinary-save and restart survival, missing-file
+origin, successful provenance refresh, identical-cache reset, foreign/tool
+origins, malformed and valid external replacements, changed cache and failed
+write with unsaved unlocks retained. Logs/reports are in
+`build/reconciliation-test.log` and `build/reconciliation-report`.
+
+All three Windows shutdown probes exit 0 (`build/reconciliation-shutdown`).
+GDScript formatting/lint and `git diff --check` pass. Strict bridge Clippy again
+stops in unchanged sim/render dependencies (`destruct_config.rs`, `destruct.rs`,
+`events.rs`, `palette.rs`); a complete strict Clippy pass is not claimed. No Linux
+package gate, APK handover, physical-phone or internet verification was performed.
+
+This reconciliation work is uncommitted. It remains detached: no live ending
+owner invokes it, no Game metadata/banner or wire behavior changes, and the
+ending checkpoint is still held. Next bind verified session context and source
+ownership to per-peer completion receipts and owned banner effects, before the
+high-score stage in the original order. A reconciled disk receipt alone must not
+release that checkpoint or substitute for verified episode observation.
