@@ -749,16 +749,20 @@ func _name_changed() -> void:
 ## other lines, then the new line and a glowing "Press a key".
 func _show_table(table: int, slot: int, timed: bool) -> void:
 	await fade_black(15)
+	if not _story_alive():
+		return
 	# The Enter that confirmed the name must not skip the glow or the wait.
 	_reset_story_input()
 	vga.load_pic(VGA_SCREEN, 2, false)
 	var title := TyrianText.L("hs_title")
 	TyrianText.dstring(self, TyrianText.font_center(title, LARGE_FONT), 10, title, LARGE_FONT)
 	var sub := (
-		TyrianText.L("timedBattle_%d" % Game.time_battle_selection) if timed else TyrianText.L("ep_%d" % Game.episode)
+		TyrianText.L("timedBattle_%d" % _high_score_timed_selection())
+		if timed
+		else TyrianText.L("ep_%d" % _high_score_episode())
 	)
 	TyrianText.dstring(self, TyrianText.font_center(sub, NORMAL_FONT), 35, sub, NORMAL_FONT)
-	var rows: Array = HighScores.t2k_high_scores[table]
+	var rows: Array = _high_score_rows(table)
 	var any_marked := false
 	for i in 3:
 		if i != slot:
@@ -779,30 +783,66 @@ func _show_table(table: int, slot: int, timed: bool) -> void:
 		)
 	present()
 	await fade_palette(15)
+	if not _story_alive():
+		return
 	_frame_count_max = 6
 	await _out_text_glow(20, slot * 12 + 65, "~#%d:~  %d" % [slot + 1, rows[slot].score], 10)
+	if not _story_alive():
+		return
 	await _out_text_glow(150, slot * 12 + 65, rows[slot].name, 10)
-	var press := TyrianText.L("misc_press_key")
+	if not _story_alive():
+		return
+	var press := _high_score_prompt()
 	await _out_text_glow(TyrianText.font_center(press, SMALL_FONT), 180, press, 10)
+	if not _story_alive():
+		return
 	present()
+	await _wait_high_score_table()
+	if not _story_alive():
+		return
+	await fade_black(15)
+
+
+func _high_score_rows(table: int) -> Array:
+	return HighScores.t2k_high_scores[table]
+
+
+func _high_score_episode() -> int:
+	return Game.episode
+
+
+func _high_score_timed_selection() -> int:
+	return Game.time_battle_selection
+
+
+func _high_score_prompt() -> String:
+	return TyrianText.L("misc_press_key")
+
+
+func _wait_high_score_table() -> void:
 	if _frame_count_max != 0:
 		await _wait_any_button()
-	await fade_black(15)
 
 
 ## fonthand.c:JE_outTextGlow (TINY_FONT, glow up to `brightness`).
 func _out_text_glow(x: int, y: int, s: String, brightness: int) -> void:
+	if not _story_alive():
+		return
 	var c := 7 if _story_red() else 15
 	for d in [[-1, 0], [0, -1], [1, 0], [0, 1]]:
 		TyrianText.out_text_adjust(self, x + d[0], y + d[1], s, 0, -12, SMALL_FONT, false)
 	if _frame_count_max > 0:
 		for z in range(1, 13):
+			if not _story_alive():
+				return
 			TyrianText.out_text_adjust(self, x, y, s, c, z - 10, SMALL_FONT, false)
 			if _any_button():
 				_frame_count_max = 0
 			present()
 			await wait_units(_frame_count_max)
 	for z in range(6 if _frame_count_max == 0 else 12, brightness - 1, -1):
+		if not _story_alive():
+			return
 		TyrianText.out_text_adjust(self, x, y, s, c, z - 10, SMALL_FONT, false)
 		if _any_button():
 			_frame_count_max = 0

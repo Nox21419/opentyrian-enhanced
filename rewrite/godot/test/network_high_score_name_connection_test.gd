@@ -10,6 +10,10 @@ class NameView:
 
 
 func test_original_name_views_wait_for_late_guest_then_host_file_commit_over_enet() -> void:
+	await _completed_name_pair()
+
+
+func _completed_name_pair() -> Array:
 	var bank := Scores.default_high_scores()
 	for row in bank[11]:
 		row.score = 0
@@ -18,7 +22,7 @@ func test_original_name_views_wait_for_late_guest_then_host_file_commit_over_ene
 	var original := FileAccess.get_file_as_string(Scores.SCORES_PATH)
 	var peers := await _completed_score_pair()
 	if peers.is_empty():
-		return
+		return []
 	var core: String = peers[0].diagnostic_digest()
 	assert_bool(peers[0].prepare_high_scores(1)).is_true()
 	var host := NameView.new()
@@ -54,3 +58,4 @@ func test_original_name_views_wait_for_late_guest_then_host_file_commit_over_ene
 		assert_str(peer.diagnostic_digest()).is_equal(core)
 	host.release()
 	guest.release()
+	return peers

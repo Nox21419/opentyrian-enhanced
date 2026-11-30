@@ -3538,3 +3538,63 @@ Android input tests reflect the unavailable display feature, not phone testing.
 All five changed/new GDScript files pass formatting/lint, and `git diff --check`
 passes. The backend commit is `97f9b72`; this screen work remains uncommitted.
 Next implement the original table view, then the live session presentation owner.
+
+### Network high-score table implementation plan (2026-11-30)
+
+Name entry is pushed as `7eb1587`. Implement only the next approved original
+table screen: add virtual row/title/prompt/wait providers with unchanged local
+defaults, then bind a detached network view to copied committed rows. Derive
+the episode from the owned table index, never guest Game/profile state. Reuse
+the original background, fonts, highlights, mutator legend, glow and fades.
+Only the host advances; both views become ready after their glow, and both
+finish their final fade before reporting local completion. Preserve the host's
+original glow-skip behavior while retaining the peer readiness gate. Guard
+every asynchronous rendering boundary against release. Compare original pixels,
+exercise guest input, early host advance, cancellation and ENet agreement.
+Live session scene ownership and remaining ending effects follow separately.
+
+### Original network table view evidence (2026-11-30, working tree)
+
+`network_high_score_table_view.gd` now presents the original `_show_table` using
+copied committed rows, an episode derived from the owned table index, and the
+backend's agreed warning-red context. The original routine has row/episode/
+timed-selection/prompt/wait providers whose local defaults retain the previous
+behavior. Host pixels and palette match the maintained original, including the
+marked-score legend and red glow, with deliberately different Game episode and
+empty local high-score memory during network rendering. The guest uses the
+original-font host-wait prompt and cannot advance. Host glow-skip still requests
+advance once, but the backend waits for both views' post-glow readiness.
+
+The next stage may be agreed before a view finishes fading; this adapter reports
+local completion only after its original final fade. The subsequent presentation
+owner must retain that boundary before opening its next view. Release during
+entry, glow, wait or final fade disconnects callbacks and preserves replacement
+pixels/palette. Liveness checks in the original asynchronous table/glow routine
+leave ordinary active local rendering unchanged. Neither adapter adopts a new
+native runner, changes game mechanics nor applies additional ending effects.
+
+Validation: 22 table/name/touch/story/ending-score cases and the focused ENet
+table case passed with zero failures/errors/orphans and actual process exits 0.
+The ENet case reuses the original name views and committed host file, requests
+host advance before the guest table opens, observes the readiness hold, then
+checks both post-fade completions, identical next-stage snapshots, unchanged
+score file and matching native diagnostic digests. It uses normal firing,
+natural terminal completion and a controlled ending candidate, not a naturally
+completed episode or physical phones. Three Windows startup/idle/active-audio
+shutdown probes exited 0 without errors/leaks. Five affected GDScript files
+pass format/lint; `git diff --check` passes.
+
+The initial test fixture used `ready` as a member, conflicting with Node's signal;
+that discovery failure was corrected before counting passes. Detached guest
+captures initially lacked headings/rows. Explicitly loading the original assets
+in fixture setup fixes the incomplete capture; the corrected isolated guest
+image was inspected with full headings, rows, background and wait prompt under
+ignored `build/network-table-guest-isolated.png`. Real ENet preparation already
+passes through the gameplay/name owners. No asset-loading engine change or
+independent frozen C evidence is claimed.
+
+Name entry was pushed as `7eb1587`; table work remains uncommitted. Next wire the
+live session presentation owner across name/table/done stages, preserving both
+view/fade barriers and the held checkpoint for later achievements, credits,
+approved reward and episode adoption. No APK/build handover, physical-phone or
+exported Linux package gate is claimed by this source-only table step.
