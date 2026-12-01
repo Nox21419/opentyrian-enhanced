@@ -13,6 +13,7 @@ class EligibleBackend:
 	var source := []
 	var outcome := {}
 	var eligible := true
+	var earned_reward_supplied := true
 	var alive := true
 
 	func _ready() -> void:
@@ -47,10 +48,15 @@ class EligibleBackend:
 	func ticks_executed() -> int:
 		return source[1].tick
 
-	func _reward_ending(_sequence: int) -> Dictionary:
-		return {"history": source[3].duplicate(true)} if eligible else {}
+	func episode_end_plan(_sequence := 1) -> Dictionary:
+		return EpisodeEnd.build(source[0], source[1], source[2], source[3]) if eligible else {}
+
+	func _reward_ending(sequence: int) -> Dictionary:
+		return episode_end_plan(sequence)
 
 	func episode_reward_result(_sequence: int) -> Dictionary:
+		if not earned_reward_supplied:
+			return super.episode_reward_result(_sequence)
 		return outcome.duplicate(true) if eligible else {}
 
 	func _fail(reason: String) -> bool:

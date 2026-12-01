@@ -4766,4 +4766,94 @@ GDScript files and `git diff --check` pass. All three Windows startup/idle/activ
 shutdown probes exit 0 (`build/announcement-owner-shutdown`). Rust is unchanged;
 Rust/Clippy were not repeated. No exported Linux package, APK, physical phones
 or internet verification is claimed. The previous agreement increment is pushed
-as `96637c0`; this announcement-owner increment remains uncommitted.
+as `96637c0`; this announcement-owner increment is pushed as `ef59209`.
+
+
+### Automatic ending-to-announcement implementation plan (2026-12-01)
+
+Add a small owned controller for the held post-high-score/post-credits ending.
+Retain its original ending digest and decision, prepare the reward once, wait for
+the committed reward, prepare the next-episode plan once, then require the agreed
+plan to name that ending and reward before opening the existing announcement.
+All choices and independent derivation remain in the existing backend; the
+controller must not draw randomness, manufacture equipment/history, restart an
+agreement, or accept a plan from another ending. Keep a bounded deadline that
+repeated processing cannot extend, fail on changed source/decision/preparation,
+and own copies of the completed reward/plan for lifecycle checks.
+
+Schedule this controller from the Android session process only after the current
+owned high-score/credits scene has reported both-finish completion and remains at
+the held checkpoint. Use a deferred call bound to backend identity, owner identity
+and session generation, with one queued call at a time; validate all three again
+before any preparation or scene replacement. Preserve ending_checkpoint and the
+existing explicit announcement entry. Ordinary progress and old checkpoint tests
+remain valid; this new automatic scheduler is exercised explicitly. Stop/focus
+loss/replacement clears it; late callbacks cannot mutate a new session. After the
+announcement completes, retain the new receipt checkpoint and do not prepare or
+replay reward/plan/announcement again.
+
+Use original already-faded frames while waiting; add no UI or input changes.
+This increment stops at the announcement receipt. Original next-episode entry
+story/shop effects and native load/activation/history/observer adoption remain
+pending; no gameplay tick/RNG, Game/profile mutation or banner consumption is
+introduced. Test controller ordering, exactly-once requests, pre-existing agreed
+results, timeout/source/decision/conflict/preparation errors and owned copies;
+exercise automatic session routing with real ENet reward/plan/announcement
+backend and held fades under explicit earned-ending contract fixtures; verify
+current-owner/generation/backend guards and no replay. Regress existing ending,
+credits/announcement and native prerequisite tests, lint/diff and shutdown probes.
+
+
+### Automatic ending-to-announcement evidence (2026-12-01)
+
+`network_episode_transition.gd` owns the ending/decision, committed reward and
+agreed next-episode plan. It requests each backend agreement at most once,
+accepts existing completed results without requesting again, and verifies the
+plan's ending/reward/decision links. Copies are retained and rechecked, so later
+source/conflicting-result changes cannot become a continuation. Its 30-second
+wait bound is not extended by repeated processing. It draws no randomness and
+never writes campaign/equipment/profile or adopts a native runner.
+
+`network_session.gd` schedules this controller from Android processing at the
+owned post-high-score or post-credits checkpoint only after the scene's shared
+completion. The deferred callback checks session generation, backend identity,
+owner identity, current scene and Android platform before preparation/replacement.
+Stop clears pending ownership; old callbacks cannot prepare anything afterward.
+The controller opens the existing approved announcement via its explicit entry.
+After both final fades, the announcement receipt checkpoint remains held and
+repeated processing neither restarts agreements nor replays the screen. Existing
+checkpoint queries and explicit entry remain available.
+
+Six new cases verify ordering/exactly-once requests, owned result copies,
+pre-existing agreements, fixed deadline, changed source/decision/reward/plan,
+failed preparation, closed backend, platform/backend/generation/stop guards, preservation of an external replacement
+scene before queued preparation, and
+automatic ENet session routing from both completion checkpoints. That integrated
+case uses production reward, next-episode plan and announcement agreements plus
+the original scene owner with held final fades; it checks retained reward object,
+unchanged agreed plan, nonempty announcement receipt, no replay and an unchanged
+independent native diagnostic. Inherited Game/save sentinels also pass. Its
+fixture explicitly supplies an eligible earned ending and RUNNING startup phase;
+it does not prove a full earned campaign or actual phone execution.
+
+The existing campaign/ending, credits owner/session, announcement owner/session
+and plan/backend tests pass. No frontend artwork/layout/input changes were made;
+the original already-faded scene is retained while agreements finish. Next route
+the original next-episode entry effects and require the completed announcement
+receipt before loading; integrate cross-episode activation/history/observer
+ownership and network pending banners separately. Those routes are still held.
+
+Validation: 46 distinct Godot cases passed with actual process exit 0 and zero
+errors/failures/orphans. The final 37-case run covers six orchestration cases,
+seven existing plan/backend cases, five announcement owner/session cases, four
+credits owner/session cases and 15 campaign/ending-flow cases. Nine native
+prerequisite/gameplay cases also passed; after the final external-replacement
+cleanup adjustment, the affected 37 cases were rerun successfully. Logs/reports:
+`build/episode-transition-final-report` / `build/episode-transition-final.log`
+and `build/episode-transition-regression-report` /
+`build/episode-transition-regression.log`. Formatting/lint for four changed/new
+GDScript files and `git diff --check` pass. All three Windows startup/idle/active
+shutdown probes exit 0 (`build/episode-transition-shutdown`). Rust is unchanged;
+Rust/Clippy were not repeated. No exported Linux package, APK, physical phone or
+internet verification is claimed. The previous owner increment is pushed as
+`ef59209`; this automatic orchestration increment remains uncommitted.

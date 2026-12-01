@@ -10,6 +10,9 @@ const SETUP := preload("res://scripts/setup.gd")
 const Clock := preload("res://scripts/network_tick_clock.gd")
 const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
+const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
+var _episode_transition := EpisodeTransition.new()
+var _episode_transition_queued := false
 const PLAYER_SCENE := "res://scenes/network_player.tscn"
 const LOBBY_SCENE := "res://scenes/network_lobby.tscn"
 const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
@@ -179,6 +182,8 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_episode_transition = EpisodeTransition.new()
+	_episode_transition_queued = false
 	_stopping = true
 	_release_story()
 	_progress_generation += 1
@@ -373,6 +378,7 @@ func _process(_delta: float) -> void:
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
 	if continuing:
+		_queue_episode_transition()
 		_queue_progress()
 		return
 	if lobby.hosting and start_requested and not _proposed and backend.compatible():
@@ -420,6 +426,58 @@ func start_continuation_from_arcade() -> bool:
 	_returning = true
 	_queue_progress()
 	return true
+
+
+func _queue_episode_transition() -> void:
+	if (
+		_episode_transition_queued
+		or not ending_checkpoint()
+		or not _story_done
+		or last_player_exit not in ["episode_high_scores_agreed", "episode_credits_agreed"]
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not is_instance_valid(_story_scene)
+	):
+		return
+	_episode_transition_queued = true
+	_advance_episode_transition.call_deferred(
+		backend.get_instance_id(), _story_scene.get_instance_id(), _progress_generation
+	)
+
+
+func _advance_episode_transition(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_episode_transition_queued = false
+	if (
+		not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or platform_name.call() != "Android"
+	):
+		return
+	if (
+		not ending_checkpoint()
+		or not _story_done
+		or last_player_exit not in ["episode_high_scores_agreed", "episode_credits_agreed"]
+	):
+		return
+	if (
+		not is_instance_valid(_story_scene)
+		or _story_scene.get_instance_id() != owner
+		or current_scene.call() != _story_scene
+	):
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if not backend.running():
+		_end_progress("continuation_disconnected")
+		return
+	if _episode_transition.advance(backend, _story_sequence, Time.get_ticks_msec()):
+		if not begin_episode_announcement():
+			_end_progress("episode_announcement_entry_failed")
+	elif not _episode_transition.error.is_empty():
+		_end_progress(_episode_transition.error)
 
 
 func _queue_progress() -> void:
