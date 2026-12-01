@@ -29,6 +29,10 @@ const Reward := preload("res://scripts/network_episode_reward.gd")
 const RewardAgreement := preload("res://scripts/network_reward_agreement.gd")
 const RewardWire := preload("res://scripts/network_reward_protocol.gd")
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
+const NextEpisodeAgreement := preload("res://scripts/network_next_episode_agreement.gd")
+const NextEpisodeWire := preload("res://scripts/network_next_episode_protocol.gd")
+var _next_episode: RefCounted
+var _next_episode_sequence := 0
 var _reward: RefCounted
 var _reward_sequence := 0
 var _credits: RefCounted
@@ -343,6 +347,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _next_episode != null and not _next_episode.poll():
+		_fail(_next_episode.error)
 	if running() and _reward != null and not _reward.poll():
 		_fail(_reward.error)
 	if running() and _credits != null and not _credits.poll():
@@ -535,6 +541,8 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_next_episode = null
+	_next_episode_sequence = 0
 	_reward = null
 	_reward_sequence = 0
 	_credits = null
@@ -1167,6 +1175,99 @@ func next_episode_plan(sequence: int, seed: String) -> Dictionary:
 	return plan if episode_reward_result(sequence) == reward else {}
 
 
+## Explicit preparation only; the current ending checkpoint stays held.
+func prepare_next_episode(sequence: int) -> bool:
+	var reward := episode_reward_result(sequence)
+	var ending := _reward_ending(sequence)
+	if reward.is_empty() or ending.is_empty():
+		return false
+	if _next_episode != null:
+		return (
+			_next_episode_sequence == sequence
+			and _next_episode.reward_digest() == reward.digest
+			and _settle_next_episode()
+		)
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var oracle: RefCounted = _campaign_cursor.get("_campaign") if _campaign_cursor is CampaignCursor else null
+	var builder := NextEpisode.new(_preparation.get("_data_dir"), oracle)
+	var agreement := NextEpisodeAgreement.new()
+	if not agreement.begin(
+		context,
+		configuration(),
+		_level_result.record(),
+		committed_continuation(sequence),
+		ending.history,
+		reward,
+		builder
+	):
+		return _fail(agreement.error)
+	_next_episode = agreement
+	_next_episode_sequence = sequence
+	if context.player == 1:
+		var bytes := Crypto.new().generate_random_bytes(8)
+		if bytes.size() != 8:
+			return _fail("next_episode_entropy_failed")
+		if not agreement.propose(bytes.hex_encode()):
+			return _fail(agreement.error)
+	return _settle_next_episode()
+
+
+func agreed_next_episode(sequence: int) -> Dictionary:
+	if not running() or _next_episode == null or _next_episode_sequence != sequence:
+		return {}
+	var reward := episode_reward_result(sequence)
+	if reward.is_empty() or reward.digest != _next_episode.reward_digest():
+		return {}
+	var plan: Dictionary = _next_episode.result()
+	if not _next_episode.error.is_empty():
+		_fail(_next_episode.error)
+		return {}
+	if plan.is_empty():
+		return {}
+	if next_episode_plan(sequence, plan.settings.seed) != plan:
+		_fail("next_episode_source_changed")
+		return {}
+	return plan
+
+
+func _settle_next_episode() -> bool:
+	if not _next_episode.settle(_connection.transport):
+		return _fail(_next_episode.error)
+	changed.emit()
+	return running()
+
+
+func _receive_next_episode(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := NextEpisodeWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_next_episode_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var reward := episode_reward_result(message.decision)
+	if (
+		reward.is_empty()
+		or message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or message.reward != reward.digest
+	):
+		_fail("next_episode_context_mismatch")
+		return
+	if _next_episode == null:
+		if message.kind != "offer" or not prepare_next_episode(message.decision):
+			_fail("next_episode_before_preparation")
+			return
+	var agreement: RefCounted = _next_episode
+	if _next_episode_sequence != message.decision or not agreement.receive(packet):
+		_fail("next_episode_context_mismatch" if agreement.error.is_empty() else agreement.error)
+		return
+	_settle_next_episode()
+
+
 func _settle_reward() -> bool:
 	if not _reward.settle(_connection.transport):
 		return _fail(_reward.error)
@@ -1361,6 +1462,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == NextEpisodeWire.MAGIC.to_utf8_buffer():
+		_receive_next_episode(packet)
 		return
 	if packet.slice(0, 4) == RewardWire.MAGIC.to_utf8_buffer():
 		_receive_reward(packet)

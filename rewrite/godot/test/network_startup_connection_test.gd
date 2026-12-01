@@ -61,6 +61,22 @@ func test_real_enet_peers_negotiate_and_pass_shared_startup_barrier() -> void:
 	assert_bool(peers[1].start()).is_false()
 	assert_bool(peers[0].start()).is_true()
 	await _wait(func(): return peers[0].running and peers[1].running)
+	var received: Array[PackedByteArray] = []
+	peers[1].gameplay_packet_received.connect(func(packet: PackedByteArray): received.append(packet))
+	var expected: Array[PackedByteArray] = []
+	for domain in [["OT2N", 68], ["OT2H", 96], ["OTE1", 96], ["OT2C", 72], ["OT2R", 96], ["OT2J", 104]]:
+		var packet: PackedByteArray = domain[0].to_utf8_buffer()
+		packet.resize(domain[1])
+		expected.append(packet)
+		assert_int(peers[0].transport.send_packet(packet)).is_equal(OK)
+	await _wait(func(): return received.size() == expected.size())
+	assert_array(received).is_equal(expected)
+	assert_bool(peers[0].running and peers[1].running).is_true()
+	var oversized := "OT2J".to_utf8_buffer()
+	oversized.resize(105)
+	assert_int(peers[0].transport.send_packet(oversized)).is_equal(OK)
+	await _wait(func(): return not peers[1].error.is_empty())
+	assert_str(peers[1].error).is_equal("invalid_startup_message")
 	peers[1].stop()
 	await _wait(func(): return not peers[0].running)
 	assert_bool(peers[0].error.is_empty()).is_false()

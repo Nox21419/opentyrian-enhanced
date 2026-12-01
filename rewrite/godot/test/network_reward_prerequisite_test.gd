@@ -1,5 +1,6 @@
 extends "res://test/network_gameplay_connection_test.gd"
 
+const PlanWire := preload("res://scripts/network_next_episode_protocol.gd")
 const RewardWire := preload("res://scripts/network_reward_protocol.gd")
 
 
@@ -12,6 +13,10 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_bool(peer.prepare_episode_reward(1)).is_false()
 		assert_dict(peer.episode_reward_result(1)).is_empty()
 		assert_dict(peer.next_episode_plan(1, "1234567890abcdef")).is_empty()
+		assert_bool(peer.prepare_next_episode(1)).is_false()
+		assert_bool(peer.prepare_next_episode(1)).is_false()
+		assert_dict(peer.agreed_next_episode(1)).is_empty()
+		assert_object(peer.get("_next_episode")).is_null()
 		assert_object(peer.get("_reward")).is_null()
 		assert_object(peer.simulation_for_view()).is_same(native)
 		assert_str(peer.diagnostic_digest()).is_equal(core)
@@ -32,3 +37,28 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 	message.session = context.session
 	peers[1]._receive_input(RewardWire.encode(message))
 	assert_bool(peers[1].running()).is_false()
+
+
+func test_unsolicited_next_episode_offer_cannot_bypass_reward_or_replace_native() -> void:
+	var peers := await _pair()
+	var guest: Node = peers[1]
+	var native: Node = guest.simulation_for_view()
+	var context: Dictionary = guest._gameplay_context()
+	var message := {
+		"kind": "offer",
+		"player": 1,
+		"session": "ff".repeat(16),
+		"epoch": context.epoch,
+		"tick": 1,
+		"decision": 1,
+		"seed": "1234567890abcdef",
+		"reward": "ff".repeat(32),
+		"digest": "ff".repeat(32)
+	}
+	guest._receive_input(PlanWire.encode(message))
+	assert_bool(guest.running()).is_true()
+	assert_object(guest.simulation_for_view()).is_same(native)
+	message.session = context.session
+	guest._receive_input(PlanWire.encode(message))
+	assert_bool(guest.running()).is_false()
+	assert_object(guest.get("_next_episode")).is_null()

@@ -4573,4 +4573,101 @@ after the final difficulty-review safeguard. Reports/logs are under
 startup/idle/active shutdown probes exit 0 (`build/next-episode-shutdown`).
 Formatting/lint for eight changed/new GDScript files and `git diff --check` pass.
 Rust is unchanged; Rust/Clippy were not rerun. No exported Linux package, APK,
-physical-phone or internet validation is claimed. This increment is uncommitted.
+physical-phone or internet validation is claimed. This increment is pushed as `142d4c6`.
+
+
+### Next-episode agreement implementation plan (2026-12-01)
+
+Before attaching the approved announcement to a session, agree the entire owned
+entry plan. Add a distinct bounded OT2J packet domain carrying only role, session,
+epoch, final tick, decision, agreed reward digest, retained host seed and plan
+digest. Each peer independently derives the complete entry using its own frozen
+configuration/debrief/proposal/history/reward and read-only native script oracle.
+Never accept remote equipment, history or script data. Retain the first host
+seed; retries must not sample another seed or reward. Fail closed on changed
+source, different native route, invalid seed/context, conflicting duplicates,
+wrong role, premature ACK/COMMIT, deadline or send failure. Ignore stale sessions
+and older epochs. Expose the owned plan only after the relevant send boundary.
+
+Wire explicit backend preparation, packet dispatch, polling and cleanup behind
+completed reward and all existing ending prerequisites. Revalidate original
+sources and the complete independently rebuilt plan whenever exposing an agreed
+result. No automatic scene progression, announcement permission, native load or
+adoption, Game/profile mutation, gameplay tick/RNG, history or observer reset is
+introduced in this increment. This is the prerequisite for the next increment's
+session-owned announcement/receipt; the live checkpoint remains held.
+
+Test both roles over real ENet with unchanged native diagnostics, source-bound
+independent derivation, first-seed ownership, mutated returned copies, source and
+route disagreement, malformed/role/stale packets, duplicate ordering, timeout and
+send failures. Extend the default-backend prerequisite test so early preparation
+and unsolicited packets cannot bypass an incomplete reward. Run relevant Godot
+regressions, formatting/lint, Windows shutdown probes and diff checks. Do not
+claim an earned multi-episode journey, Linux package, phone or internet evidence.
+
+Transport audit during this increment found that the startup adapter forwarded
+only ordinary OT2N gameplay and OT2H high-score packets while RUNNING. The newer
+credits, reward and episode-effect domains would fall into the startup decoder.
+Extend its existing bounded allowlist with exact sizes for OTE1 (96), OT2C (72),
+OT2R (96) and OT2J (104), keeping startup-phase/receiver restrictions. OT2J is
+distinct from OT2N ordinary gameplay. Verify actual forwarding and explicit
+backend agreement on real transport; contract fixtures do not prove earned
+eligibility. Keep unknown/oversized packets rejected by the existing decoder.
+
+
+### Next-episode agreement evidence (2026-12-01)
+
+`network_next_episode_protocol.gd` encodes exactly 104 OT2J bytes with a reserved
+zero byte, role-specific OFFER/ACK/COMMIT, session/epoch/final tick/decision,
+reward digest, seed and plan digest. `network_next_episode_agreement.gd` retains
+the first host seed and independently rebuilds the full native section-1 entry
+on the guest. It copies all original sources and rechecks the local native route
+before exposing its owned result. No remote equipment/history/script is accepted.
+The guest must send ACK before accepting COMMIT; the host must send OFFER before
+accepting ACK, then successfully send COMMIT before exposing the plan. Duplicate
+traffic neither rerolls nor extends deadlines. Conflicts, changed sources,
+wrong role/context, timeout and send failure cannot expose a plan.
+
+Explicit backend preparation requires the completed agreed reward and all its
+existing ending milestones. It samples eight Crypto seed bytes once for a new
+host agreement; retry preparation retains the existing seed. Packet dispatch,
+polling, cleanup and result revalidation are wired. The result getter rechecks
+current owned inputs, so losing eligibility or changing history cannot expose
+the old plan. Stop/adoption clears this agreement with the ending state.
+
+Six agreement cases cover owned copies, retained seed, ordering/send failure,
+codec/context/stale traffic, deadline, independent native-route disagreement and
+late source changes. One uses real ENet with an unchanged independent native
+diagnostic and inherited Game/save sentinels. Another uses the production
+backend preparation/dispatch/result and startup adapter over real ENet, with an
+explicit eligible-phase contract fixture; it verifies retries, source changes
+and stop cleanup. The fixture supplies ending eligibility and RUNNING startup
+phase, so it is not proof of an earned ending or full campaign journey.
+
+The existing startup transport case now completes its genuine negotiation and
+checks exact forwarding of ordinary gameplay, high scores and all four ending
+domains, then rejects an oversized OT2J packet. This fixes a prior routing gap:
+ending codecs and direct lobby tests alone had not established that the startup
+adapter forwarded those domains. Two default-backend prerequisite cases verify
+that repeated early preparation leaves no agreement and unchanged native state,
+and stale/unsolicited next-episode traffic cannot bypass an incomplete reward.
+
+The live checkpoint still does not schedule the reward or next-episode agreement.
+Next attach the approved original announcement to the agreed plan with a separate
+readiness/host-advance/both-finish receipt and session-owned cleanup. Follow with
+receipt-accounted entry routing, cross-episode load/activation/history/observer
+adoption and pending-banner playback. No automatic announcement or native load,
+Game/profile write, gameplay tick or gameplay RNG change was added here.
+
+Validation: 18 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: six agreement/backend cases, four startup-transport cases,
+two prerequisite cases and six existing native gameplay connection regressions.
+Final reports/logs are `build/next-episode-agreement-final-report` /
+`build/next-episode-agreement-final.log` and
+`build/next-episode-agreement-regression-report` /
+`build/next-episode-agreement-regression.log`. Formatting/lint for seven changed
+or new GDScript files and `git diff --check` pass. All three Windows startup,
+idle and active shutdown probes exit 0 (`build/next-episode-agreement-shutdown`).
+Rust is unchanged and its tests/Clippy were not repeated. No Linux package, APK,
+physical-phone or internet validation is claimed. This increment is uncommitted;
+the previous announcement/request-builder increment was pushed as `142d4c6`.
