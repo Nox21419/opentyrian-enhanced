@@ -283,3 +283,57 @@ func test_real_backend_agrees_retained_seed_and_clears_on_stop() -> void:
 	for peer in peers:
 		peer.stop()
 		assert_object(peer.get("_next_episode")).is_null()
+
+
+func test_backend_announcement_requires_agreed_plan_and_both_finish_receipts() -> void:
+	var source := _wrap_source()
+	var peers := [EligibleBackend.new(), EligibleBackend.new()]
+	for i in 2:
+		peers[i].role = i + 1
+		peers[i].source = source.duplicate(true)
+		peers[i].outcome = _reward_for(source)
+		_nodes.append(peers[i])
+		add_child(peers[i])
+	assert_int(peers[0]._connection.transport.host(27756)).is_equal(OK)
+	assert_int(peers[1]._connection.transport.join("127.0.0.1", 27756)).is_equal(OK)
+	var deadline := Time.get_ticks_msec() + 5000
+	while not (peers[0].running() and peers[1].running()) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	for peer in peers:
+		assert_bool(peer.prepare_episode_announcement(1)).is_false()
+		assert_dict(peer.announcement_receipt(1)).is_empty()
+	assert_bool(peers[0].prepare_next_episode(1)).is_true()
+	while Time.get_ticks_msec() < deadline:
+		if not peers[0].agreed_next_episode(1).is_empty() and not peers[1].agreed_next_episode(1).is_empty():
+			break
+		await get_tree().process_frame
+	var descriptor: Dictionary = peers[0].episode_announcement_descriptor(1)
+	assert_dict(descriptor).is_not_empty()
+	for peer in peers:
+		assert_bool(peer.prepare_episode_announcement(1)).is_true()
+		assert_bool(peer.announcement_action(1, "ready", 1, descriptor.pages[0])).is_true()
+	assert_bool(peers[1].announcement_action(1, "advance", 1, descriptor.pages[0])).is_false()
+	assert_bool(peers[0].announcement_action(1, "advance", 1, descriptor.pages[0])).is_true()
+	while (
+		not (peers[0].announcement_committed_page(1) == 1 and peers[1].announcement_committed_page(1) == 1)
+		and Time.get_ticks_msec() < deadline
+	):
+		await get_tree().process_frame
+	var context: Dictionary = descriptor.context
+	assert_bool(peers[0].announcement_action(1, "finish", 1, "", context)).is_true()
+	assert_bool(peers[0].announcement_complete(1)).is_false()
+	assert_dict(peers[0].announcement_receipt(1)).is_empty()
+	assert_bool(peers[1].announcement_action(1, "finish", 1, "", context)).is_true()
+	while (
+		not (peers[0].announcement_complete(1) and peers[1].announcement_complete(1))
+		and Time.get_ticks_msec() < deadline
+	):
+		await get_tree().process_frame
+	assert_bool(peers[0].announcement_complete(1) and peers[1].announcement_complete(1)).is_true()
+	assert_dict(peers[0].announcement_receipt(1)).is_equal(peers[1].announcement_receipt(1))
+	assert_dict(peers[0].announcement_receipt(1)).is_not_empty()
+	peers[0].eligible = false
+	assert_dict(peers[0].announcement_receipt(1)).is_empty()
+	for peer in peers:
+		peer.stop()
+		assert_object(peer.get("_announcement")).is_null()

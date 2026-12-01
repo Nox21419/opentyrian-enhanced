@@ -28,6 +28,11 @@ const CreditsWire := preload("res://scripts/network_credits_protocol.gd")
 const Reward := preload("res://scripts/network_episode_reward.gd")
 const RewardAgreement := preload("res://scripts/network_reward_agreement.gd")
 const RewardWire := preload("res://scripts/network_reward_protocol.gd")
+const Announcement := preload("res://scripts/network_episode_announcement.gd")
+const AnnouncementConnection := preload("res://scripts/network_episode_announcement_connection.gd")
+const AnnouncementWire := preload("res://scripts/network_announcement_protocol.gd")
+var _announcement: RefCounted
+var _announcement_sequence := 0
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
 const NextEpisodeAgreement := preload("res://scripts/network_next_episode_agreement.gd")
 const NextEpisodeWire := preload("res://scripts/network_next_episode_protocol.gd")
@@ -347,6 +352,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _announcement != null and not _announcement.poll():
+		_fail(_announcement.error)
 	if running() and _next_episode != null and not _next_episode.poll():
 		_fail(_next_episode.error)
 	if running() and _reward != null and not _reward.poll():
@@ -541,6 +548,8 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_announcement = null
+	_announcement_sequence = 0
 	_next_episode = null
 	_next_episode_sequence = 0
 	_reward = null
@@ -1114,6 +1123,104 @@ func _receive_credits(packet: PackedByteArray) -> void:
 	_settle_credits()
 
 
+func episode_announcement_descriptor(sequence: int) -> Dictionary:
+	var plan := agreed_next_episode(sequence)
+	return Announcement.build(plan) if not plan.is_empty() else {}
+
+
+func prepare_episode_announcement(sequence: int) -> bool:
+	var descriptor := episode_announcement_descriptor(sequence)
+	if descriptor.is_empty():
+		return false
+	if _announcement != null:
+		return _announcement_sequence == sequence and _announcement.descriptor() == descriptor
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var owner := AnnouncementConnection.new()
+	if not owner.begin(context, descriptor):
+		return _fail(owner.error)
+	_announcement = owner
+	_announcement_sequence = sequence
+	return _settle_announcement()
+
+
+func announcement_for_view(sequence: int) -> Dictionary:
+	return _announcement.descriptor() if _announcement_current(sequence) else {}
+
+
+func announcement_complete(sequence: int) -> bool:
+	return _announcement_current(sequence) and _announcement.complete()
+
+
+func announcement_receipt(sequence: int) -> Dictionary:
+	return _announcement.receipt() if announcement_complete(sequence) else {}
+
+
+func announcement_committed_page(sequence: int) -> int:
+	return _announcement.pages.committed_page() if _announcement_current(sequence) else 0
+
+
+func announcement_action(sequence: int, action: String, page := 1, digest := "", context := {}) -> bool:
+	if not _announcement_current(sequence):
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _announcement.ready(page, digest)
+		"advance":
+			accepted = _announcement.advance(page, digest)
+		"finish":
+			accepted = _announcement.finish(context)
+	if not _announcement.error.is_empty():
+		return _fail(_announcement.error)
+	return _settle_announcement() if accepted else false
+
+
+func _announcement_current(sequence: int) -> bool:
+	return (
+		running()
+		and _announcement != null
+		and _announcement_sequence == sequence
+		and _announcement.descriptor() == episode_announcement_descriptor(sequence)
+	)
+
+
+func _settle_announcement() -> bool:
+	if not _announcement.settle(_connection.transport):
+		return _fail(_announcement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_announcement(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := AnnouncementWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_announcement_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var sequence: int = message.sequence >> 16
+	if (
+		message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or episode_announcement_descriptor(sequence).is_empty()
+	):
+		_fail("announcement_context_mismatch")
+		return
+	if _announcement == null:
+		if message.kind != Wire.Kind.STORY_READY or not prepare_episode_announcement(sequence):
+			_fail("announcement_before_preparation")
+			return
+	var owner: RefCounted = _announcement
+	if not _announcement_current(sequence) or not owner.receive(packet):
+		_fail("announcement_context_mismatch" if owner.error.is_empty() else owner.error)
+		return
+	_settle_announcement()
+
+
 func _reward_ending(sequence: int) -> Dictionary:
 	if not high_scores_complete() or not _episode_high_score_effects_ready():
 		return {}
@@ -1462,6 +1569,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == AnnouncementWire.MAGIC.to_utf8_buffer():
+		_receive_announcement(packet)
 		return
 	if packet.slice(0, 4) == NextEpisodeWire.MAGIC.to_utf8_buffer():
 		_receive_next_episode(packet)

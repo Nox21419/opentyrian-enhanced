@@ -16,8 +16,11 @@ const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
 const STORY_SCENE := "res://scenes/network_story_owner.tscn"
 const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
+const ANNOUNCEMENT_SCENE := "res://scenes/network_episode_announcement_owner.tscn"
 const CREDITS_SCENE := "res://scenes/network_episode_credits_owner.tscn"
-enum Progress { NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES, CREDITS }
+enum Progress {
+	NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES, CREDITS, ANNOUNCEMENT
+}
 
 var lobby := Lobby.new()
 var selected_episode := 0
@@ -456,6 +459,7 @@ func _drive_progress() -> void:
 				ENDING_SCENE,
 				HIGH_SCORES_SCENE,
 				CREDITS_SCENE,
+				ANNOUNCEMENT_SCENE,
 				"res://scenes/network_options.tscn"
 			]
 		)
@@ -494,7 +498,7 @@ func _drive_progress() -> void:
 				return
 			_progress_candidate = backend.committed_continuation(2)
 			_route_candidate(2)
-		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES, Progress.CREDITS:
+		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES, Progress.CREDITS, Progress.ANNOUNCEMENT:
 			if not is_instance_valid(_story_scene) or current != _story_scene:
 				stop()
 				last_player_exit = "continuation_scene_replaced"
@@ -513,6 +517,9 @@ func _drive_progress() -> void:
 			elif _progress == Progress.CREDITS and _story_done and backend.credits_complete(_story_sequence):
 				_progress = Progress.ENDING_WAIT
 				last_player_exit = "episode_credits_agreed"
+			elif _progress == Progress.ANNOUNCEMENT and _story_done and backend.announcement_complete(_story_sequence):
+				_progress = Progress.ENDING_WAIT
+				last_player_exit = "episode_announcement_agreed"
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:
@@ -559,6 +566,30 @@ func _route_candidate(sequence: int) -> void:
 
 func ending_checkpoint() -> bool:
 	return continuing and _progress == Progress.ENDING_WAIT
+
+
+## Explicit entry; reward/plan scheduling and native adoption are separate.
+func begin_episode_announcement() -> bool:
+	if (
+		not ending_checkpoint()
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not backend.running()
+		or not is_instance_valid(_story_scene)
+		or current_scene.call() != _story_scene
+	):
+		return false
+	var sequence := _story_sequence
+	if backend.agreed_next_episode(sequence).is_empty() or backend.announcement_complete(sequence):
+		return false
+	_release_story()
+	_progress = Progress.ANNOUNCEMENT
+	_story_sequence = sequence
+	_story_done = false
+	if scene_change.call(ANNOUNCEMENT_SCENE, _prepare_story) == null:
+		_end_progress("announcement_scene_failed")
+		return false
+	return continuing
 
 
 func _open_high_scores(sequence: int) -> void:

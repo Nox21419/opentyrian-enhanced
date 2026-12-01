@@ -4669,5 +4669,101 @@ Final reports/logs are `build/next-episode-agreement-final-report` /
 or new GDScript files and `git diff --check` pass. All three Windows startup,
 idle and active shutdown probes exit 0 (`build/next-episode-agreement-shutdown`).
 Rust is unchanged and its tests/Clippy were not repeated. No Linux package, APK,
-physical-phone or internet validation is claimed. This increment is uncommitted;
+physical-phone or internet validation is claimed. This increment is pushed as `96637c0`;
 the previous announcement/request-builder increment was pushed as `142d4c6`.
+
+
+### Session-owned announcement implementation plan (2026-12-01)
+
+Keep the approved original palette-5 presentation on both phones and host-only
+advance. Add a separate fixed 72-byte OT2A domain around the existing story-page
+protocol so announcement controls cannot commit credits or ordinary story pages.
+Build the descriptor only from the completed agreed next-episode plan. Own one
+page readiness, host advance, and per-peer final-fade DONE/receipt. Reject early
+DONE, changed source/role/context, invalid packet, timeout and failed send; stale
+sessions/older epochs retain the existing story flow's rejection/ignore rules.
+
+Expose explicit backend preparation/action/committed-page/completion/receipt
+methods with current-plan revalidation, polling, dispatch and stop/adoption
+cleanup. Add a scene owner that binds an owned descriptor, forwards only its
+signals, commits only after backend agreement and reports completion only after
+both local fade and shared DONE agreement. Release, replacement, focus loss,
+disconnect, changed source and delayed callbacks must not report success.
+
+Wire an explicit session entry from the held ending checkpoint after a completed
+plan agreement, and return to the held checkpoint with an announcement receipt.
+Do not automatically schedule reward/plan preparation yet; that orchestration is
+part of the next entry-routing/loading increment. Do not load/adopt a runner,
+change Game campaign/history/profile, consume gameplay RNG or enable pending
+banners in this increment. Re-entry after the same completed announcement must
+not replay it. Keep the original existing ending/credits checkpoints working.
+
+Test real ENet owners/session routing with held fades and host/guest input,
+independent unchanged native diagnostics and Game/save sentinels; codec/domain
+separation, early DONE, source mutation, release, timeout and send failure; real
+backend preparation and completion behind an explicitly eligible contract fixture;
+default-backend early preparation rejection and startup forwarding; regress the
+existing announcement, credits/session and gameplay prerequisite paths. Run
+formatting/lint, diff checks and Windows shutdown probes. Physical phones,
+internet and exported-package verification remain separate outstanding work.
+
+
+### Session-owned announcement evidence (2026-12-01)
+
+`network_announcement_protocol.gd` provides a separate 72-byte OT2A domain over
+the existing bounded story controls. `network_episode_announcement_connection.gd`
+owns readiness, host advance, per-peer DONE and a descriptor-bound receipt.
+Explicit backend preparation derives the descriptor only from the completed
+agreed next-episode plan and revalidates it for every view/action/receipt access.
+Polling, packet dispatch and stop/adoption cleanup include announcement state.
+The startup adapter forwards OT2A only at its existing RUNNING receiver boundary
+and fixed size. It cannot be mistaken for credits or ordinary story control.
+
+`network_episode_announcement_owner.gd` binds that descriptor to the approved
+original view. It reports completion only after local final fade and shared DONE
+agreement; release/removal, changed source, disconnect and leave suppress stale
+success. `network_session.begin_episode_announcement` is an explicit Android-only
+entry from the currently owned held ending checkpoint, requiring an agreed plan.
+It releases the preceding owner, opens the announcement, then returns to a held
+checkpoint only after both fades. A completed announcement cannot be re-entered.
+Focus loss uses the existing generation-checked exit and delayed callbacks cannot
+revive the session. The production scene is
+`rewrite/godot/scenes/network_episode_announcement_owner.tscn`.
+
+Five owner/transport/session cases cover host input before guest readiness,
+guest input rejection, both held final fades, receipt, no replay, leave/release,
+changed source, distinct codec, early DONE, stale epoch, timeout/send failure,
+entry eligibility and focus-loss/delayed-callback cleanup. They use real ENet,
+an independent unchanged native diagnostic and inherited Game/save sentinels.
+The owner contract fixture supplies a render-only descriptor and eligible phase;
+it is not proof of a completed plan agreement or earned campaign journey.
+A separate production-backend ENet case uses the independently agreed native
+plan, rejects announcement preparation before agreement, verifies both DONEs
+and equal nonempty receipts, withdraws receipt on lost eligibility and checks
+stop cleanup. Its existing contract fixture supplies ending prerequisites.
+
+The existing announcement pixel/palette comparisons for all five names and
+original credits/session checkpoint cases pass. Startup transport checks now
+include OT2A. Default-backend prerequisite coverage rejects early preparation
+and unsolicited announcement packets before a plan is agreed.
+
+Automatic reward/plan preparation and the call to this explicit session entry
+remain pending. No native loading/adoption, Game campaign/profile write,
+gameplay RNG/tick change, history/observer reset or pending-banner playback was
+added. Next orchestrate the retained reward and agreed plan from the ending,
+then route the original entry effects and load only with the announcement receipt;
+retain the separate native activation/history/observer barriers.
+
+Validation: 32 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: five announcement owner/session cases, seven plan/backend
+agreement cases, four startup cases, four credits owner/session regressions,
+three original announcement cases, three default-backend prerequisite cases and
+six native gameplay connection regressions. Final reports/logs:
+`build/announcement-owner-final-report` / `build/announcement-owner-final.log`
+and `build/announcement-owner-regression-report` /
+`build/announcement-owner-regression.log`. Formatting/lint for ten changed/new
+GDScript files and `git diff --check` pass. All three Windows startup/idle/active
+shutdown probes exit 0 (`build/announcement-owner-shutdown`). Rust is unchanged;
+Rust/Clippy were not repeated. No exported Linux package, APK, physical phones
+or internet verification is claimed. The previous agreement increment is pushed
+as `96637c0`; this announcement-owner increment remains uncommitted.
