@@ -64,7 +64,9 @@ func test_real_enet_peers_negotiate_and_pass_shared_startup_barrier() -> void:
 	var received: Array[PackedByteArray] = []
 	peers[1].gameplay_packet_received.connect(func(packet: PackedByteArray): received.append(packet))
 	var expected: Array[PackedByteArray] = []
-	for domain in [["OT2N", 68], ["OT2H", 96], ["OTE1", 96], ["OT2C", 72], ["OT2A", 72], ["OT2R", 96], ["OT2J", 104]]:
+	for domain in [
+		["OT2N", 68], ["OT2H", 96], ["OTE1", 96], ["OT2C", 72], ["OT2A", 72], ["OT2I", 72], ["OT2R", 96], ["OT2J", 104]
+	]:
 		var packet: PackedByteArray = domain[0].to_utf8_buffer()
 		packet.resize(domain[1])
 		expected.append(packet)

@@ -33,6 +33,14 @@ const AnnouncementConnection := preload("res://scripts/network_episode_announcem
 const AnnouncementWire := preload("res://scripts/network_announcement_protocol.gd")
 var _announcement: RefCounted
 var _announcement_sequence := 0
+const EntryStory := preload("res://scripts/network_entry_story_connection.gd")
+const EntryStoryWire := preload("res://scripts/network_entry_story_protocol.gd")
+var _entry_story: RefCounted
+var _entry_story_sequence := 0
+var _entry_story_initial := {}
+var _entry_story_background := ""
+var _entry_story_announcement := ""
+var _entry_story_early := {}
 const EpisodeEntry := preload("res://scripts/network_episode_entry.gd")
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
 const NextEpisodeAgreement := preload("res://scripts/network_next_episode_agreement.gd")
@@ -353,6 +361,14 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _entry_story != null and not _entry_story.poll():
+		_fail(_entry_story.error)
+	if (
+		running()
+		and not _entry_story_early.is_empty()
+		and Time.get_ticks_msec() >= _entry_story_early.time + StoryPages.RENDER_TIMEOUT_MS
+	):
+		_fail("entry_story_timeout")
 	if running() and _announcement != null and not _announcement.poll():
 		_fail(_announcement.error)
 	if running() and _next_episode != null and not _next_episode.poll():
@@ -549,6 +565,12 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_entry_story = null
+	_entry_story_sequence = 0
+	_entry_story_initial.clear()
+	_entry_story_background = ""
+	_entry_story_announcement = ""
+	_entry_story_early.clear()
 	_announcement = null
 	_announcement_sequence = 0
 	_next_episode = null
@@ -1347,13 +1369,162 @@ func next_episode_entry(sequence: int) -> Dictionary:
 	var receipt := announcement_receipt(sequence)
 	if plan.is_empty() or receipt.is_empty():
 		return {}
-	var route := EpisodeEntry.derive(plan, receipt, {}, story_context())
+	var context := story_context()
+	var background := ""
+	var story := {}
+	if _entry_story != null:
+		if not _entry_story_current(sequence):
+			return {}
+		context = _entry_story_initial.duplicate()
+		background = _entry_story_background
+		story = _entry_story.receipt()
+	var route := EpisodeEntry.derive(plan, receipt, story, context, background)
 	return route if agreed_next_episode(sequence) == plan and announcement_receipt(sequence) == receipt else {}
 
 
 func next_episode_entry_request(sequence: int) -> Dictionary:
 	var route := next_episode_entry(sequence)
 	return route.request.duplicate(true) if route.get("stage") == "level" else {}
+
+
+func prepare_entry_story(sequence: int, background: String) -> bool:
+	if not Config.hex_string(background, 64):
+		return false
+	if _entry_story != null:
+		return (
+			_entry_story_current(sequence)
+			and (background == _entry_story_background or _fail("changed_entry_story_background"))
+		)
+	var plan := agreed_next_episode(sequence)
+	var announcement := announcement_receipt(sequence)
+	if plan.is_empty() or announcement.is_empty():
+		return false
+	var initial := story_context()
+	var route := EpisodeEntry.derive(plan, announcement, {}, initial, background)
+	if route.get("stage") != "story":
+		return false
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var owner := EntryStory.new()
+	if not owner.begin(context, route.story):
+		return _fail(owner.error)
+	_entry_story = owner
+	_entry_story_sequence = sequence
+	_entry_story_initial = initial.duplicate()
+	_entry_story_background = background
+	_entry_story_announcement = announcement.digest
+	if not _entry_story_early.is_empty():
+		var early := _entry_story_early.duplicate(true)
+		_entry_story_early.clear()
+		if Time.get_ticks_msec() >= early.time + StoryPages.RENDER_TIMEOUT_MS or not owner.receive(early.packet):
+			return _fail("entry_story_timeout" if owner.error.is_empty() else owner.error)
+	return _settle_entry_story()
+
+
+func _entry_story_current(sequence: int) -> bool:
+	if not running() or _entry_story == null or _entry_story_sequence != sequence:
+		return false
+	var owner: RefCounted = _entry_story
+	var plan := agreed_next_episode(sequence)
+	var announcement := announcement_receipt(sequence)
+	if plan.is_empty() or announcement.is_empty() or announcement.digest != _entry_story_announcement:
+		return false
+	return (
+		_entry_story == owner
+		and (
+			owner.descriptor()
+			== StoryScript.prepare(plan.entry, plan.digest, _entry_story_initial, _entry_story_background)
+		)
+	)
+
+
+func entry_story_for_view(sequence: int) -> Dictionary:
+	return _entry_story.descriptor() if _entry_story_current(sequence) else {}
+
+
+func entry_story_complete(sequence: int) -> bool:
+	return _entry_story_current(sequence) and _entry_story.complete()
+
+
+func entry_story_receipt(sequence: int) -> Dictionary:
+	return _entry_story.receipt() if entry_story_complete(sequence) else {}
+
+
+func entry_story_committed_page(sequence: int) -> int:
+	return _entry_story.pages.committed_page() if _entry_story_current(sequence) else 0
+
+
+func mark_entry_story_ready(sequence: int, page: int, digest: String) -> bool:
+	return _entry_story_action(sequence, "ready", page, digest)
+
+
+func request_entry_story_advance(sequence: int, page: int, digest: String) -> bool:
+	return _entry_story_action(sequence, "advance", page, digest)
+
+
+func mark_entry_story_finished(sequence: int, context: Dictionary) -> bool:
+	return _entry_story_action(sequence, "finish", 1, "", context)
+
+
+func _entry_story_action(sequence: int, action: String, page: int, digest: String, context := {}) -> bool:
+	if not _entry_story_current(sequence):
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _entry_story.ready(page, digest)
+		"advance":
+			accepted = _entry_story.advance(page, digest)
+		"finish":
+			accepted = _entry_story.finish(context)
+	if not _entry_story.error.is_empty():
+		return _fail(_entry_story.error)
+	return _settle_entry_story() if accepted else false
+
+
+func _settle_entry_story() -> bool:
+	if not _entry_story.settle(_connection.transport):
+		return _fail(_entry_story.error)
+	if _entry_story.complete():
+		_story_context = _entry_story.pages.final_context()
+	changed.emit()
+	return running()
+
+
+func _receive_entry_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := EntryStoryWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_entry_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var sequence: int = message.sequence >> 16
+	if message.epoch != _pause.epoch or message.tick != ticks_executed() or announcement_receipt(sequence).is_empty():
+		_fail("entry_story_context_mismatch")
+		return
+	if _entry_story == null:
+		if (
+			next_episode_entry(sequence).get("stage") != "story"
+			or message.kind != Wire.Kind.STORY_READY
+			or (message.sequence & 0xffff) != 1
+		):
+			_fail("entry_story_before_preparation")
+			return
+		if _entry_story_early.is_empty():
+			_entry_story_early = {"packet": packet.duplicate(), "time": Time.get_ticks_msec()}
+		elif _entry_story_early.packet != packet:
+			_fail("conflicting_early_entry_story")
+		elif Time.get_ticks_msec() >= _entry_story_early.time + StoryPages.RENDER_TIMEOUT_MS:
+			_fail("entry_story_timeout")
+		return
+	var owner: RefCounted = _entry_story
+	if not _entry_story_current(sequence) or not owner.receive(packet):
+		_fail("entry_story_source_changed" if owner.error.is_empty() else owner.error)
+		return
+	_settle_entry_story()
 
 
 func _settle_next_episode() -> bool:
@@ -1585,6 +1756,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == EntryStoryWire.MAGIC.to_utf8_buffer():
+		_receive_entry_story(packet)
 		return
 	if packet.slice(0, 4) == AnnouncementWire.MAGIC.to_utf8_buffer():
 		_receive_announcement(packet)

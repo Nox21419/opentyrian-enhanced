@@ -19,10 +19,23 @@ const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
 const STORY_SCENE := "res://scenes/network_story_owner.tscn"
 const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
+const ENTRY_STORY_SCENE := "res://scenes/network_entry_story_owner.tscn"
+var _entry_story_queued := false
 const ANNOUNCEMENT_SCENE := "res://scenes/network_episode_announcement_owner.tscn"
 const CREDITS_SCENE := "res://scenes/network_episode_credits_owner.tscn"
 enum Progress {
-	NONE, DECIDING, ARCADE, CHOOSING, LOADING, ADOPTING, STORY, ENDING_WAIT, HIGH_SCORES, CREDITS, ANNOUNCEMENT
+	NONE,
+	DECIDING,
+	ARCADE,
+	CHOOSING,
+	LOADING,
+	ADOPTING,
+	STORY,
+	ENDING_WAIT,
+	HIGH_SCORES,
+	CREDITS,
+	ANNOUNCEMENT,
+	ENTRY_STORY
 }
 
 var lobby := Lobby.new()
@@ -182,6 +195,7 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_entry_story_queued = false
 	_episode_transition = EpisodeTransition.new()
 	_episode_transition_queued = false
 	_stopping = true
@@ -378,6 +392,7 @@ func _process(_delta: float) -> void:
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
 	if continuing:
+		_queue_entry_story()
 		_queue_episode_transition()
 		_queue_progress()
 		return
@@ -426,6 +441,76 @@ func start_continuation_from_arcade() -> bool:
 	_returning = true
 	_queue_progress()
 	return true
+
+
+func _queue_entry_story() -> void:
+	if (
+		_entry_story_queued
+		or not ending_checkpoint()
+		or not _story_done
+		or last_player_exit != "episode_announcement_agreed"
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not is_instance_valid(_story_scene)
+	):
+		return
+	_entry_story_queued = true
+	_advance_entry_story.call_deferred(backend.get_instance_id(), _story_scene.get_instance_id(), _progress_generation)
+
+
+func _advance_entry_story(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_entry_story_queued = false
+	if (
+		not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or platform_name.call() != "Android"
+	):
+		return
+	if not ending_checkpoint() or not _story_done or last_player_exit != "episode_announcement_agreed":
+		return
+	if (
+		not is_instance_valid(_story_scene)
+		or _story_scene.get_instance_id() != owner
+		or current_scene.call() != _story_scene
+	):
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if not backend.running():
+		_end_progress("continuation_disconnected")
+		return
+	var route: Dictionary = backend.next_episode_entry(_story_sequence)
+	if route.is_empty():
+		_end_progress("episode_entry_source_changed")
+	elif route.get("stage") == "story" and not begin_episode_entry_story():
+		_end_progress("episode_entry_story_failed")
+
+
+func begin_episode_entry_story() -> bool:
+	if (
+		not ending_checkpoint()
+		or not _story_done
+		or last_player_exit != "episode_announcement_agreed"
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not backend.running()
+		or not is_instance_valid(_story_scene)
+		or current_scene.call() != _story_scene
+	):
+		return false
+	var sequence := _story_sequence
+	if backend.next_episode_entry(sequence).get("stage") != "story" or backend.entry_story_complete(sequence):
+		return false
+	_release_story()
+	_progress = Progress.ENTRY_STORY
+	_story_sequence = sequence
+	if scene_change.call(ENTRY_STORY_SCENE, _prepare_story) == null:
+		_end_progress("entry_story_scene_failed")
+		return false
+	return continuing
 
 
 func _queue_episode_transition() -> void:
@@ -518,6 +603,7 @@ func _drive_progress() -> void:
 				HIGH_SCORES_SCENE,
 				CREDITS_SCENE,
 				ANNOUNCEMENT_SCENE,
+				ENTRY_STORY_SCENE,
 				"res://scenes/network_options.tscn"
 			]
 		)
@@ -557,27 +643,9 @@ func _drive_progress() -> void:
 			_progress_candidate = backend.committed_continuation(2)
 			_route_candidate(2)
 		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES, Progress.CREDITS, Progress.ANNOUNCEMENT:
-			if not is_instance_valid(_story_scene) or current != _story_scene:
-				stop()
-				last_player_exit = "continuation_scene_replaced"
-				return
-			if _progress == Progress.STORY and _story_done and backend.story_complete(_story_sequence):
-				var next := _story_after
-				if next == Progress.HIGH_SCORES:
-					var sequence := _story_sequence
-					_release_story()
-					_open_high_scores(sequence)
-				else:
-					_release_story()
-					_enter_progress(next)
-			elif _progress == Progress.HIGH_SCORES and _story_done and backend.high_scores_complete():
-				_after_high_scores()
-			elif _progress == Progress.CREDITS and _story_done and backend.credits_complete(_story_sequence):
-				_progress = Progress.ENDING_WAIT
-				last_player_exit = "episode_credits_agreed"
-			elif _progress == Progress.ANNOUNCEMENT and _story_done and backend.announcement_complete(_story_sequence):
-				_progress = Progress.ENDING_WAIT
-				last_player_exit = "episode_announcement_agreed"
+			_drive_story_progress(current)
+		Progress.ENTRY_STORY:
+			_drive_story_progress(current)
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:
@@ -594,6 +662,33 @@ func _drive_progress() -> void:
 				_progress = Progress.ADOPTING
 				_replace_continuation_player()
 	changed.emit()
+
+
+func _drive_story_progress(current: Node) -> void:
+	if not is_instance_valid(_story_scene) or current != _story_scene:
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if _progress == Progress.STORY and _story_done and backend.story_complete(_story_sequence):
+		var next := _story_after
+		if next == Progress.HIGH_SCORES:
+			var sequence := _story_sequence
+			_release_story()
+			_open_high_scores(sequence)
+		else:
+			_release_story()
+			_enter_progress(next)
+	elif _progress == Progress.HIGH_SCORES and _story_done and backend.high_scores_complete():
+		_after_high_scores()
+	elif _progress == Progress.CREDITS and _story_done and backend.credits_complete(_story_sequence):
+		_progress = Progress.ENDING_WAIT
+		last_player_exit = "episode_credits_agreed"
+	elif _progress == Progress.ANNOUNCEMENT and _story_done and backend.announcement_complete(_story_sequence):
+		_progress = Progress.ENDING_WAIT
+		last_player_exit = "episode_announcement_agreed"
+	elif _progress == Progress.ENTRY_STORY and _story_done and backend.entry_story_complete(_story_sequence):
+		_progress = Progress.ENDING_WAIT
+		last_player_exit = "episode_entry_story_agreed"
 
 
 func _route_candidate(sequence: int) -> void:

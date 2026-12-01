@@ -14,12 +14,16 @@ class EligibleBackend:
 	var outcome := {}
 	var eligible := true
 	var earned_reward_supplied := true
+	var entry_parser: RefCounted
 	var alive := true
 
 	func _ready() -> void:
 		_level_result.set("_record", source[1].duplicate(true))
 		_preparation.set("_data_dir", Game.data_dir)
 		_pause.epoch = 2
+		if entry_parser != null:
+			_campaign_cursor = CampaignCursor.new(Game.data_dir)
+			_campaign_cursor.set("_campaign", entry_parser)
 		super._ready()
 		# This fixture supplies the eligible RUNNING phase rather than negotiating it.
 		_connection.transport.changed.disconnect(_connection._connection_changed)

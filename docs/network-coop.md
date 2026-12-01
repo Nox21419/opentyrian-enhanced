@@ -4953,4 +4953,107 @@ All three Windows startup/idle/active shutdown probes exit 0
 (`build/episode-entry-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
 No exported Linux package, APK, physical phones or internet verification is
 claimed. The prior automatic progression increment is pushed as `650e5d3`;
-this receipt-gated entry-ledger increment remains uncommitted.
+this receipt-gated entry-ledger increment is pushed as `caf0eb2`.
+
+
+### Next-episode original story ownership implementation plan (2026-12-01)
+
+Reuse the approved original story renderer and its existing black/palette-0 entry
+surface, captured locally before preparing each view. Add a distinct fixed-size
+OT2I story-control domain with the existing page protocol. Derive pages from the
+current independently agreed plan only after the completed announcement receipt;
+freeze initial story context and entry background. Retain one bounded early
+first-page READY while the other phone finishes entry preparation, without
+extending its deadline or accepting conflicting duplicates. Reject other early
+controls, stale current-context sources, mismatched background/pages, early DONE,
+timeout and send failure. Old sessions/epochs use the established ignore rules.
+
+Own backend story preparation, actions, current descriptor, per-peer final-fade
+completion and receipt; clear it on stop/adoption and poll both flow and early
+READY deadlines. Only a backend-owned both-finish receipt may advance the entry
+ledger or expose its direct-level request. Freeze the initial context while
+publishing the final context so subsequent revalidation cannot reinterpret the
+receipt against the changed context. Preserve full map/shop/autosave effects;
+unsupported routes stay held.
+
+Add a scene owner based on the existing original story owner, with explicit
+source checks and release/focus/disconnect/deferred-callback guards. From the
+owned completed-announcement checkpoint, automatically enter supported pending
+story pages on Android using identity/generation-bound deferred scheduling.
+Host alone advances; both final fades precede the new entry-story checkpoint.
+Do not replay a completed entry story. Keep existing explicit checkpoint entry
+and original pre/post-shop story flows unchanged. No new artwork/layout/widgets
+are introduced; this is the previously approved both-phone host-advance flow.
+
+Test real ENet production backend/owner/session routing with staggered preparation,
+held fades, multi-page input, equal owned receipts and context publication, then
+ledger/request advance; inspect unchanged native/Game/save state. Test separate
+domain, early packet bounding/conflicts/timeouts, source mutation, release and
+replay prevention, plus default-backend prerequisite rejection and startup
+forwarding. Regress announcement and automatic progression. Run formatting/lint,
+diff checks and shutdown probes. Shop navigation and cross-episode native
+load/activation/history/observer adoption/banners remain subsequent increments.
+
+
+### Next-episode original story ownership evidence (2026-12-01)
+
+`network_entry_story_protocol.gd` isolates the existing bounded story controls
+inside 72 OT2I bytes. `network_entry_story_connection.gd` owns readiness, host
+advance and both-finish receipt with the existing story-page protocol. Backend
+preparation derives pages only from its independently agreed next-episode plan
+and completed announcement, and freezes the original context/background. One
+early first-page READY may wait for local rendering; duplicate bytes do not
+extend its deadline, conflicting duplicates and other early controls fail closed.
+The startup adapter forwards only bounded OT2I traffic at the RUNNING boundary.
+Stop/adoption clears the flow, early slot and context; processing polls both.
+
+Backend actions/views/receipts revalidate plan, announcement and the exact local
+original descriptor. Only its completed owned receipt advances next_episode_entry
+or exposes a direct-level request. At completion the final story context is
+published for later screens, while the frozen initial context is retained for
+receipt validation. This prevents a changed warning-red state from invalidating
+or reinterpreting the same completed story. No caller-provided receipt grants
+backend loading permission.
+
+`network_entry_story_owner.gd` reuses the existing original renderer and locally
+captured black/palette-0 entry frame, forwards host-only page input, and checks
+source during synchronization. Release, changed source and disconnect suppress
+late completion. The scene is `rewrite/godot/scenes/network_entry_story_owner.tscn`.
+The Android session now automatically opens a supported pending entry story from
+its owned announcement checkpoint with backend/owner/generation checks. It holds
+the new entry-story checkpoint until both peers complete the original script,
+including its fade directives. Completed stories cannot replay. Existing shared
+story-progress handling was extracted without changing earlier story/ending
+routes; their regressions pass. Shop/direct-level adoption is still held.
+
+Five production-backend/owner/ENet cases cover staggered first-page readiness,
+multi-page host/guest input, held original final fade directives, equal completed
+receipts, initial/final context preservation, ledger/request advancement, no
+replay, unchanged independent native diagnostics and inherited Game/save
+sentinels; bounded/conflicting early readiness, changed background/source,
+timeout, codec/domain rejection, early DONE, failed send and owner release.
+The controlled read-only script oracle and eligible-ending/RUNNING fixtures
+explicitly supply those prerequisites; this is not an earned multi-episode run.
+The original story-renderer cases pass. Startup forwarding includes OT2I and
+default-backend prerequisite checks reject early preparation/unsolicited entry
+story packets before an announcement receipt.
+
+No gameplay tick/RNG, campaign/history/profile write, native loading/adoption or
+banner consumption was introduced. Next route the original host-operated shop
+or direct level using the completed entry ledger, then implement cross-episode
+load/activation/history/observer ownership and pending banners. Physical phones,
+internet and exported-package verification remain outstanding.
+
+Validation: 62 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: five new entry-story cases, seven plan/backend cases,
+six automatic-transition cases, five announcement owner/session cases, 15
+campaign/ending-flow cases, four startup transport cases, five original story
+renderer cases, five entry-ledger cases and ten native prerequisite/gameplay
+cases. Final reports/logs: `build/entry-story-final-report` /
+`build/entry-story-final.log` and `build/entry-story-regression-report` /
+`build/entry-story-regression.log`. Formatting/lint for eleven changed/new
+GDScript files and `git diff --check` pass. All three Windows startup/idle/active
+shutdown probes exit 0 (`build/entry-story-shutdown`). Rust is unchanged;
+Rust/Clippy were not repeated. No exported Linux package, APK, physical phone
+or internet verification is claimed. The previous ledger increment is pushed as
+`caf0eb2`; this live entry-story increment remains uncommitted.

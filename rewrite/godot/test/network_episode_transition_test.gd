@@ -220,8 +220,7 @@ func test_real_backend_session_automatically_agrees_and_opens_once_after_either_
 		await _until(func(): return drivers[0].ending_checkpoint() and drivers[1].ending_checkpoint())
 		for driver in drivers:
 			assert_str(driver.last_player_exit).is_equal("episode_announcement_agreed")
-			for attempt in 3:
-				driver._process(0)
+			# Entry-story auto-routing is covered by its own session/transport suite.
 		await get_tree().process_frame
 		assert_int(owners.size()).is_equal(2)
 		assert_object(peers[0].get("_reward")).is_same(reward)

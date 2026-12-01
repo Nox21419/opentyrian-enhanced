@@ -22,6 +22,8 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_dict(peer.announcement_receipt(1)).is_empty()
 		assert_dict(peer.next_episode_entry(1)).is_empty()
 		assert_dict(peer.next_episode_entry_request(1)).is_empty()
+		assert_bool(peer.prepare_entry_story(1, "ab".repeat(32))).is_false()
+		assert_dict(peer.entry_story_receipt(1)).is_empty()
 		assert_object(peer.get("_announcement")).is_null()
 		assert_object(peer.get("_reward")).is_null()
 		assert_object(peer.simulation_for_view()).is_same(native)
@@ -90,3 +92,26 @@ func test_unsolicited_announcement_cannot_bypass_agreed_plan() -> void:
 	guest._receive_input(Codec.encode(message))
 	assert_bool(guest.running()).is_false()
 	assert_object(guest.get("_announcement")).is_null()
+
+
+func test_unsolicited_next_episode_story_cannot_bypass_announcement_receipt() -> void:
+	var peers := await _pair()
+	var guest: Node = peers[1]
+	var context: Dictionary = guest._gameplay_context()
+	var message := {
+		"kind": Wire.Kind.STORY_READY,
+		"player": 1,
+		"session": "ff".repeat(16),
+		"epoch": context.epoch,
+		"tick": 1,
+		"sequence": (1 << 16) | 1,
+		"digest": "ff".repeat(32)
+	}
+	var Codec := preload("res://scripts/network_entry_story_protocol.gd")
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_true()
+	message.session = context.session
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_false()
+	assert_object(guest.get("_entry_story")).is_null()
+	assert_dict(guest.get("_entry_story_early")).is_empty()
