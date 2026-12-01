@@ -4486,10 +4486,91 @@ All three Windows startup/idle/active shutdown probes exit 0
 files and `git diff --check` pass. Rust was unchanged and its tests/Clippy were
 not repeated; no package/APK/phone/internet validation is claimed.
 
-This reward work is uncommitted. Preparation is explicit backend functionality;
+The reward work is pushed as `3974bd8`. Preparation is explicit backend functionality;
 the live checkpoint does not yet schedule it automatically or apply equipment.
 No frontend, Game/profile write, native adoption or campaign-history mutation was
 added. Next consume the retained agreed outcome in an owned next-episode request,
 schedule the original announcement/continuation, preserve initial/repeated history,
 and enable pending-banner presentation without local achievement hooks. Never
 draw a second reward choice while building or adopting that request.
+
+### Owned next-episode plan and announcement implementation plan (2026-11-30)
+
+The maintainer chose the original palette-5 next-episode announcement on both
+phones with centered name/prompt, host advance and both final fades before load.
+Audit: `Game.campaign_next_episode` resumes at section 1. `advance_campaign`
+passes initial difficulty, current ship and the prior debrief alive/cube values
+to `TyrianCampaign.run_script`. The completed network proposal already contains
+the approved adjusted two-player difficulty; do not adjust it a second time.
+Keep initial episode/difficulty and set repeated = previous repeated OR wrap.
+
+Build a detached owned entry plan from the validated ending, agreed reward,
+explicit seed and native section-1 script snapshot. Preserve rewarded equipment,
+both full cash values and all carry bytes; do not infer alive from the reward's
+life byte. Retain the complete original entry, including shop/story/autosave or
+unsupported effects, rather than silently jumping to a default level. Reject
+unsupported stops. Produce a native request only for an actual direct level and
+only when existing story-receipt accounting accepts every effect. Shops need the
+existing host-operated route in a later integration step. Bind request to plan,
+ending/result/configuration/reward/history without rerolling or touching Game.
+
+Extract the maintained announcement renderer behind unchanged local defaults and
+a small detached adapter. Own the next episode and source/descriptor instead of
+reading stale guest Game. Reuse the one-page readiness/host-commit/both-finish
+protocol and guarded original fades; no gameplay tick or RNG is consumed by the
+announcement. Test original pixels/palette/name placement, guest input rejection,
+release/fade cleanup, native script arguments, all target episodes/reward outcomes,
+history/cash/carry ownership, strict source checks and pending-effect refusal.
+
+This increment supplies the plan/request builder and one detached original
+announcement screen. Next wire session-owned plan agreement and announcement
+receipt, then native load/activation/adoption with explicit cross-episode history
+and observer ownership. Only after those barriers may the live checkpoint move.
+Wire pending network banner playback without local achievement hooks at that
+new-level handoff. No Game campaign hook, automatic reward application, native
+adoption or profile write is introduced by detached preparation.
+
+
+### Detached next-episode entry and announcement evidence (2026-11-30)
+
+`network_next_episode.gd` independently rebuilds the owned plan from the original
+configuration, debrief, continuation, history and agreed reward. It preserves
+initial difficulty/history, sticky repeated history, both complete cash values,
+equipment and carry. Section 1 receives the prior debrief alive/cube values even
+when the reward resets P1 lives. The already agreed difficulty is reused once;
+unreviewed difficulty rules are rejected. No reward draw, Game write or runner
+adoption occurs. The backend read-only getter remains unavailable before reward
+and ending prerequisites complete.
+
+The full native entry is retained. A direct-level projection uses the existing
+validated continuation request and requires original story receipts; shops and
+autosave effects cannot be silently bypassed. An independent native runner
+accepts the direct request at tick zero with the exact rewarded equipment, both
+64-bit cash values and seven carry fields. This proves detached preparation,
+not a live campaign transition or an earned multi-episode journey.
+
+`story_screens.gd` extracts its existing palette-5 renderer without changing the
+local flow. The detached announcement model/view owns the target episode and
+reuses guarded original fades and host-only page input. Indexed pixels and full
+RGBA match the original for all five names. Guest input, early commit, final-fade
+holds and removal cleanup are tested. A rendering descriptor alone grants no
+load/adoption permission.
+
+The live checkpoint remains held. Next agree the complete plan, own the live
+announcement and both-finish receipt, then integrate native loading/activation,
+cross-episode history/observer adoption and pending-banner playback. The existing
+reward choice must be consumed, never drawn again. Shop/story/autosave routes
+must retain their original effect accounting.
+
+Validation: 22 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: four next-episode builder cases, three announcement
+cases, eight existing continuation-loader cases, one real default-backend ENet
+prerequisite case and six local story cases. The four builder cases were rerun
+after the final difficulty-review safeguard. Reports/logs are under
+`build/next-episode-final-report`/`build/next-episode-final.log`,
+`build/next-episode-guard-report`/`build/next-episode-guard.log`, and
+`build/next-episode-local-report`/`build/next-episode-local.log`. All three Windows
+startup/idle/active shutdown probes exit 0 (`build/next-episode-shutdown`).
+Formatting/lint for eight changed/new GDScript files and `git diff --check` pass.
+Rust is unchanged; Rust/Clippy were not rerun. No exported Linux package, APK,
+physical-phone or internet validation is claimed. This increment is uncommitted.

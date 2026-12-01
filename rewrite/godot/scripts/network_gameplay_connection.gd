@@ -28,6 +28,7 @@ const CreditsWire := preload("res://scripts/network_credits_protocol.gd")
 const Reward := preload("res://scripts/network_episode_reward.gd")
 const RewardAgreement := preload("res://scripts/network_reward_agreement.gd")
 const RewardWire := preload("res://scripts/network_reward_protocol.gd")
+const NextEpisode := preload("res://scripts/network_next_episode.gd")
 var _reward: RefCounted
 var _reward_sequence := 0
 var _credits: RefCounted
@@ -1148,6 +1149,22 @@ func episode_reward_result(sequence: int) -> Dictionary:
 		return {}
 	var ending := _reward_ending(sequence)
 	return _reward.result() if not ending.is_empty() and ending.digest == _reward.ending_digest() else {}
+
+
+## Detached preview only. It grants neither announcement nor native adoption.
+func next_episode_plan(sequence: int, seed: String) -> Dictionary:
+	if not Config.hex_string(seed, 16):
+		return {}
+	var reward := episode_reward_result(sequence)
+	var ending := _reward_ending(sequence)
+	if reward.is_empty() or ending.is_empty():
+		return {}
+	var oracle: RefCounted = _campaign_cursor.get("_campaign") if _campaign_cursor is CampaignCursor else null
+	var builder := NextEpisode.new(_preparation.get("_data_dir"), oracle)
+	var plan := builder.build(
+		configuration(), _level_result.record(), committed_continuation(sequence), ending.history, reward, seed
+	)
+	return plan if episode_reward_result(sequence) == reward else {}
 
 
 func _settle_reward() -> bool:

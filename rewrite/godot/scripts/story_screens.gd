@@ -374,6 +374,20 @@ func _episode_end(r: Dictionary) -> void:
 			Game.give_super_carrot()
 	var finished := Game.episode
 	Game.episode = next
+	await _next_episode_announcement(next)
+	# Back to episode 1 in one-player: the next Super Arcade ship's code.
+	var super_tyrian := Game.campaign_modes.size() >= 10 and Game.campaign_modes[4] != 0
+	if jump_back and not Game.two_player_game():
+		var sa_mode: int = Game.campaign_modes[3] if Game.campaign_modes.size() >= 10 else 0
+		if super_tyrian:
+			sa_mode = 8 if Game.initial_difficulty == DIFFICULTY_ZINGLON else 1
+		if sa_mode < SA_ENGAGE:
+			await _reveal_super_arcade_ship(SA_NEXT_SHIP[sa_mode])
+	Game.campaign_next_episode(finished, super_tyrian and jump_back)
+
+
+## Presentation only; network callers supply an owned episode and input barrier.
+func _next_episode_announcement(next: int) -> void:
 	Music.play_song(Music.SONG_NEXT_EPISODE)
 	vga.clear(VGA_SCREEN, 0)
 	vga.load_palette(5)
@@ -385,15 +399,6 @@ func _episode_end(r: Dictionary) -> void:
 	await fade_palette(15)
 	await _wait_any_button()
 	await fade_black(15)
-	# Back to episode 1 in one-player: the next Super Arcade ship's code.
-	var super_tyrian := Game.campaign_modes.size() >= 10 and Game.campaign_modes[4] != 0
-	if jump_back and not Game.two_player_game():
-		var sa_mode: int = Game.campaign_modes[3] if Game.campaign_modes.size() >= 10 else 0
-		if super_tyrian:
-			sa_mode = 8 if Game.initial_difficulty == DIFFICULTY_ZINGLON else 1
-		if sa_mode < SA_ENGAGE:
-			await _reveal_super_arcade_ship(SA_NEXT_SHIP[sa_mode])
-	Game.campaign_next_episode(finished, super_tyrian and jump_back)
 
 
 ## level_load.c, case 'Q' (jumpBackToEpisode1): "Super Arcade Mode", name and
