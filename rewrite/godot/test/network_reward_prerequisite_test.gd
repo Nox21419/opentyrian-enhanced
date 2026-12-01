@@ -22,6 +22,7 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_dict(peer.announcement_receipt(1)).is_empty()
 		assert_dict(peer.next_episode_entry(1)).is_empty()
 		assert_dict(peer.next_episode_entry_request(1)).is_empty()
+		assert_dict(peer.next_episode_shop_preview(1)).is_empty()
 		assert_bool(peer.prepare_entry_story(1, "ab".repeat(32))).is_false()
 		assert_dict(peer.entry_story_receipt(1)).is_empty()
 		assert_object(peer.get("_announcement")).is_null()

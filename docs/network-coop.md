@@ -5056,4 +5056,104 @@ GDScript files and `git diff --check` pass. All three Windows startup/idle/activ
 shutdown probes exit 0 (`build/entry-story-shutdown`). Rust is unchanged;
 Rust/Clippy were not repeated. No exported Linux package, APK, physical phone
 or internet verification is claimed. The previous ledger increment is pushed as
-`caf0eb2`; this live entry-story increment remains uncommitted.
+`caf0eb2`; this live entry-story increment is pushed as `1791a7e`.
+
+
+### Original next-episode Arcade Start derivation plan (2026-12-01)
+
+Before moving the approved host-operated original shop onto the new episode,
+independently derive its Start choice from the completed entry ledger. Match the
+maintained `network_campaign_cursor.preview_arcade_start`: use shop section + 1
+with no map, otherwise the last section in the original alternating planet/section
+map. Validate shape/ranges and never substitute an arbitrary default level.
+Use the new agreed episode, original initial difficulty, rewarded ship and the
+original sealed debrief alive/cube values. Preserve the agreed seed/difficulty,
+equipment/cash/carry/history and complete entry/script effects without another
+reward draw or difficulty adjustment.
+
+Add a detached source-bound choice ledger and independent revalidation. Keep
+source plan, completed entry ledger, result, ending and reward identities attached.
+Preserve native non-level stops and all post-shop screens/autosave/mini-game
+rather than treating Start as load permission. Project a direct-level request
+only with exact accounting for both the prior entry story and any new post-shop
+story, using their distinct plan/choice sources. Retain unsupported music/map or
+other pending effects; no unaccounted native setup is allowed.
+
+Expose only a read-only backend shop preview, requiring its independently agreed
+plan, backend-owned completed entry route and unchanged original result. Recheck
+those sources afterward. This increment does not accept remote choices, enable
+Start, change frontend/build it, mutate Game/profile/native state or adopt a
+runner. Choice agreement, original host menu handoff and post-shop story transport
+are next, followed by cross-episode loading/activation/history/observer ownership.
+
+Test real native shop entries where available plus controlled original script
+oracles; map/no-map selection, debrief values after reward lives reset, both cash
+bit patterns and carry/history preservation, source/route/result mutation,
+unsupported stops/effects and exact entry/post-shop receipt sources. Prepare an
+independent native runner only from a fully accounted direct request at tick zero.
+Exercise backend access before/after owned receipts and lost eligibility, and
+regress entry-story/entry/plan paths plus default native prerequisite/gameplay
+checks, formatting/lint/diff and Windows shutdown probes. Do not claim a complete
+campaign, exported build, phone or internet verification.
+
+
+### Original next-episode Arcade Start derivation evidence (2026-12-01)
+
+`network_episode_shop.gd` derives a source-bound original Start choice from a
+completed shop entry ledger, its independently owned plan and the original
+sealed result. It selects section + 1 without a map or the last original map
+section, rejecting malformed shapes/ranges. Native script parsing uses the new
+episode, original initial difficulty, rewarded ship and original debrief alive/
+cube values; a reward life reset never changes those conditions. Settings,
+both full cash bit patterns, carry/history and complete entry/script effects
+remain attached. No second seed/reward draw or difficulty adjustment occurs.
+Independent revalidation rebuilds the same native choice and compares all fields.
+
+The optional detached request projection requires exact receipt accounting for
+the entry story (source = original next-episode plan) and any post-shop story
+(source = Start choice). Non-level stops, autosave, mini-games, unplayed music
+and unapplied target maps do not yield a loadable request. No shop destination
+or pending effect is silently skipped. Pure sealed ledgers/receipts are data
+validation only; callers must independently agree/validate the choice before
+any loading or adoption.
+
+Backend `next_episode_shop_preview` is read-only. It requires the current
+independently agreed plan and backend-owned completed shop entry route, uses
+the retained native oracle/result, then rechecks both sources. No remote choice,
+caller receipt, menu Start action or native adoption is accepted by this API.
+Live menu routing/choice agreement and post-shop story ownership remain next;
+the current session still holds its completed entry checkpoint.
+
+Five new cases compare original no-map/last-map selection and exact parser
+arguments after a reward life reset; preserve settings/cash/carry/history and
+owned copies; compare native shop/Start scripts for all target episodes; reject
+changed sources/records/routes and malformed maps; distinguish both story
+receipt sources; preserve unsupported stops/effects; and prepare an independent
+native runner at tick zero with exact cash/equipment/carry only from a fully
+accounted request. The native-shop test constructs controlled shop ledgers from
+actual parsed shop sections; it does not claim every section-1 entry is a shop
+or that those controlled ledgers passed live plan agreement. Game/save sentinels
+pass. One additional real ENet production-backend case verifies no preview before
+both entry receipts, equal peer choices afterward, retained source/seed, owned
+returned copies and withdrawal on lost eligibility. Ending/startup/script-oracle
+fixtures explicitly supply their prerequisites rather than an earned campaign.
+
+No frontend was implemented/built and no Game/profile/native mutation, purchases,
+packet/choice agreement or live loading/adoption was introduced. Next agree this
+Start choice between peers and hand the approved original host-operated shop
+its owned new-episode state, then account for post-shop stories and implement
+cross-episode load/activation/history/observer ownership and pending banners.
+Physical phones, internet and exported-package verification remain outstanding.
+
+Validation: 39 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: five new shop-derivation cases, five entry-ledger cases,
+six entry-story/backend cases, six automatic-transition cases, seven plan/backend
+cases and ten native prerequisite/gameplay cases. Final reports/logs:
+`build/episode-shop-final-report` / `build/episode-shop-final.log` and
+`build/episode-shop-regression-report` / `build/episode-shop-regression.log`.
+Formatting/lint for five changed/new GDScript files and `git diff --check` pass.
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/episode-shop-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
+No exported Linux package, APK, physical phone or internet verification is
+claimed. The prior live entry-story increment is pushed as `1791a7e`;
+this original Start-derivation increment remains uncommitted.

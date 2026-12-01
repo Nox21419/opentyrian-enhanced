@@ -12,6 +12,28 @@ const Pages := preload("res://scripts/network_story_pages.gd")
 const StoryWire := preload("res://scripts/network_protocol.gd")
 
 
+class ShopParser:
+	extends RefCounted
+	var response := {"stop": "shop", "section": 1, "map": PackedInt32Array([1, 7]), "screens": [], "autosave": false}
+	var after_shop := {
+		"stop": "level",
+		"lvl_file_num": 1,
+		"next_level": 2,
+		"screens": [],
+		"bonus": false,
+		"normal_bonus": false,
+		"autosave": false
+	}
+
+	func episode_available(_episode: int) -> bool:
+		return true
+
+	func run_script(
+		_episode: int, section: int, _difficulty: int, _ship: int, _alive: bool, _cubes: int, _two: bool, _timed: int
+	) -> Dictionary:
+		return (response if section == 1 else after_shop).duplicate(true)
+
+
 class FastOwner:
 	extends "res://scripts/network_entry_story_owner.gd"
 	var fading := false
@@ -46,14 +68,14 @@ func _until(condition: Callable) -> void:
 	assert_bool(condition.call()).is_true()
 
 
-func _entry_pair() -> Array:
+func _entry_pair(shop := false) -> Array:
 	var source := _wrap_source()
 	var peers := [EligibleBackend.new(), EligibleBackend.new()]
 	for i in 2:
 		peers[i].role = i + 1
 		peers[i].source = source.duplicate(true)
 		peers[i].outcome = _reward_for(source)
-		var parser := ScriptFixture.new()
+		var parser: RefCounted = ShopParser.new() if shop else ScriptFixture.new()
 		parser.response.screens = [
 			{"directive": "]W  00[", "text": PackedStringArray(["FIRST"])},
 			{"directive": "]W  10[", "text": PackedStringArray(["SECOND"])},
@@ -269,3 +291,34 @@ func test_release_and_changed_source_cannot_report_completion() -> void:
 	assert_array(failed).is_equal(["entry_story_source_changed"])
 	assert_dict(peers[0].entry_story_receipt(1)).is_empty()
 	assert_array(completed).is_empty()
+
+
+func test_backend_shop_preview_requires_owned_entry_receipts_and_retains_sources() -> void:
+	var peers := await _entry_pair(true)
+	for peer in peers:
+		assert_dict(peer.next_episode_shop_preview(1)).is_empty()
+		assert_bool(peer.prepare_entry_story(1, "ab".repeat(32))).is_true()
+	var descriptor: Dictionary = peers[0].entry_story_for_view(1)
+	for page in range(1, descriptor.pages.size() + 1):
+		for peer in peers:
+			assert_bool(peer.mark_entry_story_ready(1, page, descriptor.pages[page - 1])).is_true()
+		assert_bool(peers[0].request_entry_story_advance(1, page, descriptor.pages[page - 1])).is_true()
+		await _until(
+			func():
+				return peers[0].entry_story_committed_page(1) == page and peers[1].entry_story_committed_page(1) == page
+		)
+	var final := StoryData.final_context(descriptor.script, descriptor.context)
+	assert_bool(peers[0].mark_entry_story_finished(1, final)).is_true()
+	assert_dict(peers[0].next_episode_shop_preview(1)).is_empty()
+	assert_bool(peers[1].mark_entry_story_finished(1, final)).is_true()
+	await _until(func(): return peers[0].entry_story_complete(1) and peers[1].entry_story_complete(1))
+	var choice: Dictionary = peers[0].next_episode_shop_preview(1)
+	assert_dict(choice).is_not_empty()
+	assert_dict(choice).is_equal(peers[1].next_episode_shop_preview(1))
+	assert_int(choice.section).is_equal(7)
+	assert_str(choice.source_entry).is_equal(peers[0].next_episode_entry(1).digest)
+	assert_str(choice.settings.seed).is_equal(peers[0].agreed_next_episode(1).settings.seed)
+	choice.settings.loadout1[4] = 99
+	assert_int(peers[0].next_episode_shop_preview(1).settings.loadout1[4]).is_equal(1)
+	peers[0].eligible = false
+	assert_dict(peers[0].next_episode_shop_preview(1)).is_empty()

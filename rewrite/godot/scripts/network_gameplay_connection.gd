@@ -41,6 +41,7 @@ var _entry_story_initial := {}
 var _entry_story_background := ""
 var _entry_story_announcement := ""
 var _entry_story_early := {}
+const EpisodeShop := preload("res://scripts/network_episode_shop.gd")
 const EpisodeEntry := preload("res://scripts/network_episode_entry.gd")
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
 const NextEpisodeAgreement := preload("res://scripts/network_next_episode_agreement.gd")
@@ -1380,6 +1381,18 @@ func next_episode_entry(sequence: int) -> Dictionary:
 		story = _entry_story.receipt()
 	var route := EpisodeEntry.derive(plan, receipt, story, context, background)
 	return route if agreed_next_episode(sequence) == plan and announcement_receipt(sequence) == receipt else {}
+
+
+## Original Start derivation only; no remote choice or loading permission.
+func next_episode_shop_preview(sequence: int) -> Dictionary:
+	var plan := agreed_next_episode(sequence)
+	var route := next_episode_entry(sequence)
+	if plan.is_empty() or route.get("stage") != "shop":
+		return {}
+	var oracle: RefCounted = _campaign_cursor.get("_campaign") if _campaign_cursor is CampaignCursor else null
+	var builder := EpisodeShop.new(_preparation.get("_data_dir"), oracle)
+	var choice := builder.build(plan, route, _level_result.record())
+	return choice if agreed_next_episode(sequence) == plan and next_episode_entry(sequence) == route else {}
 
 
 func next_episode_entry_request(sequence: int) -> Dictionary:
