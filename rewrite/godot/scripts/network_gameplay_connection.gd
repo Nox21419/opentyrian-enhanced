@@ -33,6 +33,7 @@ const AnnouncementConnection := preload("res://scripts/network_episode_announcem
 const AnnouncementWire := preload("res://scripts/network_announcement_protocol.gd")
 var _announcement: RefCounted
 var _announcement_sequence := 0
+const EpisodeEntry := preload("res://scripts/network_episode_entry.gd")
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
 const NextEpisodeAgreement := preload("res://scripts/network_next_episode_agreement.gd")
 const NextEpisodeWire := preload("res://scripts/network_next_episode_protocol.gd")
@@ -1338,6 +1339,21 @@ func agreed_next_episode(sequence: int) -> Dictionary:
 		_fail("next_episode_source_changed")
 		return {}
 	return plan
+
+
+## Read-only ledger. Arbitrary caller receipts never authorize backend loading.
+func next_episode_entry(sequence: int) -> Dictionary:
+	var plan := agreed_next_episode(sequence)
+	var receipt := announcement_receipt(sequence)
+	if plan.is_empty() or receipt.is_empty():
+		return {}
+	var route := EpisodeEntry.derive(plan, receipt, {}, story_context())
+	return route if agreed_next_episode(sequence) == plan and announcement_receipt(sequence) == receipt else {}
+
+
+func next_episode_entry_request(sequence: int) -> Dictionary:
+	var route := next_episode_entry(sequence)
+	return route.request.duplicate(true) if route.get("stage") == "level" else {}
 
 
 func _settle_next_episode() -> bool:

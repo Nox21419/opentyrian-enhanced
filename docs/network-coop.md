@@ -4856,4 +4856,101 @@ GDScript files and `git diff --check` pass. All three Windows startup/idle/activ
 shutdown probes exit 0 (`build/episode-transition-shutdown`). Rust is unchanged;
 Rust/Clippy were not repeated. No exported Linux package, APK, physical phone or
 internet verification is claimed. The previous owner increment is pushed as
-`ef59209`; this automatic orchestration increment remains uncommitted.
+`ef59209`; this automatic orchestration increment is pushed as `650e5d3`.
+
+
+### Receipt-gated next-episode entry routing plan (2026-12-01)
+
+Establish the loading boundary before enabling another scene. Add a detached
+entry ledger derived only from the independently agreed plan and the exact
+original announcement descriptor's completed receipt. Retain the complete native
+section-1 script, settings/carry/history and source digests. Reject wrong,
+changed or extra receipts. Classify pending original story pages before shop or
+direct level; retain shop map/stock/music without choosing a destination. Do not
+silently drop autosave, mini-game, unsupported directives, standalone songs or
+unapplied direct-level map effects to manufacture a loadable request. Unsupported
+routes remain explicitly blocked with their original data.
+
+For supported stories, derive the existing original story descriptor using the
+owned context and background, and accept only its exact completed receipt before
+projecting a direct-level request. A shop never projects a default level. Reuse
+the existing next-episode request builder and native carry/difficulty rules;
+never redraw a seed/reward or adjust difficulty again. These pure receipt checks
+are data validation, not proof of transport completion or permission to adopt.
+
+Add backend read-only route/request accessors behind the existing completed
+announcement agreement. Rebuild from its current independently agreed plan and
+backend-owned receipt/context. Do not accept arbitrary caller story receipts as
+backend authority. Until next-episode story transport/owner is integrated, the
+backend must hold stories/shops and expose only a direct effect-free request.
+The existing session stays at its announcement checkpoint. Native preparation
+is tested on an independently owned runner; live load/activation, shop/story
+routing, history/observer adoption and banners remain subsequent increments.
+No new frontend is implemented or built in this increment.
+
+Test all native episode entries, exact announcement source/receipt validation,
+owned copies, context-bound story receipts, shop refusal, unsupported-effect
+retention, explicit direct-level native preparation at tick zero with exact
+reward/cash/carry, and current-backend rejection before either final fade or
+lost eligibility. Extend default-backend early rejection checks; regress the
+agreed plan/announcement and automatic transition suites. Run formatting/lint,
+diff checks and shutdown probes. No package/phone/internet claim follows.
+
+
+### Receipt-gated next-episode entry evidence (2026-12-01)
+
+`network_episode_entry.gd` derives an owned ledger only with the exact original
+announcement descriptor's receipt for the supplied sealed plan. It retains the
+full native script, new settings, seven carry values and history. Pending story
+pages take precedence over shop/level projection. Original songs must match the
+maintained renderer's M directives and integer-prefix parsing; standalone or
+mismatched songs, autosave, mini-game, unsupported story and unapplied direct-level
+map effects stay blocked with original data. Shops never choose a default level.
+
+A supported original story descriptor binds context/background/pages to the plan.
+Only its exact receipt advances the detached ledger; a completed story receipt
+is retained even when a later unapplied map still blocks loading. Effect-free
+levels reuse the existing next-episode request and native carry/difficulty rules.
+No seed/reward draw or second difficulty adjustment occurs. Descriptor/receipt
+validation here is pure data validation, not evidence of network completion or
+permission to adopt a native runner. Independent plan derivation remains the
+caller's responsibility.
+
+Backend `next_episode_entry` / `next_episode_entry_request` use the current
+independently agreed plan, its completed backend-owned announcement receipt and
+owned story context, and recheck those sources before returning. They accept no
+caller receipt parameter. Until a next-episode story owner/protocol is wired,
+the backend cannot turn an arbitrary story receipt into loading permission.
+Only a direct effect-free request is exposed; stories/shops stay held. These are
+read-only accessors and do not automatically change the announcement checkpoint.
+
+Five ledger cases cover all five native episode entries and owned copies;
+exact announcement source/receipt and changed-plan rejection; exact story
+context/background/pages; post-story map retention; original shop/music/map
+preservation; all unsupported effects; malformed map types and extra receipts;
+and independent native preparation at tick zero with exact rewarded equipment,
+both full signed cash bit patterns and carry. Inherited Game/save sentinels pass.
+The existing production-backend ENet announcement case now checks access before
+agreement, before both DONE receipts, after completion and after lost eligibility,
+and compares peer ledgers. Its explicit ending/startup contract fixture remains
+not an earned multi-episode journey.
+
+No frontend was implemented/built in this increment. Next wire the original
+next-episode story descriptor to an owned session/transport completion receipt,
+then route the original host-operated shop or direct-level path. Follow with
+cross-episode load/activation/history/observer adoption and pending banners.
+Live native adoption, Game/profile writes, physical phones and internet remain
+unverified; detached preparation does not establish those outcomes.
+
+Validation: 32 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: five entry cases, seven plan/backend agreement cases,
+six automatic-transition cases, five announcement owner/session cases and nine
+native prerequisite/gameplay cases. Final reports/logs:
+`build/episode-entry-final-report` / `build/episode-entry-final.log` and
+`build/episode-entry-regression-report` / `build/episode-entry-regression.log`.
+Formatting/lint for five changed/new GDScript files and `git diff --check` pass.
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/episode-entry-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
+No exported Linux package, APK, physical phones or internet verification is
+claimed. The prior automatic progression increment is pushed as `650e5d3`;
+this receipt-gated entry-ledger increment remains uncommitted.

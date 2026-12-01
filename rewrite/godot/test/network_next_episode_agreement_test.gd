@@ -306,6 +306,8 @@ func test_backend_announcement_requires_agreed_plan_and_both_finish_receipts() -
 	while not (peers[0].running() and peers[1].running()) and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 	for peer in peers:
+		assert_dict(peer.next_episode_entry(1)).is_empty()
+		assert_dict(peer.next_episode_entry_request(1)).is_empty()
 		assert_bool(peer.prepare_episode_announcement(1)).is_false()
 		assert_dict(peer.announcement_receipt(1)).is_empty()
 	assert_bool(peers[0].prepare_next_episode(1)).is_true()
@@ -329,6 +331,7 @@ func test_backend_announcement_requires_agreed_plan_and_both_finish_receipts() -
 	assert_bool(peers[0].announcement_action(1, "finish", 1, "", context)).is_true()
 	assert_bool(peers[0].announcement_complete(1)).is_false()
 	assert_dict(peers[0].announcement_receipt(1)).is_empty()
+	assert_dict(peers[0].next_episode_entry(1)).is_empty()
 	assert_bool(peers[1].announcement_action(1, "finish", 1, "", context)).is_true()
 	while (
 		not (peers[0].announcement_complete(1) and peers[1].announcement_complete(1))
@@ -338,7 +341,14 @@ func test_backend_announcement_requires_agreed_plan_and_both_finish_receipts() -
 	assert_bool(peers[0].announcement_complete(1) and peers[1].announcement_complete(1)).is_true()
 	assert_dict(peers[0].announcement_receipt(1)).is_equal(peers[1].announcement_receipt(1))
 	assert_dict(peers[0].announcement_receipt(1)).is_not_empty()
+	var route: Dictionary = peers[0].next_episode_entry(1)
+	assert_dict(route).is_not_empty()
+	assert_dict(route).is_equal(peers[1].next_episode_entry(1))
+	if route.stage != "level":
+		assert_dict(peers[0].next_episode_entry_request(1)).is_empty()
 	peers[0].eligible = false
+	assert_dict(peers[0].next_episode_entry(1)).is_empty()
+	assert_dict(peers[0].next_episode_entry_request(1)).is_empty()
 	assert_dict(peers[0].announcement_receipt(1)).is_empty()
 	for peer in peers:
 		peer.stop()

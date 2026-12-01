@@ -20,6 +20,8 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_bool(peer.prepare_episode_announcement(1)).is_false()
 		assert_dict(peer.episode_announcement_descriptor(1)).is_empty()
 		assert_dict(peer.announcement_receipt(1)).is_empty()
+		assert_dict(peer.next_episode_entry(1)).is_empty()
+		assert_dict(peer.next_episode_entry_request(1)).is_empty()
 		assert_object(peer.get("_announcement")).is_null()
 		assert_object(peer.get("_reward")).is_null()
 		assert_object(peer.simulation_for_view()).is_same(native)
