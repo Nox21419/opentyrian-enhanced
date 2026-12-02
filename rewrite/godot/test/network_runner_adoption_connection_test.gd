@@ -11,6 +11,7 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 	# Supply an already wrapped history to catch accidental reset on ordinary adoption.
 	for peer in peers:
 		peer.set("_episode_history", {"initial_episode": 5, "repeated": true})
+		peer.get("_episode_notifications").assign([0, 1])
 	var histories := [peers[0].episode_history(), peers[1].episode_history()]
 	var originals := [peers[0].simulation_for_view(), peers[1].simulation_for_view()]
 	for peer in peers:
@@ -57,6 +58,7 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 	assert_bool(is_instance_valid(originals[1])).is_false()
 	for i in 2:
 		assert_dict(peers[i].episode_history()).is_equal(histories[i])
+		assert_array(peers[i].get("_episode_notifications")).is_equal([0, 1])
 	var second := View.new()
 	assert_bool(second.bind(peers[1])).is_true()
 	add_child(second)

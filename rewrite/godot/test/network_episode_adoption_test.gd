@@ -40,6 +40,8 @@ func test_adoption_replaces_episode_context_once_and_holds_inputs_for_both_new_v
 	var peers := await _agreed_pair()
 	var manifest: Dictionary = peers[0].supplied.duplicate(true)
 	var receipt: Dictionary = peers[0].next_episode_load_receipt(1)
+	for peer in peers:
+		peer.get("_episode_notifications").assign([0, 1])
 	var old := []
 	var observers := []
 	var borrows := []
@@ -69,6 +71,7 @@ func test_adoption_replaces_episode_context_once_and_holds_inputs_for_both_new_v
 		assert_int(peer.get("_pause").epoch).is_equal(3)
 		assert_dict(peer.configuration()).is_equal(manifest.request.configuration)
 		assert_dict(peer.episode_history()).is_equal(manifest.history)
+		assert_array(peer.get("_episode_notifications")).is_equal([0, 1])
 		assert_bool(peer.get("_episode_observer") == observers[i]).is_false()
 		assert_str(peer.episode_observer_error()).is_empty()
 		assert_dict(peer.episode_adoption_receipt()).is_equal(receipt)

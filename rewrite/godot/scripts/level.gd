@@ -2372,6 +2372,11 @@ func _level_completed() -> bool:
 	return alive or (Game.campaign_active and Game.bonus_level_current)
 
 
+## Presentation clock seam; local play retains the native achievement clock.
+func _achievement_clock_ms() -> int:
+	return sim.ach_clock_ms()
+
+
 ## Banner queue: displayed right away if nothing is on screen.
 func _ach_enqueue(id: int) -> void:
 	if _ach_notify_id >= 0:
@@ -2379,7 +2384,7 @@ func _ach_enqueue(id: int) -> void:
 			_ach_queue.append(id)
 	else:
 		_ach_notify_id = id
-		_ach_notify_start = sim.ach_clock_ms()
+		_ach_notify_start = _achievement_clock_ms()
 
 
 ## achievements.c:achievements_unlock: banner (or queue) and save. No sound
@@ -2405,12 +2410,12 @@ func _hud_banner_text() -> String:
 func _ach_update_banner() -> void:
 	var text := ""
 	if _ach_notify_id >= 0:
-		if sim.ach_clock_ms() - _ach_notify_start > ACH_NOTIFY_MS:
+		if _achievement_clock_ms() - _ach_notify_start > ACH_NOTIFY_MS:
 			if _ach_queue.is_empty():
 				_ach_notify_id = -1
 			else:
 				_ach_notify_id = _ach_queue.pop_front()
-				_ach_notify_start = sim.ach_clock_ms()
+				_ach_notify_start = _achievement_clock_ms()
 		else:
 			var a: Array = ACHIEVEMENT_LIST[_ach_notify_id]
 			var name := TyrianText.L(a[0])

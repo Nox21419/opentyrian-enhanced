@@ -101,6 +101,13 @@ func _backend_changed() -> void:
 
 
 func _detach() -> void:
+	_ach_notify_id = -1
+	_ach_queue.clear()
+	_banner_text = ""
+	if _hud_vga != null:
+		_hud_vga.notification = ""
+		_hud_vga.banner_shown = false
+	_clear_shared_banner()
 	disable_network_input()
 	if is_instance_valid(backend):
 		if backend.has_method("release_view_borrow"):
@@ -251,7 +258,36 @@ func _ach_start() -> void:
 
 
 func _ach_tick() -> void:
-	pass
+	if not _borrow_valid() or not backend.views_ready() or entry_pending():
+		return
+	_claim_episode_notification()
+	_ach_update_banner()
+	# Keep the original blank expiry pass while starting the next banner's timer.
+	_claim_episode_notification()
+	_clear_shared_banner()
+
+
+func _claim_episode_notification() -> void:
+	if _ach_notify_id < 0 and backend.has_method("claim_episode_notification"):
+		for id in backend.claim_episode_notification(self):
+			_ach_enqueue(id)
+
+
+func _achievement_clock_ms() -> int:
+	return Time.get_ticks_msec()
+
+
+## Native indexed composition is synchronous. Scope its shared text to this view.
+func _refresh() -> void:
+	if ClassDB.class_has_method("TyrianSim", "set_playfield_banner"):
+		ClassDB.class_call_static("TyrianSim", "set_playfield_banner", _banner_text if _playfield_bg != null else "")
+	super._refresh()
+	_clear_shared_banner()
+
+
+func _clear_shared_banner() -> void:
+	if ClassDB.class_has_method("TyrianSim", "set_playfield_banner"):
+		ClassDB.class_call_static("TyrianSim", "set_playfield_banner", "")
 
 
 func _recording_started() -> void:

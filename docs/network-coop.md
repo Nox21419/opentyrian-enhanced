@@ -5865,3 +5865,91 @@ run. The authorized commit is pushed as `a2669e4`; this Android scene-handoff
 increment remains documented and uncommitted. Next resolve session-owned pending
 achievement-banner consumption, then remaining unsupported routes and device/
 internet validation; do not infer complete campaign coverage from these fixtures.
+
+
+### Session-owned achievement notification plan and presentation approval (2026-12-02)
+
+Android scene handoff is pushed as `e4b26b8`. The maintainer chose the existing
+achievement banner on each phone after both new views are ready, rather than
+deferring notifications to Statistics. Reuse its localized text/font, original
+position, three-second duration and silent notification behavior. Each phone
+shows only its own profile receipt's newly unlocked IDs; banner timing/text is
+presentation and must not enter peer state/RNG or award eligibility.
+
+Move the banner portion of completed episode-effect publication from the shared
+Game.ach_pending queue into a backend-owned validated ID queue. Keep existing
+level-name metadata publication and executor idempotence. Preserve queued IDs
+across ordinary/episode adoption and clear them on session stop/failure. Never
+consume or overwrite pre-existing local Game.ach_pending. Expose a bounded
+single-ID claim requiring the exact registered current native view, role,
+presentation readiness, completed entry fade and both-peer Ready barrier.
+Keep remaining IDs in the backend until actually needed by the view.
+
+Reuse Level's existing notification formatting/display logic through a small
+clock accessor: the local implementation still reads its native achievement
+clock; the network implementation uses a monotonic presentation clock and never
+starts/calls the global award tracker or profile writer. Claim one ID when no
+banner is active, and claim the next on expiry without extending the existing
+blank transition or duration. Do not read local gameplay achievement events.
+
+The indexed renderer's banner string is currently thread-local/shared across
+native instances. Scope that setter around each network view's synchronous
+refresh and clear it afterward, using the view-owned text, so two test peers and
+later local views cannot inherit each other's notifications. Preserve the exact
+original indexed/HUD rendering path and clear view-owned text on detach. No
+native gameplay/observer fields or RNG consumption change.
+
+Test executor publication exactly once, local Game queue preservation, bounded
+ownership/role/source/fade/both-view claim gates, independent peer notifications,
+normal/episode adoption retention and stop/failure clearing. Test existing banner
+text/duration/transition and indexed rendering with fake presentation clock but
+real native views, and unchanged core digests/no profile writes. Regress existing
+local achievement notification tests, episode effects/publication and native
+network views/adoption, format/lint/diff and Windows shutdown. No new screen,
+award rule, sound, simulation timer or achievement eligibility is introduced.
+
+
+### Session-owned achievement notification implementation (2026-12-02)
+
+Completed episode-effect publication now retains validated, per-phone notification
+IDs in the backend rather than appending them to Game.ach_pending. Existing
+level-name publication and executor idempotence are preserved. The queue survives
+ordinary/episode adoption and is cleared on stop/failure. Each single-ID claim
+requires both Ready flags, an exact registered view/native/role, presentation
+readiness, finished entry fade and a live non-ended level. Unclaimed IDs remain
+backend-owned; the shared local queue is never read or consumed by network views.
+
+Network views reuse the existing localized banner formatter, fonts, placement,
+three-second duration and blank transition. The local clock accessor still reads
+sim.ach_clock_ms; the network override uses monotonic presentation time. It never
+calls local achievement start/tick/unlock/save APIs. Indexed banner text is scoped
+around the view's synchronous refresh and cleared afterward; detach clears the
+view/HUD text. Rendering does not mutate native core state or award eligibility.
+
+The first three focused tests pass with actual exit 0 and zero errors/failures/
+orphans (`build/network-notification-final-report`). They cover different peer
+banners, timing/expiry transition, exact claim guards, profile-file/core invariance,
+atomic malformed publication rejection, queue cleanup and local queue retention.
+An initial headless texture-readback comparison did not distinguish updated
+textures. Capturing the synchronous native composition inside the scoped view
+refresh verifies the actual distinct banner pixels instead. Real episode profile
+publication tests also pass with the session queue assertions; no profile-award
+rule or sound changed. Broader local/network/adoption regressions follow below.
+
+
+Final validation: 31 distinct Godot cases pass, actual exit 0 with zero errors/
+failures/orphans. The 30-case network run covers notification/claim/rendering,
+existing native gameplay/views, profile effects/publication, fresh-episode
+adoption and ordinary adoption retaining pending IDs
+(`build/network-notification-regression-report`,
+`build/network-notification-regression.log`). The existing local First Blood
+notification/unlock/silence/expiry test also passes
+(`build/local-notification-regression-report`,
+`build/local-notification-regression.log`). Formatting/lint for seven changed/new
+GDScript files, `git diff --check` and all three Windows shutdown probes pass
+(`build/network-notification-shutdown`). Rust is unchanged; Rust/Clippy were not
+repeated. No exported Linux package gate, APK, physical phone or internet check
+was run. The authorized commit is pushed as `e4b26b8`; this notification increment
+is documented and uncommitted. Next audit remaining unsupported campaign/script
+routes and complete device/internet validation; these fixtures do not establish
+naturally played full-campaign coverage.

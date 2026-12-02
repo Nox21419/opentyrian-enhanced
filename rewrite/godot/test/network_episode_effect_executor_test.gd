@@ -243,9 +243,11 @@ func test_publication_retries_owned_bundle_and_updates_game_exactly_once() -> vo
 	var pending := Game.ach_pending.duplicate()
 	assert_str(Game.level_name).is_equal("Completed")
 	assert_str(Game.last_level_name).is_equal("Completed")
-	assert_int(pending.size()).is_equal(saved[2].size() + rejected[0].banners.size())
+	assert_array(pending).is_equal(saved[2])
+	assert_array(backend.get("_episode_notifications")).is_equal(Array(rejected[0].banners))
 	assert_bool(executor.publish(source, backend._apply_episode_metadata)).is_true()
 	assert_array(Game.ach_pending).is_equal(pending)
+	assert_array(backend.get("_episode_notifications")).is_equal(Array(rejected[0].banners))
 	assert_bool(executor.published()).is_true()
 	Game.level_name = saved[0]
 	Game.last_level_name = saved[1]

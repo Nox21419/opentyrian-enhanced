@@ -81,6 +81,7 @@ var _episode_load_agreement: RefCounted
 var _episode_load_sequence := 0
 var _pending_episode_view_ready := false
 var _episode_adoption := {}
+var _episode_notifications: Array[int] = []
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -630,6 +631,7 @@ func _clear_stories(reset_context: bool) -> void:
 	_story_early.clear()
 	_story_receipts.clear()
 	if reset_context:
+		_episode_notifications.clear()
 		_story_context = {"warning_red": false, "use_last_bank": false}
 
 
@@ -2173,13 +2175,47 @@ func _receive_reward(packet: PackedByteArray) -> void:
 
 
 func _apply_episode_metadata(bundle: Dictionary) -> bool:
-	var pending: Array[int] = Game.ach_pending.duplicate()
+	if (
+		bundle.size() != 3
+		or not bundle.get("level_name") is String
+		or not bundle.get("last_level_name") is String
+		or not bundle.get("banners") is PackedInt32Array
+	):
+		return false
+	var count := preload("res://scripts/achievements_screen.gd").ACHIEVEMENTS.size()
+	var seen := {}
 	for id in bundle.banners:
-		pending.append(id)
+		if id < 0 or id >= count or seen.has(id):
+			return false
+		seen[id] = true
+	for id in bundle.banners:
+		if id not in _episode_notifications:
+			_episode_notifications.append(id)
 	Game.level_name = bundle.level_name
 	Game.last_level_name = bundle.last_level_name
-	Game.ach_pending = pending
 	return true
+
+
+## Presentation-only single-ID transfer. Never reads/writes the local Game queue.
+func claim_episode_notification(view: Node) -> PackedInt32Array:
+	if not views_ready() or not is_instance_valid(view) or _episode_notifications.is_empty():
+		return PackedInt32Array()
+	var native := simulation_for_view()
+	if not is_instance_valid(native) or native.level_ended():
+		return PackedInt32Array()
+	var id := view.get_instance_id()
+	if not _view_borrows.has(id) or _view_borrows[id].get_ref() != view:
+		return PackedInt32Array()
+	if (
+		view.get("backend") != self
+		or view.get("sim") != native
+		or view.get("player") != player_for_view()
+		or view.get("_presentation_ready") != true
+		or not view.has_method("entry_pending")
+		or view.entry_pending()
+	):
+		return PackedInt32Array()
+	return PackedInt32Array([_episode_notifications.pop_front()])
 
 
 func _settle_episode_effects(notify := true) -> bool:

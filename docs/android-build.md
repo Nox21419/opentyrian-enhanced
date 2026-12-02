@@ -37,8 +37,11 @@ credits, agreed rewards/next-episode plans, the original announcement and
 supported entry/shop stories. Completed direct-entry or shop choices now route
 through independent target preparation, peer load agreement and fresh runner/
 history/episode-observer adoption into the existing player entry fade and
-both-view readiness barrier. Pending achievement-banner consumption, unsupported
-campaign/script routes, naturally won multi-level journeys, physical phones and
+both-view readiness barrier. Newly earned session notifications now reuse the
+existing achievement banner on each phone after its entry fade and both-view
+Ready checks, without consuming local pending notifications or invoking local
+award hooks. Unsupported campaign/script routes, naturally won multi-level
+journeys, physical phones and
 internet bootstrap remain pending; see the [network co-op ledger](network-coop.md).
 Both roles and Normal/Turbo pacing pass desktop source tests with an injected
 Android platform check. Actual two-phone validation and a new APK handover
