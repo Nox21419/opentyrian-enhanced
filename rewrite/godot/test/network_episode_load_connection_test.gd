@@ -34,11 +34,15 @@ func _until_load(condition: Callable) -> void:
 	assert_bool(condition.call()).is_true()
 
 
+func _new_load_peer() -> Node:
+	return LoadPeer.new()
+
+
 func _load_pair() -> Array:
 	var peers := []
 	for i in 2:
 		var owned := _prepared_source()
-		var peer := LoadPeer.new()
+		var peer: Node = _new_load_peer()
 		peer.role = i + 1
 		peer.set("_preparation", owned[0])
 		peer.supplied = owned[1].duplicate(true)

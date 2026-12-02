@@ -5699,3 +5699,86 @@ not repeated. No exported Linux package gate, APK, physical phone or internet
 verification was run. The authorized commit is pushed as `5495652`; this peer
 load-agreement increment remains documented and uncommitted. Atomic runner,
 history and fresh episode-observer adoption remains held until the next step.
+
+
+### Atomic target-episode adoption plan (2026-12-02)
+
+Peer load agreement is pushed as `2d5b758`. Add an explicit backend adoption API
+requiring its current, independently reverified completed OT2L receipt and no
+live view borrows. Build a fresh continuation runner, pause controller, campaign
+cursor and native episode observer against the pending tick-zero node. Recheck
+receipt/manifest/diagnostic/history after construction, then install all owned
+contexts without yielding. Adopt next history once, preserve initial episode,
+reset episode observation rather than carrying completed eligibility forward,
+clear obsolete completion/continuation/presentation/load owners and only then
+release the old preparation. Retain a copied adoption receipt for audit; it does
+not authorize a second adoption. Do not write Game/profile state or banners.
+
+Keep the original new-view barrier: no input capture or tick advance until both
+new views are ready. Stage a future-epoch Ready only behind a current completed
+OT2L receipt, validating exact session, role, next epoch, tick zero, sequence and
+target configuration digest. Transfer this bounded readiness flag during adoption
+and clear it on discard/stop/failure. Preserve existing ordinary level adoption,
+including its episode observer and history. After adoption, old OT2L controls
+are stale by the new pause epoch and cannot recreate pending ownership.
+
+Test independent real ENet/native adoption after explicit earned-ending fixture
+agreement: borrowed-view refusal, first/second peer ordering and early Ready,
+exact history/carry/context at tick zero, fresh observer, old-node release,
+no repeat adoption, blocked input until both views, matching deterministic state
+after resumed inputs, stale controls, changed pending/source rejection and cleanup.
+Regress ordinary native adoption/history retention and default early guards,
+format/lint/diff and shutdown. This backend slice does not change any frontend
+screen or automatically connect the Android session scene handoff; that integration
+and pending banners follow after the adoption contract is proven.
+
+
+### Explicit target-episode adoption implementation (2026-12-02)
+
+Implemented the backend ownership swap behind its current OT2L receipt. It
+refuses outstanding native view borrows, constructs a fresh runner/pause/cursor/
+episode observer at tick zero, rechecks the owned receipt and history, then
+installs contexts/history without yielding before clearing obsolete owners and
+releasing the source node. The copied adoption receipt is audit data only;
+pending agreement/preparation is cleared, so adoption cannot repeat. Source
+initial episode is retained and repeated history advances from the agreed plan.
+Ordinary level adoption continues to retain its current observer/history.
+
+A faster peer's future-epoch Ready is staged only against a complete, current
+load receipt and exact target configuration. Adoption transfers that flag into
+the original both-view barrier; capture and advance remain blocked until both
+views are ready. Premature or mismatched Ready fails closed. Old OT2L controls
+are stale after the epoch change. Stop/failure clears audit and staged readiness.
+No local Game/profile/banners are changed by this ownership swap. Actual Android
+session scene routing and pending-banner consumption are still separate work;
+this API does not automatically change a frontend screen.
+
+The first two focused real ENet/native cases passed with actual exit 0 and zero
+errors/failures/orphans (`build/episode-adoption-report`): guarded old-node release,
+early Ready, exact tick-zero history/context, fresh observers, one-time adoption,
+blocked pre-barrier input and matching peer state after 20 resumed ticks, plus
+changed-pending rejection. Earned ending authority remains an explicit contract
+fixture; this is not a naturally completed full-campaign or physical-phone test.
+
+
+The final adoption/load run passes all 18 cases with actual exit 0 and zero
+errors/failures/orphans (`build/episode-adoption-final-report`,
+`build/episode-adoption-final.log`). This adds premature future Ready and wrong
+target-configuration rejection, and regresses existing real ENet load agreement
+and both load protocol models. Formatting/lint pass for all five changed/new
+GDScript files, `git diff --check` is clean, and all three Windows startup/idle/
+active shutdown probes exit 0 (`build/episode-adoption-shutdown`). No frontend
+scene handoff was added in this increment. Next connect the approved Android
+campaign scene flow to the explicit load/adoption contract and preserve pending
+banner ownership until new views exist.
+
+
+Final native regression also passes: 14 default prerequisite/gameplay and
+ordinary-adoption cases, actual exit 0 with zero errors/failures/orphans
+(`build/episode-adoption-native-report`, `build/episode-adoption-native.log`).
+The ordinary-adoption fixture explicitly supplies an already wrapped history
+(initial episode 5, repeated true) and verifies it survives the handoff. The
+final runs total 32 distinct passing cases. Rust is unchanged; Rust/Clippy were
+not repeated. No exported Linux package gate, APK, physical phone or internet
+verification was run. The authorized commit is pushed as `2d5b758`; this explicit
+episode-adoption increment is documented and uncommitted.

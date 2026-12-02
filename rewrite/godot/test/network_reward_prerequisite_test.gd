@@ -18,6 +18,8 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_dict(peer.agreed_next_episode(1)).is_empty()
 		assert_bool(peer.prepare_next_episode_level(1)).is_false()
 		assert_bool(peer.offer_next_episode_load(1)).is_false()
+		assert_bool(peer.adopt_next_episode(1)).is_false()
+		assert_dict(peer.episode_adoption_receipt()).is_empty()
 		assert_dict(peer.next_episode_load_receipt(1)).is_empty()
 		assert_dict(peer.next_episode_level_diagnostic(1)).is_empty()
 		assert_object(peer.get("_pending_episode")).is_null()

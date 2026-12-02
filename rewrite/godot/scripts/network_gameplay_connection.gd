@@ -79,6 +79,8 @@ var _pending_episode_sequence := 0
 var _episode_preparation_error := ""
 var _episode_load_agreement: RefCounted
 var _episode_load_sequence := 0
+var _pending_episode_view_ready := false
+var _episode_adoption := {}
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -110,6 +112,7 @@ func _ready() -> void:
 
 
 func stop() -> void:
+	_episode_adoption.clear()
 	discard_next_episode_level()
 	_episode_history.clear()
 	_episode_observer = null
@@ -967,6 +970,7 @@ func discard_next_episode_level() -> void:
 
 
 func _drop_episode_preparation(reason: String) -> void:
+	_pending_episode_view_ready = false
 	_episode_load_agreement = null
 	_episode_load_sequence = 0
 	if _pending_episode != null:
@@ -990,6 +994,73 @@ func next_episode_load_receipt(sequence: int) -> Dictionary:
 	if _episode_load_agreement == null or not _episode_load_current(sequence):
 		return {}
 	return _episode_load_agreement.receipt()
+
+
+## Explicit ownership swap only. Old views must detach before native release.
+func adopt_next_episode(sequence: int) -> bool:
+	var receipt := next_episode_load_receipt(sequence)
+	if receipt.is_empty() or _pending_episode == null:
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var pending := _pending_episode
+	var manifest := _pending_episode_manifest.duplicate(true)
+	var request: Dictionary = pending.continuation_request()
+	var context := _gameplay_context()
+	context.epoch = receipt.next_epoch
+	var native: Node = pending.get("_preview")
+	var runner := Runner.new()
+	if not runner.activate_continuation(native, request, context.session, context.epoch, context.player):
+		return _fail(runner.error)
+	var pause := PauseController.new()
+	if not pause.configure(context.session, context.epoch, context.player, request.configuration.input_delay):
+		return _fail(pause.error)
+	var cursor := CampaignCursor.new(pending.get("_data_dir"))
+	if not cursor.begin_continuation(request.configuration, request.script, request.entry):
+		return _fail(cursor.error)
+	if not ClassDB.class_exists("TyrianNetworkEpisodeObserver"):
+		return _fail("native_rebuild_required")
+	var observer: RefCounted = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
+	if not observer.begin_level(native):
+		return _fail(observer.get_error())
+	if _pending_episode != pending or next_episode_load_receipt(sequence) != receipt:
+		return false
+	if _pending_episode_manifest != manifest or episode_history() != manifest.previous_history:
+		return _fail("episode_adoption_source_changed")
+	var remote_ready := _pending_episode_view_ready
+	var previous := _preparation
+	_runner.stop()
+	_runner = runner
+	_preparation = pending
+	_pending_episode = null
+	_active_context = context
+	_active_request = request.duplicate(true)
+	_episode_history = manifest.history.duplicate(true)
+	_episode_observer = observer
+	_episode_observer_failure = ""
+	_episode_adoption = receipt.duplicate(true)
+	_pause = pause
+	_campaign_cursor = cursor
+	_completion = Completion.new()
+	_level_result = LevelResult.new()
+	_continuation = Continuation.new()
+	_continuation_candidates.clear()
+	_view_local = false
+	_view_remote = remote_ready
+	_awaiting_new_views = true
+	_clear_pending_load()
+	discard_next_episode_level()
+	_clear_stories(false)
+	previous.clear()
+	changed.emit()
+	return running()
+
+
+func episode_adoption_receipt() -> Dictionary:
+	return _episode_adoption.duplicate(true) if running() else {}
 
 
 func _begin_episode_load(sequence: int) -> bool:
@@ -2301,6 +2372,13 @@ func _receive_input(packet: PackedByteArray) -> void:
 			return
 		if (
 			int(packet[6]) == Wire.Kind.READY
+			and _episode_load_agreement != null
+			and packet.decode_u32(24) == _pause.epoch + 1
+		):
+			_stage_episode_view_ready(packet)
+			return
+		if (
+			int(packet[6]) == Wire.Kind.READY
 			and _level_load.committed()
 			and packet.decode_u32(24) == _level_load.next_epoch
 		):
@@ -2447,6 +2525,24 @@ func _receive_load(packet: PackedByteArray) -> void:
 	_settle_load()
 
 
+func _stage_episode_view_ready(packet: PackedByteArray) -> void:
+	var receipt := next_episode_load_receipt(_episode_load_sequence)
+	if receipt.is_empty() or _pending_episode == null:
+		_fail("episode_view_before_agreement")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, context.session, receipt.next_epoch, 3 - context.player)
+	if (
+		message.is_empty()
+		or message.tick != 0
+		or message.sequence != 1
+		or message.digest != Next.configuration_digest(_pending_episode.configuration())
+	):
+		_fail("invalid_episode_view_ready")
+		return
+	_pending_episode_view_ready = true
+
+
 func _stage_next_view_ready(packet: PackedByteArray) -> void:
 	var context := _gameplay_context()
 	var message := Wire.decode(packet, context.session, _level_load.next_epoch, 3 - context.player)
@@ -2515,6 +2611,7 @@ func _receive_story(packet: PackedByteArray) -> void:
 
 
 func _fail(reason: String) -> bool:
+	_episode_adoption.clear()
 	discard_next_episode_level()
 	_episode_history.clear()
 	_episode_observer = null
