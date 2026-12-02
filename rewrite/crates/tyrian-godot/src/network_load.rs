@@ -93,6 +93,105 @@ fn loadout(v: &[i32]) -> Loadout {
 }
 
 impl TyrianSim {
+    fn detached_mini_game(&mut self, data: &str, d: &VarDictionary, expected: &VarDictionary) -> Option<Sim> {
+        if d.len() != 13 {
+            return None;
+        }
+        let ep = integer(d, "episode", 1, 5)? as u8;
+        let section = integer(d, "section", 1, 65535)?;
+        let initial = integer(d, "initial_difficulty", 1, 8)? as u8;
+        if ![1, 2, 3, 4, 6, 8].contains(&initial) {
+            return None;
+        }
+        let difficulty = integer(d, "difficulty", initial as i64, 9)? as u8;
+        let ship = integer(d, "ship", 0, 255)?;
+        let alive = boolean(d, "all_players_alive")?;
+        let cubes = integer(d, "cube_max", 0, 255)?;
+        let seed = hex(d, "seed")?;
+        let processor = integer(d, "processor_type", 1, 6)? as u8;
+        let style = integer(d, "explosion_style", 0, 2)?;
+        let hitstop = boolean(d, "hitstop")?;
+        let particles = boolean(d, "particles")?;
+        let shake = boolean(d, "screenshake")?;
+        let mut campaign = crate::campaign::TyrianCampaign::new_gd();
+        campaign.bind_mut().load(data.into());
+        let script = campaign.bind().run_script(
+            ep as i32,
+            section as i32,
+            initial as i32,
+            ship as i32,
+            alive,
+            cubes as i32,
+            true,
+            0,
+        );
+        if &script != expected || text(&script, "stop")? != "level" || boolean(&script, "autosave")? {
+            return None;
+        }
+        let mini = script.get("mini_game")?.try_to::<VarDictionary>().ok()?;
+        let flags = mini.get("modes")?.try_to::<PackedInt32Array>().ok()?;
+        let first = mini.get("loadout")?.try_to::<PackedInt32Array>().ok()?;
+        let second = mini.get("loadout2")?.try_to::<PackedInt32Array>().ok()?;
+        if flags.len() != 10 || first.len() != 11 || ![0, 10].contains(&second.len()) {
+            return None;
+        }
+        if flags.as_slice() != [0, flags[1], 1, 0, 1, 0, 0, 0, 0, 0]
+            || ![0, 1].contains(&flags[1])
+            || first[10] != 0
+            || (flags[1] == 1) != !second.is_empty()
+        {
+            return None;
+        }
+        let level = integer(&script, "lvl_file_num", 1, 65535)? as u16;
+        let mods = self.mods.as_mut()?;
+        let check = mods.bind_mut().network_validate_level(
+            ep as i32,
+            level as i32,
+            difficulty as i32,
+            PackedInt32Array::from(&first.as_slice()[..10]),
+            if second.is_empty() { PackedInt32Array::from(&first.as_slice()[..10]) } else { second.clone() },
+        );
+        if !boolean(&check, "valid")? {
+            return None;
+        }
+        let mut setup = tyrian_sim::setup::load_level(
+            std::path::Path::new(data),
+            ep,
+            0,
+            level as usize,
+            difficulty,
+            loadout(first.as_slice()),
+            seed,
+        )
+        .ok()?;
+        setup.initial_difficulty = Some(initial);
+        setup.second_player_loadout = Some(crate::default_loadout());
+        setup.processor_type = processor;
+        // Same mode representation as Game._set_mini_game / set_modes_extra.
+        // Keep the campaign checkpoint outside the temporary simulation.
+        setup.modes = ModeSetup {
+            galaga: flags[1] != 0,
+            one_player_action: true,
+            super_tyrian: true,
+            devices: (0, 0),
+            initial_difficulty: initial,
+            loadout2: (!second.is_empty()).then(|| loadout(second.as_slice())),
+            ..Default::default()
+        };
+        mods.bind_mut().apply_to(&mut setup, level);
+        let mut sim = Sim::new(setup);
+        sim.set_bonus_level_current(boolean(&script, "bonus")? || boolean(&script, "normal_bonus")?);
+        let mut stars = tyrian_sim::rng::MersenneTwister::new(5489);
+        sim.set_starfield(tyrian_sim::world::initialize_starfield(processor, &mut stars));
+        sim.set_fx_config(tyrian_sim::fx::FxConfig {
+            hitstop,
+            modern_explosions: particles && shake && style == 2 && processor >= 2,
+            events: true,
+        });
+        sim.set_keep_presented(true);
+        Some(sim)
+    }
+
     fn detached_level(&mut self, data: &str, d: &VarDictionary, carry: Option<LevelCarry>, bonus: bool) -> Option<Sim> {
         if d.len() != 21 || text(d, "mode")? != "arcade" {
             return None;
@@ -243,6 +342,22 @@ mod tests {
 
 #[godot_api(secondary)]
 impl TyrianSim {
+    /// Approved detached original mini-game initialization. No live activation,
+    /// campaign carry, input ownership or checkpoint restoration.
+    #[func]
+    fn prepare_network_mini_game(&mut self, data_dir: GString, request: VarDictionary, script: VarDictionary) -> bool {
+        if self.sim.is_some() || self.replay.is_some() || self.recorder.is_some() || self.record_request.is_some() {
+            self.last_error = "network_preview_requires_fresh_node".into();
+            return false;
+        }
+        let Some(sim) = self.detached_mini_game(&data_dir.to_string(), &request, &script) else {
+            self.last_error = "invalid_network_mini_game".into();
+            return false;
+        };
+        self.install_network_level(sim, &request);
+        true
+    }
+
     /// Fresh detached preview only. No FX, audio, processor or starfield globals.
     /// The caller must validate rules/content and retain the shop boundary.
     #[func]

@@ -1744,4 +1744,22 @@ mod galaga_purple_ball_tests {
         sim.world.player_collide(0);
         assert_eq!(sim.world.players[0].cash, cash + 2500);
     }
+
+    #[test]
+    fn galaga_companion_loss_returns_to_single_player_without_ending_the_run() {
+        for depleted_armor in [true, false] {
+            let mut sim = sim().expect("Galaga regression requires original data");
+            drop_ball(&mut sim);
+            assert!(sim.world.two_player_mode);
+            if depleted_armor {
+                sim.world.players[1].armor = 0;
+            } else {
+                sim.world.players[1].items.weapon[1].power = 0;
+            }
+            sim.step([PlayerInput(0), PlayerInput(0)]);
+            assert!(!sim.world.two_player_mode);
+            assert!(sim.world.players[0].is_alive);
+            assert!(!sim.world.all_players_dead());
+        }
+    }
 }

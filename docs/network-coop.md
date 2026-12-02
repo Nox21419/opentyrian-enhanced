@@ -6268,9 +6268,148 @@ unchanged. Formatting/lint for the three affected GDScript files and
 Linux package, APK, physical phones and internet were not exercised. No gameplay,
 frontend, native loading, live transport or restore behavior changed.
 
-Step 2 is uncommitted. The next implementation step is the dedicated native
+Step 2 is committed/pushed as `e526b68`. The next implementation step is the dedicated native
 mini-game preparation path, after express approval of the scoped original-mode,
 input and restore adaptation. The existing ordinary two-player network loader
 continues rejecting mini-games. Before changing visible temporary player roles
 or optional shop selection, obtain the separate frontend direction required by
 the plan. Do not use this detached descriptor as approval for either change.
+
+### Native mini-game preparation investigation / scoped approval (2026-12-02)
+
+Read-only investigation after `e526b68` confirms `network_load.rs` constructs
+`ModeSetup { two_player: true, ... }` and dispatches carried continuations to
+`Sim::new_network_continuation`. That constructor intentionally rejects Galaga,
+one-player action and Super Tyrian. Reusing it by stripping those flags would
+change the mini-game, while copying the whole campaign checkpoint into temporary
+mini-game carry would risk leaking campaign cash/equipment/progression into the
+original forced starting state. Use a dedicated preparation API and retain the
+checkpoint externally instead.
+
+The precise alive predicates are now verified in `world.rs`: all_players_alive
+requires P1 and, when two-player mode is active, P2; all_players_dead requires
+both to be dead when that mode is active. The Godot stats bridge exports these
+separately as all_players_alive and any_player_alive. Thus the local mini-game
+death branch and native mini_game_exit predicate must not be assumed equivalent
+during Galaga companion play. Resolve exit behavior against targeted scenarios
+before implementing restore, rather than broadening the preparation scope.
+
+Proposed next implementation scope, pending express approval:
+
+- Add a dedicated detached native mini-game preparation method with strict
+  script/mode/loadout/seed validation. Recompute the mini-game from the local
+  native campaign data and reject disagreement with the caller's entry payload.
+  Keep the existing ordinary Arcade loader and its rejection rules unchanged.
+- Construct through the existing local mini-game simulation initialization with
+  the native forced loadouts, zero temporary entry cash, original Galaga/TIME WAR
+  flags and the bridge's existing all-device representation. Do not inject the
+  campaign's seven-value carry or cash into that temporary state. Keep both
+  campaign players in the external checkpoint for eventual restoration.
+- Reuse detached presentation/effect initialization and retain the agreed seed.
+  Compare initial state and subsequent identical-input ticks against the local
+  mini-game construction, including RNG/core state, equipment/modes, frame/event
+  order and Galaga companion spawn/loss. Exercise invalid payloads and ordinary
+  loader regressions; rebuild the native bridge and run relevant Rust/Godot
+  checks before reporting readiness.
+- No live session activation, new player input ownership, menu/HUD changes,
+  exit decision, campaign restore, disk writes or durable autosave policy in this
+  scoped increment. Those remain subsequent work and frontend choices remain
+  pending. Existing per-player mouse tests cover ordinary co-op; they are not
+  evidence of Galaga equivalence.
+
+Remaining uncertainty: native initialization/effect adoption and mode-dependent
+input can affect simulation state or RNG before/during flight; equivalence for
+this new preparation path is not yet tested. The frozen `c-final` reference is
+still unavailable, so maintained local code and covered golden scenarios are
+the available comparison targets. The repository's Android gameplay rule requires
+express approval before implementing this uncertain adaptation. Preparation
+approval must not be treated as approval for later input/restore semantics.
+
+This investigation changes documentation only; `git diff --check` passes. No
+additional game/build tests were run for this documentation increment. The prior
+20-case passing entry/checkpoint/cursor evidence remains recorded above.
+
+
+### Approved native preparation API detail (2026-12-02)
+
+The user expressly approved scoped original mini-game preparation after the
+`e526b68` investigation. This approval covers detached native initialization
+only, with local comparisons; it does not cover live input ownership or restore.
+Before implementation: add `prepare_network_mini_game(data_dir, request, script)`
+on a fresh native node. The strict request contains episode, section, initial
+difficulty, current difficulty, source ship/alive/cube context, agreed seed and
+processor/particle/style/hitstop/shake settings. Reparse local campaign data and
+compare the entire derived native script with the supplied entry script. Validate
+the resulting equipment against the attached catalog, construct normal local
+`Sim::new` with the original temporary modes/loadouts and no campaign carry,
+then reuse private network starfield/effect setup. Keep all shared globals and
+ordinary loader rules unchanged. Invalid requests install nothing; a successful
+preparation occupies the fresh node and cannot be replaced. Tests compare local
+initialization and same-input state/frame progress, isolated peer diagnostics,
+presentation startup and malformed requests. Native simulation tests will also
+cover Galaga companion spawn/loss using existing test fixture techniques.
+
+### Approved detached native preparation implementation / evidence (2026-12-02)
+
+`TyrianSim.prepare_network_mini_game` is implemented in `network_load.rs`.
+Its request has exactly 13 fields: episode, section, initial_difficulty,
+difficulty, ship, all_players_alive, cube_max, seed, processor_type,
+explosion_style, hitstop, particles and screenshake. Integer/bool fields are
+strictly typed and bounded; seed is lowercase 16-digit hex. A fresh local native
+campaign parse must match the entire supplied native script, including the
+mini-game dictionary and its original types. The mini-game equipment is checked
+against the attached catalog before constructing `Sim::new` with native forced
+temporary loadouts/modes, zero entry cash and no campaign carry. The ordinary
+Arcade construction and its validation are unchanged. `TyrianCampaign.load` and
+`run_script` are crate-visible for this reuse; their Godot behavior is unchanged.
+
+The prepared simulation uses the existing private network starfield and effect
+setup. No shared presentation globals are initialized by preparation; explicit
+`start_network_presentation` remains separate. Validation failures install no
+simulation, and occupied nodes cannot be replaced. This API only validates and
+prepares local data: callers still need content/entry/checkpoint ownership and
+peer agreement before any future activation. It does not establish that a
+requested section was an agreed shop choice or authorize running a held route.
+No live session code calls it in this increment.
+
+Validation performed on the rebuilt Windows MSVC release bridge:
+
+- The combined native-mini-game and ordinary continuation Godot run passes 32
+  cases with actual exit 0 and zero errors/failures/orphans:
+  `build/network-mini-load-final-report`, `build/network-mini-load-final.log`.
+  Four mini-game loader cases plus 20 inherited entry/checkpoint/cursor cases
+  and eight ordinary continuation cases are executions, not independent runs.
+- A final 24-case mini-game/inherited rerun passes after adding numeric payload
+  type probes: `build/network-mini-load-types-report` and corresponding `.log`.
+  Numerically equal floats in native script integer fields are rejected.
+- ALE, SQUADRON and TIME WAR match local initialization core state and frame
+  lines through 600 identical-input ticks each; a separate 600-tick SQUADRON
+  modern-particles/hitstop comparison also passes. Independent prepared peers
+  retain equal diagnostics despite intervening local starfield/effect history,
+  and presentation initialization preserves core state. These are covered input
+  scenarios, not proof for every event, seed or full mini-game run.
+- Three native Galaga tests pass, including a new companion-loss regression
+  covering depleted armor and depleted lives while P1 survives. These verify
+  existing core spawn/bonus/loss rules, not a live peer/input transition. Two
+  native campaign mini-game routing/exit tests and two bridge network-load unit
+  tests pass. Existing ALE/SQUADRON golden-master tests both pass via
+  `cargo test -p tyrian-golden --test minigames`; these use retained recordings,
+  not a newly available frozen C checkout.
+- All three Windows startup/idle/active shutdown probes pass:
+  `build/mini-load-shutdown`. Cargo formatting, GDScript formatting/lint and
+  `git diff --check` pass. Release build logs are
+  `build/mini-game-native-final-build.log`.
+
+Strict Clippy was attempted and did not pass on the installed Rust 1.100 toolchain.
+The dependency-inclusive run stops at 17 existing tyrian-sim diagnostics; the
+`--no-deps` run stops at unchanged `network_episode_profile.rs:71`
+(`unnecessary_unwrap`) and `shop.rs:543` (`mem_replace_with_default`). Logs:
+`build/mini-game-clippy.log`, `build/mini-game-clippy-local.log`. No unrelated
+lint fixes or warning suppressions were added. Cargo also reports the existing
+unused workspace `rust-version` manifest-field warning.
+
+This increment and the preceding approval investigation are uncommitted. Live
+input ownership, mini-game exit/restore semantics, optional shop/player-role
+presentation and session activation remain subsequent work. The approval covered
+detached preparation only. No APK, exported Linux package gate, physical-phone
+or internet verification was performed, and there is no game-build handover.

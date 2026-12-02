@@ -53,7 +53,7 @@ impl TyrianCampaign {
     /// Loads `levels1.dat` ... `levels5.dat` present in `data_dir`
     /// (`episodes.c:JE_initEpisode`, `episodeAvail`). Returns the number loaded.
     #[func]
-    fn load(&mut self, data_dir: GString) -> i32 {
+    pub(crate) fn load(&mut self, data_dir: GString) -> i32 {
         let dir = data_dir.to_string();
         self.data_dir = dir.clone();
         self.item_names.clear();
@@ -88,7 +88,7 @@ impl TyrianCampaign {
     /// of the C before the `]?` `]!` `]+` directives); the `cube_max` result
     /// is the value after those directives (-1: none encountered).
     #[allow(clippy::too_many_arguments)]
-    fn run_script(
+    pub(crate) fn run_script(
         &self,
         episode: i32,
         main_level: i32,
