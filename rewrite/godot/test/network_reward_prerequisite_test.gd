@@ -17,6 +17,8 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_bool(peer.prepare_next_episode(1)).is_false()
 		assert_dict(peer.agreed_next_episode(1)).is_empty()
 		assert_bool(peer.prepare_next_episode_level(1)).is_false()
+		assert_bool(peer.offer_next_episode_load(1)).is_false()
+		assert_dict(peer.next_episode_load_receipt(1)).is_empty()
 		assert_dict(peer.next_episode_level_diagnostic(1)).is_empty()
 		assert_object(peer.get("_pending_episode")).is_null()
 		assert_object(peer.get("_next_episode")).is_null()
@@ -173,3 +175,33 @@ func test_unsolicited_post_shop_story_cannot_bypass_committed_start() -> void:
 	assert_bool(guest.running()).is_false()
 	assert_object(guest.get("_after_shop_story")).is_null()
 	assert_dict(guest.get("_after_shop_story_early")).is_empty()
+
+
+func test_unsolicited_episode_load_cannot_prepare_or_adopt_a_native_target() -> void:
+	var peers := await _pair()
+	var guest: Node = peers[1]
+	var native: Node = guest.simulation_for_view()
+	var core: String = guest.diagnostic_digest()
+	var context: Dictionary = guest._gameplay_context()
+	var message := {
+		"kind": "offer",
+		"player": 1,
+		"session": "ff".repeat(16),
+		"epoch": context.epoch,
+		"tick": 1,
+		"decision": 1,
+		"manifest": "ff".repeat(32),
+		"diagnostic": "ff".repeat(32)
+	}
+	var Codec := preload("res://scripts/network_episode_load_protocol.gd")
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_true()
+	assert_str(guest.diagnostic_digest()).is_equal(core)
+	assert_object(guest.get("_pending_episode")).is_null()
+	message.session = context.session
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_false()
+	assert_bool(is_instance_valid(native)).is_false()
+	assert_object(guest.get("_pending_episode")).is_null()
+	assert_object(guest.get("_episode_load_agreement")).is_null()
+	assert_dict(guest.next_episode_load_receipt(1)).is_empty()

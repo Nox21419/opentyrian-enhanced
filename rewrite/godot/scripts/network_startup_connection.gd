@@ -135,7 +135,15 @@ func _receive_packet(packet: PackedByteArray) -> void:
 			or (packet.size() <= 2048 and packet.slice(0, 4) == "OT2H".to_utf8_buffer())
 			or (
 				packet.size() == 96
-				and packet.slice(0, 4) in ["OTE1".to_utf8_buffer(), "OT2R".to_utf8_buffer(), "OT2S".to_utf8_buffer()]
+				and (
+					packet.slice(0, 4)
+					in [
+						"OTE1".to_utf8_buffer(),
+						"OT2R".to_utf8_buffer(),
+						"OT2S".to_utf8_buffer(),
+						"OT2L".to_utf8_buffer()
+					]
+				)
 			)
 			or (
 				packet.size() == 72

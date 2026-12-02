@@ -16,6 +16,8 @@ const Next := preload("res://scripts/network_next_level.gd")
 const StoryScript := preload("res://scripts/network_story_script.gd")
 const StoryPages := preload("res://scripts/network_story_pages.gd")
 const EpisodeLoad := preload("res://scripts/network_episode_load.gd")
+const EpisodeLoadAgreement := preload("res://scripts/network_episode_load_agreement.gd")
+const EpisodeLoadWire := preload("res://scripts/network_episode_load_protocol.gd")
 const EpisodeEnd := preload("res://scripts/network_episode_end.gd")
 const EpisodeHint := preload("res://scripts/network_episode_hint.gd")
 const EpisodeScore := preload("res://scripts/network_episode_score.gd")
@@ -75,6 +77,8 @@ var _pending_episode: RefCounted
 var _pending_episode_manifest := {}
 var _pending_episode_sequence := 0
 var _episode_preparation_error := ""
+var _episode_load_agreement: RefCounted
+var _episode_load_sequence := 0
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -383,6 +387,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _episode_load_agreement != null and not _episode_load_agreement.poll():
+		_fail(_episode_load_agreement.error)
 	if running() and _after_shop_story != null and not _after_shop_story.poll():
 		_fail(_after_shop_story.error)
 	if (
@@ -961,12 +967,96 @@ func discard_next_episode_level() -> void:
 
 
 func _drop_episode_preparation(reason: String) -> void:
+	_episode_load_agreement = null
+	_episode_load_sequence = 0
 	if _pending_episode != null:
 		_pending_episode.clear()
 	_pending_episode = null
 	_pending_episode_manifest.clear()
 	_pending_episode_sequence = 0
 	_episode_preparation_error = reason
+
+
+## Explicit agreement only; receipt does not install an epoch or native runner.
+func offer_next_episode_load(sequence: int) -> bool:
+	if player_for_view() != 1 or not _begin_episode_load(sequence):
+		return false
+	if not _episode_load_agreement.offer():
+		return _fail(_episode_load_agreement.error)
+	return _settle_episode_load()
+
+
+func next_episode_load_receipt(sequence: int) -> Dictionary:
+	if _episode_load_agreement == null or not _episode_load_current(sequence):
+		return {}
+	return _episode_load_agreement.receipt()
+
+
+func _begin_episode_load(sequence: int) -> bool:
+	if _episode_load_agreement != null:
+		return _episode_load_current(sequence)
+	if not prepare_next_episode_level(sequence):
+		return false
+	var diagnostic := next_episode_level_diagnostic(sequence)
+	if diagnostic.is_empty():
+		return false
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var agreement := EpisodeLoadAgreement.new()
+	if not agreement.begin(context, diagnostic.manifest, diagnostic.digest):
+		return _fail(agreement.error)
+	_episode_load_agreement = agreement
+	_episode_load_sequence = sequence
+	return true
+
+
+func _episode_load_current(sequence: int) -> bool:
+	var agreement := _episode_load_agreement
+	if agreement == null or sequence != _episode_load_sequence or not running():
+		return false
+	var diagnostic := next_episode_level_diagnostic(sequence)
+	if diagnostic.is_empty() or _episode_load_agreement != agreement:
+		return _fail("episode_load_source_changed")
+	if not agreement.matches(diagnostic.manifest, diagnostic.digest):
+		return _fail(agreement.error if not agreement.error.is_empty() else "episode_load_state_changed")
+	return true
+
+
+func _settle_episode_load() -> bool:
+	if not _episode_load_current(_episode_load_sequence):
+		return false
+	if not _episode_load_agreement.settle(_connection.transport):
+		return _fail(_episode_load_agreement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_episode_load(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := EpisodeLoadWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_episode_load_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch or message.tick != ticks_executed():
+		_fail("episode_load_context_mismatch")
+		return
+	if _episode_load_agreement == null:
+		if message.kind != "offer" or not _begin_episode_load(message.decision):
+			_fail("episode_load_before_preparation")
+			return
+	if message.decision != _episode_load_sequence:
+		_fail("episode_load_context_mismatch")
+		return
+	if not _episode_load_current(message.decision):
+		return
+	if not _episode_load_agreement.receive(packet):
+		_fail(_episode_load_agreement.error)
+		return
+	_settle_episode_load()
 
 
 ## Cosmetic choices from already agreed inputs, not presentation completion.
@@ -2171,6 +2261,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == EpisodeLoadWire.MAGIC.to_utf8_buffer():
+		_receive_episode_load(packet)
 		return
 	if packet.slice(0, 4) == AfterShopWire.MAGIC.to_utf8_buffer():
 		_receive_after_shop_story(packet)

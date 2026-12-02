@@ -5611,3 +5611,91 @@ repeated. No exported Linux package gate, APK, physical phone or internet check
 was run. The authorized commit is pushed as `b433357`; this target preparation
 increment is documented and uncommitted. Live peer load agreement and
 cross-episode activation/history/observer adoption remain held as planned.
+
+
+### Target-episode peer load agreement plan (2026-12-02)
+
+Target native preparation is pushed as `5495652`. Add a separate fixed 96-byte
+OT2L domain containing only role/kind, session/epoch/final tick/decision and the
+64-hex manifest and local prepared-diagnostic digests. No remote configuration,
+script, native state or history object is accepted. Strictly bound every field,
+role, packet length and reserved byte; preserve all existing protocol domains.
+
+Add an isolated agreement over independently prepared local digests: host offer,
+guest ready, host commit, guest acknowledgement, host release. A message may
+advance only after the preceding local send succeeded. Compare both digests at
+every step, ignore stale sessions/older epochs, fail conflicting or premature
+current-context traffic, and keep duplicate messages idempotent without extending
+the original deadline. Only successfully flushed release/acknowledgement paths
+expose a copied receipt containing source context, both digests and proposed next
+epoch. This is permission data only, not native adoption or epoch installation.
+Poll timeout and failed sends must invalidate permission and clear pending work.
+
+Integrate an explicit host offer API and backend receive/settle/poll paths. The
+guest independently derives its current owned manifest and prepares its own
+native target before answering an offer. Recheck the pending diagnostic and
+manifest before every send, receive and receipt access. Completed-source/story
+milestones remain mandatory; stop/failure/discard clears both agreement and
+pending preparation. Source changes, target-state/content changes and send errors
+fail closed using existing session cleanup. Exact duplicate offers reuse pending
+preparation, never reload a target or redraw RNG. Forward only fixed OT2L packets
+through the startup adapter. Do not drive scenes, replace runner/history/observer,
+consume banners or modify any gameplay step/RNG.
+
+Test strict codec and foreign domains, role/context bounds, premature messages,
+missing/failed sends at each handshake phase, duplicates/conflicts/timeouts,
+receipt isolation, source/target diagnostic disagreement, stale sessions/epochs,
+and real ENet exchange with independently prepared native nodes. Keep explicit
+fixtures for earned ending authority and separate default-backend early-rejection
+checks. Regress ordinary preparation/load protocols and startup forwarding,
+formatting/lint/diff and Windows shutdown. Atomic cross-episode adoption and the
+original view-ready barriers remain the next step after this agreement.
+
+
+### Target-episode peer load agreement implementation (2026-12-02)
+
+Implemented fixed 96-byte OT2L controls and an isolated five-send agreement:
+host offer, guest ready, host commit, guest acknowledgement, host release.
+Every control compares the independently owned manifest and complete pending
+native diagnostic. Role/context/length/reserved-byte checks are strict; stale
+session/older epoch controls are ignored and duplicates do not extend deadlines.
+Preceding local sends must succeed before a later message can advance state.
+Both final paths must be successfully flushed before copied receipt access.
+The receipt contains the proposed next epoch but does not install it.
+
+The backend now explicitly offers/receives/settles/polls this agreement and
+rechecks its owned manifest/pending native diagnostic before controls or receipt
+access. The guest independently prepares its target when an eligible offer
+arrives. Startup forwards only fixed-length OT2L packets in RUNNING. Discard,
+stop and failure clear both agreement and pending preparation. Changed source,
+content or pending state, mismatch, timeout and failed send cannot authorize
+adoption. No session scene automatically starts this exchange yet; no runner,
+epoch, history, observer, banner or Game/profile adoption was added.
+
+Six isolated codec/agreement cases and three real ENet/native connection cases
+pass with zero errors/failures/orphans and actual exit 0
+(`build/episode-load-agreement-unit-report`,
+`build/episode-load-connection-report`). The real-peer tests use explicit earned
+ending/context fixtures, while source/target native capture, independent target
+loading, transport dispatch and agreement are real. They verify equal receipts,
+unchanged source nodes/core/history/observer/epoch, no target reload on duplicate
+offer, revocation on changed pending state, mismatched manifests, source loss
+and production poll timeout cleanup. This is not an earned full-campaign or
+physical-phone test. Atomic cross-episode adoption and original view barriers
+remain the next step, as documented in the cross-episode sequence above.
+
+
+Final validation: 39 distinct Godot cases pass with actual exit 0 and zero
+errors/failures/orphans: three real ENet/native agreement cases, plus 36 protocol,
+ordinary load/preparation, startup forwarding and default native prerequisite/
+gameplay cases (`build/episode-load-regression-report`,
+`build/episode-load-regression.log`). This includes real startup OT2L forwarding
+and a default-backend unsolicited-load rejection preserving the source for stale
+traffic and freeing it on current invalid traffic. Formatting/lint pass for all
+eight changed/new GDScript files, `git diff --check` passes, and all three Windows
+startup/idle/active shutdown probes exit 0
+(`build/episode-load-agreement-shutdown`). Rust is unchanged; Rust/Clippy were
+not repeated. No exported Linux package gate, APK, physical phone or internet
+verification was run. The authorized commit is pushed as `5495652`; this peer
+load-agreement increment remains documented and uncommitted. Atomic runner,
+history and fresh episode-observer adoption remains held until the next step.
