@@ -1391,6 +1391,46 @@ func next_episode_entry(sequence: int) -> Dictionary:
 	return route if agreed_next_episode(sequence) == plan and announcement_receipt(sequence) == receipt else {}
 
 
+## Owned render context only; never adopts new-episode Game/native state.
+func episode_shop_menu(sequence: int) -> Dictionary:
+	var plan := agreed_next_episode(sequence)
+	var route := next_episode_entry(sequence)
+	var reward := episode_reward_result(sequence)
+	if (
+		plan.is_empty()
+		or route.get("stage") != "shop"
+		or reward.is_empty()
+		or not Config.integer(route.script.get("section"), 1, 65535)
+	):
+		return {}
+	var record := _level_result.record()
+	var menu := {
+		"kind": "shop",
+		"episode": plan.settings.episode,
+		"source_plan": plan.digest,
+		"source_entry": route.digest,
+		"script": route.script.duplicate(true),
+		"earned":
+		{
+			"loadout": reward.loadout.duplicate(),
+			"loadout2": reward.loadout2.duplicate(),
+			"cash": record.stats.cash,
+			"cash2": record.stats.cash2
+		}
+	}
+	menu["digest"] = StoryScript.digest(menu)
+	return (
+		menu
+		if (
+			not menu.digest.is_empty()
+			and agreed_next_episode(sequence) == plan
+			and next_episode_entry(sequence) == route
+			and episode_reward_result(sequence) == reward
+		)
+		else {}
+	)
+
+
 ## Original Start derivation only; no remote choice or loading permission.
 func next_episode_shop_preview(sequence: int) -> Dictionary:
 	var plan := agreed_next_episode(sequence)

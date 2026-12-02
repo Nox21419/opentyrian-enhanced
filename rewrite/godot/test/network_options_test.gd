@@ -4,12 +4,17 @@ const SETUP := preload("res://scripts/setup.gd")
 const LocalOptions := preload("res://scripts/save_menu.gd")
 const ARCADE := "res://scenes/network_arcade_menu.tscn"
 const OPTIONS := "res://scenes/network_options.tscn"
+var _christmas_decided := false
+var _christmas_active := false
 var _settings := {}
 var _game := {}
 var _entry := 0
 
 
 func before_test() -> void:
+	_christmas_decided = Christmas.decided
+	_christmas_active = Christmas.active
+	Christmas.decided = true  # Options navigation is independent of the seasonal title prompt.
 	_settings = SETUP.settings.duplicate(true)
 	_game = {
 		"episode": Game.episode,
@@ -37,6 +42,8 @@ func after_test() -> void:
 	SETUP.apply_settings()
 	SETUP.save_settings()
 	TyrianMouse.inactive = true
+	Christmas.set_active(_christmas_active)
+	Christmas.decided = _christmas_decided
 
 
 func after() -> void:

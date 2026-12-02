@@ -5252,4 +5252,109 @@ All three Windows startup/idle/active shutdown probes exit 0
 (`build/shop-agreement-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
 No exported Linux package, APK, physical phone or internet verification is
 claimed. The prior Start-derivation increment is pushed as `341ffbb`;
-this Start-agreement increment remains uncommitted.
+this Start-agreement increment is pushed as `e4c28d3`.
+
+
+### Live original next-episode shop handoff plan (2026-12-02)
+
+Apply the existing approved original host-operated Arcade menu / guest-waits
+flow to the completed next-episode entry. Add a backend-owned menu snapshot from
+the independently agreed plan and completed entry ledger, with the new episode,
+original shop section/map, rewarded raw equipment and exact signed cash bits.
+Revalidate plan/route/reward before exposing it. No Game episode, loadout,
+profile or active native context is adopted to render a menu.
+
+Automatically route an Android owned announcement/entry-story checkpoint whose
+ledger is a shop into this menu on the host and the existing lobby on the guest.
+Keep deferred backend/owner/generation/current-scene checks; stop on changed
+source and preserve unrelated external scene replacements. Retain a separate
+ending sequence/menu snapshot so ordinary continuation decisions remain intact.
+The original Arcade menu and its approved Options screen use the owned episode,
+section, equipment and unsigned cash display; retain fonts, rows, touch hit areas,
+selection, input/device restrictions, audio controls and sounds. Do not add or
+build a new layout or screen. Existing prior design approval covers this reuse.
+
+Browse using read-only context. On host Start only, enter a dedicated waiting
+phase and explicitly propose the existing OT2S agreement once. The guest waits
+without proposing. Move both to a held post-shop Start checkpoint only when the
+independently revalidated choice commits. Repeated Start/process callbacks cannot
+repeat the choice or restart startup; menu browsing starts no agreement deadline.
+Keep Options/return, Quit, focus/disconnect/source-change/stop cleanup and stale
+callbacks correct. This increment does not execute post-shop effects or load/
+adopt a runner, publish history/observer state, consume banners or change rules.
+
+Test production backend ENet/session routing after owned story receipts,
+original host menu context/Options/Start, correct new-episode music/equipment and
+both cash values with unchanged Game/native state; guest waiting/no proposal,
+commit checkpoint/idempotence, source/replacement/focus/cleanup guards. Regress
+existing Arcade/menu/Options and ordinary campaign paths plus shop/entry/agreement
+and native prerequisite/gameplay suites, formatting/lint/diff and shutdown probes.
+Physical phones/internet/exported-package verification remains separate work.
+
+
+### Live original next-episode shop handoff evidence (2026-12-02)
+
+Backend `episode_shop_menu` exposes a copied, source-bound render snapshot only
+from the current independently agreed plan, completed shop entry and agreed
+reward. It retains the new episode and full original shop script, rewarded raw
+equipment and both signed cash bit patterns, then rechecks its sources. Rendering
+does not adopt Game episode/equipment/history/profile or a native runner.
+
+The Android session automatically routes a completed announcement/entry-story
+shop ledger into the original host Arcade menu and existing guest lobby. Separate
+shop sequence/menu/choice state preserves ordinary continuation decisions. Browse
+and Options use only the read-only menu context; no agreement or deadline starts
+until host Start. Start explicitly proposes OT2S once and waits in its own phase;
+the guest never proposes. Both reach a held post-shop checkpoint only on the
+independently revalidated committed choice. Stop/source/focus/disconnect cleanup
+clears the context; unrelated external scene replacement is preserved.
+
+`network_arcade_menu.gd` reuses the same original rendering, rows, selection,
+disabled devices, input/touch areas, sounds and Options flow. Its music/section
+and raw equipment come from the owned new-episode snapshot. Cash rendering uses
+the validated snapshot and exact unsigned decimal conversion, retaining the old
+ordinary continuation cash path. Session selection and Game campaign fields are
+not changed to draw the new menu. A continuing session with missing owned menu
+data returns safely instead of falling back to initial setup.
+
+Three production-backend/session ENet cases verify automatic host/guest routing,
+no agreement while browsing, exact context/cash, host-only single Start, equal
+committed choice checkpoint, idempotent processing, source/focus cleanup,
+external replacement preservation and unchanged independent native diagnostics
+with inherited Game/save sentinels. Their scenes are controlled contract stubs
+and earned-ending/startup/script-oracle prerequisites remain explicit fixtures.
+The actual original-menu UI case separately checks new-episode music, raw reward
+equipment, both 64-bit cash displays, unchanged Game episode/loadout, device-row
+restrictions, Options return and exactly one explicit Start with no new Ready/
+startup. Existing menu, translated labels, touch, Options/audio and ordinary
+campaign/ending/transition cases pass. These layers do not constitute a complete
+earned campaign journey or physical phone verification.
+
+Menu/Options test fixtures now isolate and restore Christmas prompt state so
+December title navigation cannot open an unrelated seasonal prompt mid-test.
+Production Christmas behavior is unchanged. No new artwork/layout/widgets or
+post-shop effects, native loading/adoption, profile/history writes, gameplay RNG/
+timing changes or banner consumption were introduced.
+
+Next consume the agreed Start choice in owned post-shop story flow, then load/
+activate the chosen level with explicit cross-episode history/observer ownership
+and pending banners. Direct-level entry and unsupported effects retain their
+existing held loading boundary. Physical phones/internet and exported-package
+verification remain outstanding.
+
+Validation: 69 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: three new shop scene/session cases, six entry-story/
+backend cases, three Start-agreement cases, five shop-derivation cases, five
+entry-ledger cases, 15 campaign/ending-flow cases, five original Arcade-menu
+cases, three Options cases, six automatic-transition cases, seven plan/backend
+cases and 11 native prerequisite/gameplay cases. The broader run caught an
+ordinary cash-helper regression; preserving that original metadata path restored
+all 58 non-native cases in the final rerun. Reports/logs:
+`build/episode-shop-live-final-report` / `build/episode-shop-live-final.log` and
+`build/episode-shop-live-regression-report` /
+`build/episode-shop-live-regression.log`. Formatting/lint for seven changed/new
+GDScript files and `git diff --check` pass. All three Windows startup/idle/active
+shutdown probes exit 0 (`build/episode-shop-live-shutdown`). Rust is unchanged;
+Rust/Clippy were not repeated. No exported Linux package, APK, physical phone
+or internet verification is claimed. The prior Start-agreement increment is
+pushed as `e4c28d3`; this live shop-handoff increment remains uncommitted.

@@ -3,6 +3,7 @@ extends "res://scripts/shop.gd"
 
 const Rules := preload("res://scripts/network_initial_configuration.gd")
 
+var _menu_episode := 1
 var _phone_touch := OS.get_name() == "Android"
 var _phone_pressed := -1
 
@@ -13,16 +14,23 @@ func _ready() -> void:
 		return
 	_arcade_menu = 9
 	_arcade_sel = NetworkSession.arcade_row
-	var rules := Rules.new(Game.data_dir)
-	var preview := rules.first_level(NetworkSession.selected_episode, NetworkSession.selected_difficulty)
 	var continuation := NetworkSession.continuation_menu()
+	if NetworkSession.continuing and continuation.is_empty():
+		NetworkSession.stop()
+		Game.goto_scene.call_deferred("res://scenes/network_lobby.tscn")
+		return
+	var preview := {}
+	_menu_episode = NetworkSession.selected_episode
 	if not continuation.is_empty():
 		preview = {"entry": continuation.script}
+		_menu_episode = continuation.get("episode", _menu_episode)
+	else:
+		preview = Rules.new(Game.data_dir).first_level(_menu_episode, NetworkSession.selected_difficulty)
 	if preview.is_empty():
 		NetworkSession.stop()
 		Game.goto_scene.call_deferred("res://scenes/network_lobby.tscn")
 		return
-	Music.play_song(Music.shop_song(NetworkSession.selected_episode, int(preview.entry.section)))
+	Music.play_song(Music.shop_song(_menu_episode, int(preview.entry.section)))
 	_state = {"menu": 9, "sel": 2, "loadout": PackedInt32Array([11, 1, 1, 0, 1, 4, 2, 0, 0, 0, 0]), "cash": 0}
 	if not continuation.is_empty():
 		_state.loadout = continuation.earned.loadout.duplicate()

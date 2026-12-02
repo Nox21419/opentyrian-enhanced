@@ -21,6 +21,9 @@ const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
 const ENTRY_STORY_SCENE := "res://scenes/network_entry_story_owner.tscn"
 var _entry_story_queued := false
+var _episode_menu := {}
+var _episode_shop_sequence := 0
+var _episode_shop_choice := {}
 const ANNOUNCEMENT_SCENE := "res://scenes/network_episode_announcement_owner.tscn"
 const CREDITS_SCENE := "res://scenes/network_episode_credits_owner.tscn"
 enum Progress {
@@ -35,7 +38,10 @@ enum Progress {
 	HIGH_SCORES,
 	CREDITS,
 	ANNOUNCEMENT,
-	ENTRY_STORY
+	ENTRY_STORY,
+	EPISODE_SHOP,
+	EPISODE_CHOOSING,
+	EPISODE_WAIT,
 }
 
 var lobby := Lobby.new()
@@ -195,6 +201,9 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_episode_menu.clear()
+	_episode_shop_choice.clear()
+	_episode_shop_sequence = 0
 	_entry_story_queued = false
 	_episode_transition = EpisodeTransition.new()
 	_episode_transition_queued = false
@@ -279,7 +288,7 @@ func status_key() -> String:
 	if not is_instance_valid(backend) or not lobby.connected:
 		return lobby.status_key
 	if continuing:
-		return "net_wait_host" if _progress == Progress.ARCADE else "net_preparing"
+		return "net_wait_host" if _progress in [Progress.ARCADE, Progress.EPISODE_SHOP] else "net_preparing"
 	if backend.running():
 		return "net_session_prepared"
 	if local_ready():
@@ -430,10 +439,23 @@ func continue_player(scene: Node) -> bool:
 
 
 func continuation_menu() -> Dictionary:
+	if continuing and not _episode_menu.is_empty():
+		if is_instance_valid(backend) and backend.episode_shop_menu(_episode_shop_sequence) == _episode_menu:
+			return _episode_menu.duplicate(true)
+		return {}
 	return _progress_candidate.duplicate(true) if continuing and _progress_candidate.get("kind") == "shop" else {}
 
 
 func start_continuation_from_arcade() -> bool:
+	if continuing and _progress == Progress.EPISODE_SHOP and selecting_arcade and lobby.hosting:
+		selecting_arcade = false
+		_progress = Progress.EPISODE_CHOOSING
+		_returning = true
+		if not backend.propose_episode_shop_start(_episode_shop_sequence):
+			_end_progress("episode_shop_start_failed")
+			return false
+		_queue_progress()
+		return true
 	if not continuing or _progress != Progress.ARCADE or not selecting_arcade or not lobby.hosting:
 		return false
 	selecting_arcade = false
@@ -443,12 +465,65 @@ func start_continuation_from_arcade() -> bool:
 	return true
 
 
+func begin_episode_shop() -> bool:
+	if (
+		not ending_checkpoint()
+		or not _story_done
+		or last_player_exit not in ["episode_announcement_agreed", "episode_entry_story_agreed"]
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not backend.running()
+		or not is_instance_valid(_story_scene)
+		or current_scene.call() != _story_scene
+	):
+		return false
+	var sequence := _story_sequence
+	var menu: Dictionary = backend.episode_shop_menu(sequence)
+	if menu.is_empty():
+		return false
+	_release_story()
+	_episode_menu = menu.duplicate(true)
+	_episode_shop_sequence = sequence
+	_progress = Progress.EPISODE_SHOP
+	selecting_arcade = lobby.hosting
+	arcade_row = 2
+	options_row = 2
+	_move_progress_scene(ARCADE_SCENE if lobby.hosting else LOBBY_SCENE)
+	return continuing
+
+
+func episode_shop_checkpoint() -> bool:
+	return continuing and _progress == Progress.EPISODE_WAIT and not _episode_shop_choice.is_empty()
+
+
+func _drive_episode_shop() -> void:
+	if backend.episode_shop_menu(_episode_shop_sequence) != _episode_menu:
+		_end_progress("episode_shop_source_changed")
+		return
+	var choice: Dictionary = backend.agreed_episode_shop_start(_episode_shop_sequence)
+	if choice.is_empty():
+		return
+	if choice.source_entry != _episode_menu.source_entry or choice.source_plan != _episode_menu.source_plan:
+		_end_progress("episode_shop_source_changed")
+		return
+	if _progress == Progress.EPISODE_WAIT:
+		if choice != _episode_shop_choice:
+			_end_progress("episode_shop_source_changed")
+		return
+	_episode_shop_choice = choice.duplicate(true)
+	_progress = Progress.EPISODE_WAIT
+	selecting_arcade = false
+	selecting_options = false
+	last_player_exit = "episode_shop_start_agreed"
+	_move_progress_scene(LOBBY_SCENE)
+
+
 func _queue_entry_story() -> void:
 	if (
 		_entry_story_queued
 		or not ending_checkpoint()
 		or not _story_done
-		or last_player_exit != "episode_announcement_agreed"
+		or last_player_exit not in ["episode_announcement_agreed", "episode_entry_story_agreed"]
 		or platform_name.call() != "Android"
 		or not is_instance_valid(backend)
 		or not is_instance_valid(_story_scene)
@@ -469,7 +544,11 @@ func _advance_entry_story(expected_backend: int, owner: int, generation: int) ->
 		or platform_name.call() != "Android"
 	):
 		return
-	if not ending_checkpoint() or not _story_done or last_player_exit != "episode_announcement_agreed":
+	if (
+		not ending_checkpoint()
+		or not _story_done
+		or last_player_exit not in ["episode_announcement_agreed", "episode_entry_story_agreed"]
+	):
 		return
 	if (
 		not is_instance_valid(_story_scene)
@@ -487,6 +566,8 @@ func _advance_entry_story(expected_backend: int, owner: int, generation: int) ->
 		_end_progress("episode_entry_source_changed")
 	elif route.get("stage") == "story" and not begin_episode_entry_story():
 		_end_progress("episode_entry_story_failed")
+	elif route.get("stage") == "shop" and not begin_episode_shop():
+		_end_progress("episode_shop_entry_failed")
 
 
 func begin_episode_entry_story() -> bool:
@@ -646,6 +727,8 @@ func _drive_progress() -> void:
 			_drive_story_progress(current)
 		Progress.ENTRY_STORY:
 			_drive_story_progress(current)
+		Progress.EPISODE_SHOP, Progress.EPISODE_CHOOSING, Progress.EPISODE_WAIT:
+			_drive_episode_shop()
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:
@@ -892,6 +975,8 @@ func _end_progress(reason: String) -> void:
 
 func continuation_cash(player: int) -> String:
 	var stats: Dictionary = _progress_candidate.get("earned", {})
+	if continuing and not _episode_menu.is_empty():
+		stats = continuation_menu().get("earned", {})
 	var value := int(stats.get("cash" if player == 0 else "cash2", 0))
 	if value >= 0:
 		return str(value)

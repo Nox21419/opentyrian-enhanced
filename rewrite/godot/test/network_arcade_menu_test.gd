@@ -2,12 +2,43 @@ extends GdUnitTestSuite
 
 const SCENE := "res://scenes/network_arcade_menu.tscn"
 const LOBBY := "res://scenes/network_lobby.tscn"
+var _christmas_decided := false
+var _christmas_active := false
 var _episode := 1
 var _campaign := false
 var _modes := PackedInt32Array()
 
 
+## UI contract only; the ENet session suite verifies source/intent ownership.
+class MenuBackend:
+	extends Node
+	signal changed
+	var menu := {}
+	var proposals := 0
+	var stopped := false
+
+	func running() -> bool:
+		return not stopped
+
+	func readiness() -> Dictionary:
+		return {"local": false, "remote": false}
+
+	func episode_shop_menu(_sequence: int) -> Dictionary:
+		return menu.duplicate(true)
+
+	func propose_episode_shop_start(_sequence: int) -> bool:
+		proposals += 1
+		return true
+
+	func stop() -> void:
+		stopped = true
+
+
 func before_test() -> void:
+	_christmas_decided = Christmas.decided
+	_christmas_active = Christmas.active
+	# Menu navigation is independent of the date-triggered title prompt.
+	Christmas.decided = true
 	_episode = Game.episode
 	_campaign = Game.campaign_active
 	_modes = Game.campaign_modes.duplicate()
@@ -25,6 +56,8 @@ func after_test() -> void:
 	Game.episode = _episode
 	Game.campaign_active = _campaign
 	Game.campaign_modes = _modes
+	Christmas.set_active(_christmas_active)
+	Christmas.decided = _christmas_decided
 
 
 func after() -> void:
@@ -183,3 +216,75 @@ func test_quit_confirmation_and_translated_labels() -> void:
 	await _wait(func(): return Effects.current_game_scene().scene_file_path == Game.SCENE_TITLE)
 	assert_bool(NetworkSession.lobby.peer == null).is_true()
 	assert_bool(Game.campaign_active).is_equal(_campaign)
+
+
+func test_next_episode_shop_uses_owned_episode_reward_cash_options_and_explicit_start() -> void:
+	# UI-only host transport; freeing a live backend would close its borrowed lobby.
+	assert_int(NetworkSession.lobby.host()).is_equal(OK)
+	NetworkSession.set_process(false)
+	var game_loadout := Game.loadout.duplicate()
+	var backend := MenuBackend.new()
+	add_child(backend)
+	NetworkSession.backend = backend
+	backend.menu = {
+		"kind": "shop",
+		"episode": 3,
+		"source_plan": "ab".repeat(32),
+		"source_entry": "cd".repeat(32),
+		"digest": "ef".repeat(32),
+		"script": {"section": 7},
+		"earned":
+		{
+			"cash": -1,
+			"cash2": -9223372036854775807 - 1,
+			"loadout": PackedInt32Array([2, 23, 1, 24, 1, 4, 2, 0, 0, 0, 7])
+		}
+	}
+	NetworkSession.selected_episode = 1
+	NetworkSession.selected_difficulty = 2
+	NetworkSession.continuing = true
+	NetworkSession.selecting_arcade = true
+	NetworkSession.set("_episode_menu", backend.menu.duplicate(true))
+	NetworkSession.set("_episode_shop_sequence", 1)
+	NetworkSession.set("_progress", NetworkSession.Progress.EPISODE_SHOP)
+	NetworkSession.set("_progress_queued", true)
+	var menu: Node = Game.goto_scene(SCENE)
+	await _wait(func(): return menu.idle)
+	assert_int(menu.get("_menu_episode")).is_equal(3)
+	assert_int(Music.song_playing).is_equal(Music.shop_song(3, 7))
+	assert_array(Array(Game.loadout)).is_equal(Array(game_loadout))
+	assert_int(NetworkSession.selected_episode).is_equal(1)
+	assert_int(Game.episode).is_equal(_episode)
+	assert_array(Array(menu.get("_state").loadout)).is_equal(Array(backend.menu.earned.loadout))
+	assert_str(NetworkSession.continuation_cash(0)).is_equal("18446744073709551615")
+	assert_str(NetworkSession.continuation_cash(1)).is_equal("9223372036854775808")
+	for row in [1, 2]:
+		assert_bool(menu.menus.current().items[row].unavailable).is_true()
+	assert_int(backend.proposals).is_equal(0)
+	menu.set("_arcade_sel", 5)
+	menu._arcade_function()
+	await _wait(
+		func():
+			return (
+				Effects.current_game_scene().scene_file_path == "res://scenes/network_options.tscn"
+				and Effects.current_game_scene().idle
+			)
+	)
+	assert_str(NetworkSession.continuation_cash(1)).is_equal("9223372036854775808")
+	Effects.current_game_scene()._leave()
+	await _wait(
+		func(): return Effects.current_game_scene().scene_file_path == SCENE and Effects.current_game_scene().idle
+	)
+	assert_int(Effects.current_game_scene().get("_menu_episode")).is_equal(3)
+	assert_int(backend.proposals).is_equal(0)
+	Effects.current_game_scene().set("_arcade_sel", 2)
+	Effects.current_game_scene()._arcade_function()
+	await _wait(
+		func(): return Effects.current_game_scene().scene_file_path == LOBBY and Effects.current_game_scene().idle
+	)
+	assert_int(backend.proposals).is_equal(1)
+	assert_int(NetworkSession.get("_progress")).is_equal(NetworkSession.Progress.EPISODE_CHOOSING)
+	assert_bool(NetworkSession.start_continuation_from_arcade()).is_false()
+	assert_bool(NetworkSession.can_ready()).is_false()
+	assert_bool(NetworkSession.start_requested).is_false()
+	assert_int(Game.episode).is_equal(_episode)
