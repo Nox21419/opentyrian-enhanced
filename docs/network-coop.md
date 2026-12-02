@@ -6408,8 +6408,125 @@ The dependency-inclusive run stops at 17 existing tyrian-sim diagnostics; the
 lint fixes or warning suppressions were added. Cargo also reports the existing
 unused workspace `rust-version` manifest-field warning.
 
-This increment and the preceding approval investigation are uncommitted. Live
+This increment and the preceding approval investigation are pushed as `650f4fd`. Live
 input ownership, mini-game exit/restore semantics, optional shop/player-role
 presentation and session activation remain subsequent work. The approval covered
 detached preparation only. No APK, exported Linux package gate, physical-phone
 or internet verification was performed, and there is no game-build handover.
+
+### Mini-game restore investigation and next approval boundary (2026-12-02)
+
+After preparation was pushed as `650f4fd`, inspection of the maintained exit
+path establishes that temporary earnings are not copied into the saved P1
+equipment/cash: `_restore_backup` reinstalls the saved loadout (including its
+cash value), episode, section and difficulty. Alive TIME WAR displays its earned
+debrief first, then restores those saved values and advances to its next section.
+Death returns to the offering shop without Statistics. The native
+`mini_game_exit` helper also treats abandonment as return-to-backup.
+
+Carry is a separate unresolved adaptation: `Game.campaign_level_finished`
+captures `stats.carry` before any mini-game exit branch, and `_restore_backup`
+does not replace it. Thus the maintained local path retains temporary mini-game
+carry, while the detached network checkpoint deliberately retains pre-entry
+carry. Those are different restoration policies. That payload includes friction
+timers, special-fire-held state and P2 sidekick progression; selecting either
+source without review could affect subsequent movement/input or equipment
+progression. Likewise, the existing local backup is not a full P2 network
+snapshot, and must not be reused as one.
+
+Proposed next scope, pending express approval: derive a held exit/restore
+descriptor bound to the checkpoint, entry and locally captured terminal result;
+on death or abandonment propose return-to-shop without debrief, and on alive
+TIME WAR propose debrief followed by next-section continuation. Preserve the
+native distinction between any-player-alive and all-players-alive, and reject
+unaccounted mixed-survivor/unsupported terminal routes rather than selecting a
+branch from the local P1-oriented helper. Restore both complete checkpoint
+loadouts, exact cash values, difficulty, episode history and checkpoint carry;
+discard temporary earnings from campaign state while retaining them in the
+debrief record. In this first increment describe and validate that restoration
+only: no live mutation, native adoption, disk save or frontend change.
+
+Before implementing this descriptor, obtain express approval for the proposed
+complete-checkpoint restoration policy, particularly the saved-carry choice
+that differs from the maintained local helper. Then test both native exit
+categories, abandonment, mixed-survivor holds, immutable state copies, exact
+cash/carry/history, wrong entry/checkpoint/result lineage and repeat/conflict
+handling; retain ordinary campaign rejection rules. Live restoration and input
+ownership remain separate later integration work. The frozen C checkout is
+still unavailable, so exact original exit/carry equivalence is unverified.
+
+This follow-up is read-only source investigation and documentation;
+`git diff --check` passes. The implementation and test evidence for preparation
+is unchanged from `650f4fd`; no new game/build tests were run for this prose.
+
+### Approved detached restore API detail before implementation (2026-12-02)
+
+The user expressly approved the complete-checkpoint policy, including restoring
+checkpoint carry instead of the local helper's retained mini-game carry. Add
+`network_mini_game_result.gd` to capture a local final-boundary snapshot from
+the caller-owned prepared node and entry owner. Bind entry identity, final tick,
+core digest, full stats, exact cash/carry and an explicit abandonment flag into
+one immutable record; require level-ended, matching presented tick and unchanged
+before/after diagnostic. The caller remains responsible for matching the node
+to its prepared entry; no new live preparation/peer receipt is implied.
+
+Add `network_mini_game_restore.gd` accepting checkpoint/entry/result owners and
+the independently agreed result digest. Verify their lineage, then describe
+return-to-checkpoint on death/abandonment, or original next-section continuation
+after alive TIME WAR Statistics. Hold mixed-survivor outcomes, alive Galaga
+completion and unsupported bonus/warp outcomes rather than inventing policy.
+Include exact saved equipment/cash/carry/history/difficulty, original source
+configuration, terminal evidence and separate debrief stats. Do not project
+temporary earnings or carry into restored campaign values. Both owners expose
+deep copies and reject conflicting recapture. Test validation, terminal boundary,
+native route identities, copy isolation, high-bit cash, different temporary and
+saved carry, conflict/duplicate handling and Game/save/RNG sentinels. Run relevant
+Godot regressions, formatting/lint and diff checks. No native, UI, live activation,
+input or actual restore code changes belong to this increment.
+
+### Approved detached restore implementation and evidence (2026-12-02)
+
+`network_mini_game_result.gd` captures a local caller-owned node only at an ended,
+fully presented tick, retaining both alive predicates, equipment, full-width cash,
+carry, terminal diagnostic and explicit abandonment state. Before/after tick and
+diagnostic checks reject changing reads. It binds evidence to the immutable entry
+owner, not to an ordinary Arcade configuration that would misdescribe the
+temporary single-player mode. Invalid or conflicting captures clear ownership;
+repeating identical capture is idempotent. Callers still must ensure the native
+node was prepared for that entry and independently agree its result digest.
+There is no live session integration or activation receipt in this increment.
+
+`network_mini_game_restore.gd` accepts local checkpoint/entry/result owners and
+the agreed result digest, verifies checkpoint and source/result lineage, and
+produces held data. Death or abandonment describes return to the saved shop
+without Statistics; alive TIME WAR describes its original next section after
+Statistics. Mixed-survivor, bonus/warp and alive Galaga completion evidence is
+rejected as unsupported. The held restore state contains both saved equipment
+arrays, exact unsigned cash hex, saved carry, difficulty/initial difficulty,
+episode/history and the original source configuration (explicitly labelled as
+source, not a ready-to-load target configuration). Temporary earned stats are
+retained separately for debrief/evidence and never substituted into the saved
+state. The approved checkpoint-carry policy is intentional and differs from the
+local helper's retained mini-game carry. No restoration is applied.
+
+Thirty Godot test executions pass, actual exit 0 and zero errors/failures/orphans:
+`build/network-mini-restore-final-report`, `build/network-mini-restore-final.log`.
+These comprise six new result/restore cases, twenty inherited native-entry/
+checkpoint/cursor cases and four existing ordinary final-result cases. Exit
+branch tests use controlled terminal-node fixtures with native-derived shop and
+entry descriptors; they do not claim a naturally completed mini-game. The existing
+ordinary final-result suite separately exercises natural native completion.
+Tests cover all three death/abandon routes, alive TIME WAR, rejected mixed/bonus/
+alive Galaga cases, exact high-bit cash, distinct saved/temporary carry, debrief
+separation, wrong checkpoint/entry/result agreement, duplicate/conflicting
+captures, returned/input copy isolation, boundary/schema/drift rejection and
+unchanged RNG draws. Inherited per-test Game/save sentinels remain unchanged.
+All three new GDScript files pass formatting/lint; `git diff --check` passes.
+
+The restore investigation, approved plan and this implementation are uncommitted.
+Rust/native code is unchanged since `650f4fd`; native builds, Rust/Clippy,
+shutdown probes, live-peer activation, exported Linux package, APK, physical
+phones and internet checks were not repeated for this detached GDScript work.
+The earlier strict-Clippy failures remain recorded in preparation evidence.
+Live mini-game input, terminal ownership/peer agreement, actual atomic restore
+and original shop/Statistics presentation remain subsequent integration work.
