@@ -6164,3 +6164,50 @@ An incidental separate finding is that `Game._apply_script` subtracts one from
 already zero-based native song IDs when its local playback branch is used.
 Investigate that local playback path separately; it is not changed or validated
 by the network entry-validator correction in `94e1a7c`.
+
+Step 1 API detail before implementation: `network_campaign_checkpoint.gd` owns
+one immutable descriptor. Its capture call takes the local campaign cursor,
+source configuration/result, session-owned episode history and the already
+agreed proposal digest. It asks that cursor to derive/validate the proposal,
+then requires exact source configuration/result/episode linkage and an autosave
+shop result. It stores the complete result stats (including both 11-value
+loadouts and seven-value carry), separate lossless cash hex strings, original
+configuration, adjusted campaign difficulty, native shop script, restore section
+and history. A duplicate capture is idempotent only for an identical descriptor;
+conflicts poison the owner and expose no usable descriptor. Returned copies
+cannot mutate ownership. Hashes establish identity, not peer agreement: callers
+must supply their own cursor and agreed digest/history, never a remote cursor or
+decoded descriptor. This increment does not integrate with the live connection.
+
+### Detached checkpoint step-1 implementation and evidence (2026-12-02)
+
+The implementation plan is committed/pushed as `ff91943`. Step 1 is implemented
+in `network_campaign_checkpoint.gd` with coverage in
+`network_campaign_checkpoint_test.gd`. Native episode 1 shop 40 and episode 4
+inputs 38/39/44/48 produce detached checkpoints retaining the native resolved
+shop/save section, both complete result loadouts, seven-value carry, exact cash
+bits as hex, original configuration, adjusted difficulty and episode history.
+The whole shop script remains attached, including unsupported effects; holding
+its checkpoint does not grant permission to execute those effects. Source
+configuration and proposal/result identities must match the local cursor and
+the caller's agreed proposal digest. Repeated identical capture is idempotent;
+conflicts invalidate the owner. Ordinary shops and executed mini-games are not
+accepted as autosave checkpoint sources.
+
+Fourteen test executions pass (six new checkpoint cases plus eight inherited
+campaign-cursor cases), actual Godot exit 0, zero errors/failures/orphans:
+`build/network-checkpoint-validation-report` and
+`build/network-checkpoint-validation.log`. These include exact high-bit/full-width
+cash, input/output copy isolation, changed source/agreement/history, malformed
+autosave fields and forbidden mini-game effects. Malformed-type testing caught
+an int/bool comparison before the type guard; guard order was corrected and the
+full suite rerun successfully. Inherited per-test sentinels verify no Game state
+or save-file changes; a dedicated check verifies unchanged Godot RNG draws.
+GDScript formatting/lint and `git diff --check` pass. Rust, live-peer activation,
+shutdown probes, exported Linux package, APK, physical phones and internet were
+not exercised by this detached increment. No native loader, live connection,
+input routing, frontend or restore behavior was changed.
+
+This step remains uncommitted. Next is the separate detached mini-game entry
+descriptor in step 2; live forced-mode/input/restore adaptation remains subject
+to the documented approval boundary.
