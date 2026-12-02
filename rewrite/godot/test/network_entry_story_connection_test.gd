@@ -183,8 +183,9 @@ func test_session_original_pages_staggered_readiness_host_input_and_both_final_f
 	for driver in drivers:
 		assert_str(driver.last_player_exit).is_equal("episode_entry_story_agreed")
 		assert_bool(driver.begin_episode_entry_story()).is_false()
+		# This fixture owns story flow only; full native auto-routing has its own suite.
 		for attempt in 3:
-			driver._process(0)
+			driver._queue_entry_story()
 	await get_tree().process_frame
 	assert_int(owners.size()).is_equal(2)
 	assert_str(native.network_diagnostic_digest()).is_equal(core)

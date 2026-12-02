@@ -31,14 +31,15 @@ returns to the lobby. The 2026-11-26 source connects supported shop/direct-level
 continuation to the host's original Arcade menu, guest waiting lobby and fresh
 level adoption. Supported story scripts now use the original screens on both
 phones, with host advance and both-phone completion before the shop or next
-level. Episode-end candidates now enter the original pre-ending and score/hint
-view on both phones, with host advance and both post-fade finishes. This source
-checkpoint holds the original black post-fade view; Back can leave. Profile,
-high-score, credits/reward and next-episode owners are still pending, so this is
-not a complete playable ending. Remaining campaign routes, naturally won
-multi-level journeys,
-phone verification and internet bootstrap remain pending; see the
-[live continuation checkpoint](network-coop.md#live-continuation-checkpoint-2026-11-26).
+level. As of the 2026-12-02 source checkpoint, episode-end flow includes the
+original pre-ending/score-hint views, host-entered high scores, conditional
+credits, agreed rewards/next-episode plans, the original announcement and
+supported entry/shop stories. Completed direct-entry or shop choices now route
+through independent target preparation, peer load agreement and fresh runner/
+history/episode-observer adoption into the existing player entry fade and
+both-view readiness barrier. Pending achievement-banner consumption, unsupported
+campaign/script routes, naturally won multi-level journeys, physical phones and
+internet bootstrap remain pending; see the [network co-op ledger](network-coop.md).
 Both roles and Normal/Turbo pacing pass desktop source tests with an injected
 Android platform check. Actual two-phone validation and a new APK handover
 remain pending; a successful cross-compile is not a device-play result.
@@ -117,8 +118,9 @@ Local play keeps the shared input path. See the
 On 2026-11-25 the maintainer also approved the scoped network continuation
 loader and original two-player difficulty helper. The detached adapter preserves
 full cash bits, byte-sized lives counters and the existing seven-value carry;
-ordinary local loading and its difficulty bridge remain unchanged. This is not
-yet a live multi-level handoff. See the
+ordinary local loading and its difficulty bridge remain unchanged. That approval
+preceded the source-level handoffs described above; physical-phone evidence is
+still pending. See the
 [approved implementation plan](network-coop.md#approved-later-level-loader-and-difficulty-plan-2026-11-25).
 
 On Android, permanent Auto-fire is locked off: normal fire comes from the

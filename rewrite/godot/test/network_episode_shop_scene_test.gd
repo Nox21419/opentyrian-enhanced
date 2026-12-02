@@ -106,8 +106,10 @@ func test_owned_shop_routes_host_and_guest_then_waits_for_explicit_start_agreeme
 		assert_str(drivers[i].last_player_exit).is_equal("episode_shop_start_agreed")
 		assert_dict(drivers[i].get("_episode_shop_choice")).is_equal(peers[i].agreed_episode_shop_start(1))
 		assert_bool(drivers[i].start_continuation_from_arcade()).is_false()
+		# This interlude fixture has no native source preparation. Exercise its story
+		# scheduler only; automatic native loading is covered by network_episode_scene.
 		for attempt in 3:
-			drivers[i]._process(0)
+			drivers[i]._queue_after_shop_story()
 	await get_tree().process_frame
 	assert_bool(drivers[0].episode_shop_checkpoint() and drivers[1].episode_shop_checkpoint()).is_true()
 	assert_str(native.network_diagnostic_digest()).is_equal(core)

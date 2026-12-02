@@ -21,6 +21,11 @@ const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
 const AFTER_SHOP_STORY_SCENE := "res://scenes/network_after_shop_story_owner.tscn"
 var _after_shop_story_queued := false
+var _episode_load_queued := false
+var _episode_load_sequence := 0
+var _episode_load_manifest := {}
+var _episode_load_scene: Node
+var _episode_load_offered := false
 const ENTRY_STORY_SCENE := "res://scenes/network_entry_story_owner.tscn"
 var _entry_story_queued := false
 var _episode_menu := {}
@@ -45,6 +50,7 @@ enum Progress {
 	EPISODE_CHOOSING,
 	EPISODE_WAIT,
 	AFTER_SHOP_STORY,
+	EPISODE_LOADING,
 }
 
 var lobby := Lobby.new()
@@ -204,6 +210,7 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_clear_episode_load()
 	_after_shop_story_queued = false
 	_episode_menu.clear()
 	_episode_shop_choice.clear()
@@ -405,6 +412,7 @@ func _process(_delta: float) -> void:
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
 	if continuing:
+		_queue_episode_load()
 		_queue_after_shop_story()
 		_queue_entry_story()
 		_queue_episode_transition()
@@ -527,10 +535,143 @@ func _drive_episode_shop() -> void:
 	_move_progress_scene(LOBBY_SCENE)
 
 
+func _episode_load_checkpoint() -> bool:
+	return (
+		(
+			ending_checkpoint()
+			and _story_done
+			and last_player_exit in ["episode_announcement_agreed", "episode_entry_story_agreed"]
+		)
+		or (
+			episode_shop_checkpoint()
+			and last_player_exit in ["episode_shop_start_agreed", "episode_post_shop_story_agreed"]
+		)
+	)
+
+
+func _queue_episode_load() -> void:
+	if (
+		_episode_load_queued
+		or not _episode_load_checkpoint()
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not backend.has_method("next_episode_load_manifest")
+	):
+		return
+	var sequence := _episode_shop_sequence if episode_shop_checkpoint() else _story_sequence
+	if backend.next_episode_load_manifest(sequence).is_empty():
+		return
+	var current: Node = current_scene.call()
+	if current == null:
+		return
+	_episode_load_queued = true
+	_begin_episode_load.call_deferred(
+		backend.get_instance_id(), current.get_instance_id(), _progress_generation, sequence
+	)
+
+
+func _begin_episode_load(owner: int, scene: int, generation: int, sequence: int) -> void:
+	if generation != _progress_generation:
+		return
+	_episode_load_queued = false
+	if (
+		not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != owner
+		or platform_name.call() != "Android"
+	):
+		return
+	if not _episode_load_checkpoint():
+		return
+	var current: Node = current_scene.call()
+	if current == null or current.get_instance_id() != scene:
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if (
+		(is_instance_valid(_story_scene) and current != _story_scene)
+		or (not is_instance_valid(_story_scene) and current.scene_file_path != LOBBY_SCENE)
+	):
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if not backend.running():
+		_end_progress("continuation_disconnected")
+		return
+	var manifest: Dictionary = backend.next_episode_load_manifest(sequence)
+	if manifest.is_empty():
+		_end_progress("episode_load_source_changed")
+		return
+	_episode_load_sequence = sequence
+	_episode_load_manifest = manifest.duplicate(true)
+	_episode_load_scene = current
+	_episode_load_offered = false
+	_progress = Progress.EPISODE_LOADING
+	_queue_progress()
+
+
+func _drive_episode_load(current: Node) -> void:
+	if not is_instance_valid(_episode_load_scene) or current != _episode_load_scene:
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if backend.next_episode_load_manifest(_episode_load_sequence) != _episode_load_manifest:
+		_end_progress("episode_load_source_changed")
+		return
+	if lobby.hosting and not _episode_load_offered:
+		_episode_load_offered = true
+		if not backend.offer_next_episode_load(_episode_load_sequence):
+			_end_progress("episode_load_failed")
+		return
+	if backend.next_episode_load_receipt(_episode_load_sequence).is_empty():
+		return
+	var sequence := _episode_load_sequence
+	_release_story()
+	_detach_progress_player()
+	if not backend.adopt_next_episode(sequence):
+		_end_progress("episode_adoption_failed")
+		return
+	if current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	selecting_arcade = false
+	selecting_options = false
+	if scene_change.call(PLAYER_SCENE, _prepare_player) == null:
+		_end_progress("episode_player_failed")
+		return
+	continuing = false
+	_progress_generation += 1
+	_progress = Progress.NONE
+	_progress_queued = false
+	_progress_candidate.clear()
+	_progress_loading = false
+	_progress_decision_requested = false
+	_progress_choice_requested = false
+	_episode_menu.clear()
+	_episode_shop_choice.clear()
+	_episode_shop_sequence = 0
+	_episode_transition = EpisodeTransition.new()
+	_episode_transition_queued = false
+	_entry_story_queued = false
+	_after_shop_story_queued = false
+	_clear_episode_load()
+	_returning = false
+	last_player_exit = "episode_continued"
+	changed.emit()
+
+
+func _clear_episode_load() -> void:
+	_episode_load_queued = false
+	_episode_load_sequence = 0
+	_episode_load_manifest.clear()
+	_episode_load_scene = null
+	_episode_load_offered = false
+
+
 func _queue_after_shop_story() -> void:
 	var current: Node = current_scene.call()
 	if (
 		_after_shop_story_queued
+		or _episode_load_queued
 		or not episode_shop_checkpoint()
 		or last_player_exit != "episode_shop_start_agreed"
 		or platform_name.call() != "Android"
@@ -601,6 +742,7 @@ func begin_after_shop_story() -> bool:
 func _queue_entry_story() -> void:
 	if (
 		_entry_story_queued
+		or _episode_load_queued
 		or not ending_checkpoint()
 		or not _story_done
 		or last_player_exit not in ["episode_announcement_agreed", "episode_entry_story_agreed"]
@@ -810,6 +952,8 @@ func _drive_progress() -> void:
 			_drive_story_progress(current)
 		Progress.EPISODE_SHOP, Progress.EPISODE_CHOOSING, Progress.EPISODE_WAIT:
 			_drive_episode_shop()
+		Progress.EPISODE_LOADING:
+			_drive_episode_load(current)
 		Progress.LOADING:
 			var sequence: int = _progress_candidate.get("sequence", 0)
 			if lobby.hosting and not _progress_loading:

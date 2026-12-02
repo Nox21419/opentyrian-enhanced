@@ -5782,3 +5782,86 @@ final runs total 32 distinct passing cases. Rust is unchanged; Rust/Clippy were
 not repeated. No exported Linux package gate, APK, physical phone or internet
 verification was run. The authorized commit is pushed as `2d5b758`; this explicit
 episode-adoption increment is documented and uncommitted.
+
+
+### Android target-episode scene handoff plan (2026-12-02)
+
+Explicit adoption is pushed as `a2669e4`. Wire the existing approved original
+screens to the backend contract without introducing a new screen/layout: retain
+the finished original announcement/entry/post-shop story frame while loading,
+or the already used network lobby following an effect-free shop Start, then open
+the existing full two-player player scene with its original entry fade and both
+view Ready barrier. Existing direct-entry and host-operated shop/story choices
+remain unchanged. Unsupported/pending script effects stay held.
+
+Schedule one deferred Android-only episode load transition from the owned agreed
+announcement/entry or explicit shop Start/post-story checkpoint. Derive a complete
+backend manifest first; do not release a story or skip unfinished local effects.
+Bind deferred work to session generation, backend and exact current scene IDs.
+Keep ordinary continuation paths separate and preserve external scene replacements.
+
+Add an episode-loading stage retaining sequence, complete manifest and current
+scene ownership. Host offers the existing OT2L agreement once; guest independently
+prepares through backend reception. Recheck manifest/scene on each progress step.
+Only a current completed receipt releases the old story/native view ownership,
+calls explicit episode adoption and opens the existing player scene through the
+normal bind/entry-fade preparation callback. Reset session campaign presentation
+fields after success so subsequent level completion starts cleanly. No Game state,
+profile or pending achievement queue is consumed by this handoff.
+
+Stop/focus loss/disconnect/source changes/scene-change failure clear queued work,
+release story/preparation ownership and return through existing lobby cleanup.
+Stale generation/backend/scene callbacks cannot open a player or affect a new
+session. Test both direct and shop manifest routes, unfinished story/effect gates,
+real ENet/native adoption through session drivers, entry-fade flag and view barrier,
+matching ticks, external replacement, focus loss and stale callbacks. Regress
+existing campaign/story/shop flows and native adoption/history checks; run format/
+lint/diff and shutdown. Pending banners and physical phones/internet remain next.
+
+
+### Android target-episode scene handoff implementation (2026-12-02)
+
+Added the Android-only deferred episode-loading stage. It starts only from a
+locally finished, independently owned announcement/entry or explicit shop Start/
+post-story checkpoint with a complete backend manifest. It captures backend,
+scene and generation identity, retains the source frame, offers OT2L once on the
+host and waits for the current receipt. It releases old story/view ownership,
+uses explicit backend adoption and binds the existing player scene with its
+original entry fade. Input/ticks remain behind both view Ready controls. On
+success it clears old session campaign/transition/menu fields and increments the
+generation, so the next completion starts cleanly. Unsupported/pending effects
+still expose no loadable manifest. No Game/profile/pending-banner writes were added.
+
+The old story/shop-only fixtures intentionally stop before native source ownership;
+their completed-screen no-replay assertions now call the corresponding story
+scheduler instead of the full automatic native progression loop. Real native
+load/adoption through session drivers is covered by the new scene suite rather
+than claiming those interlude fixtures own a native source.
+
+The first corrected scene run passes both cases with actual exit 0 and zero
+errors/failures/orphans (`build/episode-scene-final-report`). It exercises direct
+and shop routes with real player rendering, entry fade, both-view gating and
+matching state after ten rendered ticks, plus external replacement, queued focus
+loss, focus loss with a native load pending and stale callback rejection. Earned
+ending/completed interlude authority is explicit fixture data; this is not a
+naturally played full campaign or physical-phone test. An initial cleanup test
+read a backend after the production stop path correctly freed it; caching IDs
+before cleanup corrected the fixture without altering lifecycle behavior.
+
+
+Final validation: 54 distinct Godot cases pass, actual exit 0 with zero errors/
+failures/orphans. The 50-case story/shop/campaign/transition/Arcade/Options
+regression is in `build/episode-scene-regression-report` /
+`build/episode-scene-regression.log`. The four-case final scene run is in
+`build/episode-scene-complete-report` / `build/episode-scene-complete.log`:
+three new cases (including both scene-creation failure and changed-manifest
+cleanup) plus the existing real-native ordinary campaign scene handoff.
+Formatting/lint for five changed/new GDScript files, `git diff --check` and all
+three Windows shutdown probes pass (`build/episode-scene-shutdown`). Rust is
+unchanged; Rust/Clippy were not repeated. The Android build guide now reflects
+these implemented source owners rather than the old score/hint-only checkpoint.
+No exported Linux package gate, APK, physical phone or internet verification was
+run. The authorized commit is pushed as `a2669e4`; this Android scene-handoff
+increment remains documented and uncommitted. Next resolve session-owned pending
+achievement-banner consumption, then remaining unsupported routes and device/
+internet validation; do not infer complete campaign coverage from these fixtures.

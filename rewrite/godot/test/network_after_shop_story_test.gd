@@ -120,8 +120,9 @@ func test_original_post_shop_pages_use_separate_sources_contexts_and_both_final_
 	for driver in drivers:
 		assert_str(driver.last_player_exit).is_equal("episode_post_shop_story_agreed")
 		assert_bool(driver.begin_after_shop_story()).is_false()
+		# Recheck story scheduling without crossing this fixture's held native boundary.
 		for attempt in 3:
-			driver._process(0)
+			driver._queue_after_shop_story()
 	await get_tree().process_frame
 	assert_int(owners.size()).is_equal(2)
 	assert_str(native.network_diagnostic_digest()).is_equal(core)
