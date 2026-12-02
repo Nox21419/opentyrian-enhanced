@@ -41,6 +41,15 @@ var _entry_story_initial := {}
 var _entry_story_background := ""
 var _entry_story_announcement := ""
 var _entry_story_early := {}
+const AfterShop := preload("res://scripts/network_episode_after_shop.gd")
+const AfterShopStory := preload("res://scripts/network_after_shop_story_connection.gd")
+const AfterShopWire := preload("res://scripts/network_after_shop_story_protocol.gd")
+var _after_shop_story: RefCounted
+var _after_shop_story_sequence := 0
+var _after_shop_story_initial := {}
+var _after_shop_story_background := ""
+var _after_shop_story_entry := ""
+var _after_shop_story_early := {}
 const EpisodeShopAgreement := preload("res://scripts/network_episode_shop_agreement.gd")
 const EpisodeShopWire := preload("res://scripts/network_episode_shop_protocol.gd")
 var _episode_shop: RefCounted
@@ -366,6 +375,14 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _after_shop_story != null and not _after_shop_story.poll():
+		_fail(_after_shop_story.error)
+	if (
+		running()
+		and not _after_shop_story_early.is_empty()
+		and Time.get_ticks_msec() >= _after_shop_story_early.time + StoryPages.RENDER_TIMEOUT_MS
+	):
+		_fail("after_shop_story_timeout")
 	if running() and _episode_shop != null and not _episode_shop.poll():
 		_fail(_episode_shop.error)
 	if running() and _entry_story != null and not _entry_story.poll():
@@ -572,6 +589,12 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_after_shop_story = null
+	_after_shop_story_sequence = 0
+	_after_shop_story_initial.clear()
+	_after_shop_story_background = ""
+	_after_shop_story_entry = ""
+	_after_shop_story_early.clear()
 	_episode_shop = null
 	_episode_shop_sequence = 0
 	_entry_story = null
@@ -1671,6 +1694,175 @@ func _receive_entry_story(packet: PackedByteArray) -> void:
 	_settle_entry_story()
 
 
+func next_episode_after_shop(sequence: int) -> Dictionary:
+	var choice := agreed_episode_shop_start(sequence)
+	var entry := next_episode_entry(sequence)
+	if choice.is_empty() or entry.is_empty():
+		return {}
+	var initial := story_context()
+	var background := ""
+	var receipt := {}
+	if _after_shop_story != null:
+		if not _after_shop_story_current(sequence):
+			return {}
+		initial = _after_shop_story_initial.duplicate()
+		background = _after_shop_story_background
+		receipt = _after_shop_story.receipt()
+	var route := AfterShop.derive(choice, entry, receipt, initial, background)
+	return route if agreed_episode_shop_start(sequence) == choice and next_episode_entry(sequence) == entry else {}
+
+
+func next_episode_after_shop_request(sequence: int) -> Dictionary:
+	var route := next_episode_after_shop(sequence)
+	return route.request.duplicate(true) if route.get("stage") == "level" else {}
+
+
+func prepare_after_shop_story(sequence: int, background: String) -> bool:
+	if not Config.hex_string(background, 64):
+		return false
+	if _after_shop_story != null:
+		return (
+			_after_shop_story_current(sequence)
+			and (background == _after_shop_story_background or _fail("changed_after_shop_story_background"))
+		)
+	var choice := agreed_episode_shop_start(sequence)
+	var entry := next_episode_entry(sequence)
+	if choice.is_empty() or entry.is_empty():
+		return false
+	var initial := story_context()
+	var route := AfterShop.derive(choice, entry, {}, initial, background)
+	if route.get("stage") != "story":
+		return false
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var owner := AfterShopStory.new()
+	if not owner.begin(context, route.story):
+		return _fail(owner.error)
+	_after_shop_story = owner
+	_after_shop_story_sequence = sequence
+	_after_shop_story_initial = initial.duplicate()
+	_after_shop_story_background = background
+	_after_shop_story_entry = entry.digest
+	if not _after_shop_story_early.is_empty():
+		var early := _after_shop_story_early.duplicate(true)
+		_after_shop_story_early.clear()
+		if Time.get_ticks_msec() >= early.time + StoryPages.RENDER_TIMEOUT_MS or not owner.receive(early.packet):
+			return _fail("after_shop_story_timeout" if owner.error.is_empty() else owner.error)
+	return _settle_after_shop_story()
+
+
+func _after_shop_story_current(sequence: int) -> bool:
+	if not running() or _after_shop_story == null or _after_shop_story_sequence != sequence:
+		return false
+	var owner: RefCounted = _after_shop_story
+	var choice := agreed_episode_shop_start(sequence)
+	var entry := next_episode_entry(sequence)
+	if choice.is_empty() or entry.is_empty() or entry.digest != _after_shop_story_entry:
+		return false
+	return (
+		_after_shop_story == owner
+		and (
+			owner.descriptor()
+			== StoryScript.prepare(
+				choice.script, choice.digest, _after_shop_story_initial, _after_shop_story_background
+			)
+		)
+	)
+
+
+func after_shop_story_for_view(sequence: int) -> Dictionary:
+	return _after_shop_story.descriptor() if _after_shop_story_current(sequence) else {}
+
+
+func after_shop_story_complete(sequence: int) -> bool:
+	return _after_shop_story_current(sequence) and _after_shop_story.complete()
+
+
+func after_shop_story_receipt(sequence: int) -> Dictionary:
+	return _after_shop_story.receipt() if after_shop_story_complete(sequence) else {}
+
+
+func after_shop_story_committed_page(sequence: int) -> int:
+	return _after_shop_story.pages.committed_page() if _after_shop_story_current(sequence) else 0
+
+
+func mark_after_shop_story_ready(sequence: int, page: int, digest: String) -> bool:
+	return _after_shop_story_action(sequence, "ready", page, digest)
+
+
+func request_after_shop_story_advance(sequence: int, page: int, digest: String) -> bool:
+	return _after_shop_story_action(sequence, "advance", page, digest)
+
+
+func mark_after_shop_story_finished(sequence: int, context: Dictionary) -> bool:
+	return _after_shop_story_action(sequence, "finish", 1, "", context)
+
+
+func _after_shop_story_action(sequence: int, action: String, page: int, digest: String, context := {}) -> bool:
+	if not _after_shop_story_current(sequence):
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _after_shop_story.ready(page, digest)
+		"advance":
+			accepted = _after_shop_story.advance(page, digest)
+		"finish":
+			accepted = _after_shop_story.finish(context)
+	if not _after_shop_story.error.is_empty():
+		return _fail(_after_shop_story.error)
+	return _settle_after_shop_story() if accepted else false
+
+
+func _settle_after_shop_story() -> bool:
+	if not _after_shop_story.settle(_connection.transport):
+		return _fail(_after_shop_story.error)
+	if _after_shop_story.complete():
+		_story_context = _after_shop_story.pages.final_context()
+	changed.emit()
+	return running()
+
+
+func _receive_after_shop_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := AfterShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_after_shop_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var sequence: int = message.sequence >> 16
+	if (
+		message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or agreed_episode_shop_start(sequence).is_empty()
+	):
+		_fail("after_shop_story_context_mismatch")
+		return
+	if _after_shop_story == null:
+		if (
+			next_episode_after_shop(sequence).get("stage") != "story"
+			or message.kind != Wire.Kind.STORY_READY
+			or (message.sequence & 0xffff) != 1
+		):
+			_fail("after_shop_story_before_preparation")
+			return
+		if _after_shop_story_early.is_empty():
+			_after_shop_story_early = {"packet": packet.duplicate(), "time": Time.get_ticks_msec()}
+		elif _after_shop_story_early.packet != packet:
+			_fail("conflicting_early_after_shop_story")
+		elif Time.get_ticks_msec() >= _after_shop_story_early.time + StoryPages.RENDER_TIMEOUT_MS:
+			_fail("after_shop_story_timeout")
+		return
+	var owner: RefCounted = _after_shop_story
+	if not _after_shop_story_current(sequence) or not owner.receive(packet):
+		_fail("after_shop_story_source_changed" if owner.error.is_empty() else owner.error)
+		return
+	_settle_after_shop_story()
+
+
 func _settle_next_episode() -> bool:
 	if not _next_episode.settle(_connection.transport):
 		return _fail(_next_episode.error)
@@ -1900,6 +2092,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == AfterShopWire.MAGIC.to_utf8_buffer():
+		_receive_after_shop_story(packet)
 		return
 	if packet.slice(0, 4) == EpisodeShopWire.MAGIC.to_utf8_buffer():
 		_receive_episode_shop(packet)

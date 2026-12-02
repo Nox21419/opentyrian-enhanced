@@ -19,6 +19,8 @@ const ARCADE_SCENE := "res://scenes/network_arcade_menu.tscn"
 const STORY_SCENE := "res://scenes/network_story_owner.tscn"
 const ENDING_SCENE := "res://scenes/network_episode_score_owner.tscn"
 const HIGH_SCORES_SCENE := "res://scenes/network_high_score_owner.tscn"
+const AFTER_SHOP_STORY_SCENE := "res://scenes/network_after_shop_story_owner.tscn"
+var _after_shop_story_queued := false
 const ENTRY_STORY_SCENE := "res://scenes/network_entry_story_owner.tscn"
 var _entry_story_queued := false
 var _episode_menu := {}
@@ -42,6 +44,7 @@ enum Progress {
 	EPISODE_SHOP,
 	EPISODE_CHOOSING,
 	EPISODE_WAIT,
+	AFTER_SHOP_STORY,
 }
 
 var lobby := Lobby.new()
@@ -201,6 +204,7 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_after_shop_story_queued = false
 	_episode_menu.clear()
 	_episode_shop_choice.clear()
 	_episode_shop_sequence = 0
@@ -401,6 +405,7 @@ func _process(_delta: float) -> void:
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
 	if continuing:
+		_queue_after_shop_story()
 		_queue_entry_story()
 		_queue_episode_transition()
 		_queue_progress()
@@ -497,6 +502,10 @@ func episode_shop_checkpoint() -> bool:
 
 
 func _drive_episode_shop() -> void:
+	if _progress == Progress.EPISODE_WAIT and is_instance_valid(_story_scene) and current_scene.call() != _story_scene:
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
 	if backend.episode_shop_menu(_episode_shop_sequence) != _episode_menu:
 		_end_progress("episode_shop_source_changed")
 		return
@@ -516,6 +525,77 @@ func _drive_episode_shop() -> void:
 	selecting_options = false
 	last_player_exit = "episode_shop_start_agreed"
 	_move_progress_scene(LOBBY_SCENE)
+
+
+func _queue_after_shop_story() -> void:
+	var current: Node = current_scene.call()
+	if (
+		_after_shop_story_queued
+		or not episode_shop_checkpoint()
+		or last_player_exit != "episode_shop_start_agreed"
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or current == null
+	):
+		return
+	_after_shop_story_queued = true
+	_advance_after_shop_story.call_deferred(backend.get_instance_id(), current.get_instance_id(), _progress_generation)
+
+
+func _advance_after_shop_story(expected_backend: int, scene: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_after_shop_story_queued = false
+	if (
+		not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or platform_name.call() != "Android"
+	):
+		return
+	if not episode_shop_checkpoint() or last_player_exit != "episode_shop_start_agreed":
+		return
+	var current: Node = current_scene.call()
+	if current == null or current.get_instance_id() != scene or current.scene_file_path != LOBBY_SCENE:
+		stop()
+		last_player_exit = "continuation_scene_replaced"
+		return
+	if not backend.running():
+		_end_progress("continuation_disconnected")
+		return
+	var route: Dictionary = backend.next_episode_after_shop(_episode_shop_sequence)
+	if route.is_empty():
+		_end_progress("after_shop_source_changed")
+	elif route.get("stage") == "story" and not begin_after_shop_story():
+		_end_progress("after_shop_scene_failed")
+
+
+func begin_after_shop_story() -> bool:
+	var current: Node = current_scene.call()
+	if (
+		not episode_shop_checkpoint()
+		or last_player_exit != "episode_shop_start_agreed"
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not backend.running()
+		or current == null
+		or current.scene_file_path != LOBBY_SCENE
+	):
+		return false
+	if (
+		backend.agreed_episode_shop_start(_episode_shop_sequence) != _episode_shop_choice
+		or backend.next_episode_after_shop(_episode_shop_sequence).get("stage") != "story"
+		or backend.after_shop_story_complete(_episode_shop_sequence)
+	):
+		return false
+	_progress = Progress.AFTER_SHOP_STORY
+	_story_sequence = _episode_shop_sequence
+	_story_done = false
+	current.set("_handoff", true)
+	if scene_change.call(AFTER_SHOP_STORY_SCENE, _prepare_story) == null:
+		_end_progress("after_shop_scene_failed")
+		return false
+	return continuing
 
 
 func _queue_entry_story() -> void:
@@ -685,6 +765,7 @@ func _drive_progress() -> void:
 				CREDITS_SCENE,
 				ANNOUNCEMENT_SCENE,
 				ENTRY_STORY_SCENE,
+				AFTER_SHOP_STORY_SCENE,
 				"res://scenes/network_options.tscn"
 			]
 		)
@@ -725,7 +806,7 @@ func _drive_progress() -> void:
 			_route_candidate(2)
 		Progress.STORY, Progress.ENDING_WAIT, Progress.HIGH_SCORES, Progress.CREDITS, Progress.ANNOUNCEMENT:
 			_drive_story_progress(current)
-		Progress.ENTRY_STORY:
+		Progress.ENTRY_STORY, Progress.AFTER_SHOP_STORY:
 			_drive_story_progress(current)
 		Progress.EPISODE_SHOP, Progress.EPISODE_CHOOSING, Progress.EPISODE_WAIT:
 			_drive_episode_shop()
@@ -772,6 +853,9 @@ func _drive_story_progress(current: Node) -> void:
 	elif _progress == Progress.ENTRY_STORY and _story_done and backend.entry_story_complete(_story_sequence):
 		_progress = Progress.ENDING_WAIT
 		last_player_exit = "episode_entry_story_agreed"
+	elif _progress == Progress.AFTER_SHOP_STORY and _story_done and backend.after_shop_story_complete(_story_sequence):
+		_progress = Progress.EPISODE_WAIT
+		last_player_exit = "episode_post_shop_story_agreed"
 
 
 func _route_candidate(sequence: int) -> void:

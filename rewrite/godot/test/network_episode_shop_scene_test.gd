@@ -2,8 +2,15 @@
 extends "res://test/network_entry_story_connection_test.gd"
 
 
-func _shop_drivers() -> Array:
+func _shop_drivers(post_story := false) -> Array:
 	var peers := await _entry_pair(true)
+	if post_story:
+		for peer in peers:
+			peer.entry_parser.after_shop.screens = [
+				{"directive": "]W  10[", "text": PackedStringArray(["AFTER SHOP FIRST"])},
+				{"directive": "]W  00[", "text": PackedStringArray(["AFTER SHOP SECOND"])},
+				{"directive": "]C", "text": PackedStringArray()}
+			]
 	for peer in peers:
 		assert_bool(peer.prepare_entry_story(1, "ab".repeat(32))).is_true()
 	var descriptor: Dictionary = peers[0].entry_story_for_view(1)

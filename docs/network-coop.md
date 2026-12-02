@@ -5357,4 +5357,83 @@ GDScript files and `git diff --check` pass. All three Windows startup/idle/activ
 shutdown probes exit 0 (`build/episode-shop-live-shutdown`). Rust is unchanged;
 Rust/Clippy were not repeated. No exported Linux package, APK, physical phone
 or internet verification is claimed. The prior Start-agreement increment is
-pushed as `e4c28d3`; this live shop-handoff increment remains uncommitted.
+pushed as `e4c28d3`; this live shop-handoff increment is pushed as `dbea05a`.
+
+
+### Owned post-shop original story implementation plan (2026-12-02)
+
+Derive a post-shop route only from the independently committed OT2S Start choice
+and its still-owned completed entry ledger. Retain full scripts/settings/carry/
+history and both receipt sources. Preserve unsupported stops, nested shops,
+autosave/mini-game, unplayed music and unapplied target maps as held effects.
+Project a direct-level request only through the existing shop request validator
+with exact pre-shop and post-shop receipt accounting; sealed data is not adoption
+authority.
+
+Add an isolated fixed 72-byte OT2T story-control domain and a separately owned
+backend story flow, initial context/background, source identities and one bounded
+early first-page READY. Require committed Start before preparation/reception;
+freeze the pre-story context while publishing its final context, so neither
+pre-shop nor post-shop receipt is reinterpreted after warning/bank changes.
+Keep host-only page advance, all original script fades, both peer DONEs and
+successful sends before receipt/request access. Reject wrong sources/context/
+domain, early DONE, conflicting or expired early traffic and failed sends;
+retain existing stale-session/epoch behavior. Stop/adoption clears and processing
+polls both flow and early deadline.
+
+Reuse the approved original story renderer/entry frame and a source-checked
+owner/scene. From the Android committed Start lobby checkpoint, automatically
+open pending supported post-shop story with deferred backend/current-scene/
+generation checks. Keep both final-script completions before returning to a
+held post-shop checkpoint; do not replay it. No new layout/widgets are designed
+or built, no shop is reopened, and existing pre-shop flows remain unchanged.
+Direct effect-free choices stay at their owned request boundary.
+
+Test production backend/owner/session over real ENet with distinct pre/post
+sources, frozen initial/final contexts, delayed preparation and held script
+fades; verify exact request accounting and unchanged native/Game/save state.
+Test source changes, early traffic conflicts/timeouts, codec separation, failed
+sends, release/focus/scene replacement, no replay and default-backend early
+rejection/startup forwarding. Regress live shop/menu and entry/choice/ordinary
+campaign flows, formatting/lint/diff and Windows shutdown probes. Live native
+loading/activation, cross-episode history/observer ownership and banners remain
+next; physical phones/internet/exported package evidence is not claimed.
+
+
+### Owned post-shop story implementation evidence (2026-12-02)
+
+Implemented the planned separate OT2T control lane, source-checked post-shop
+ledger/backend owner and automatic Android session handoff to the approved
+original story renderer. Host advances both views; both final effects and
+successfully sent completion controls precede the receipt and level request.
+The initial context remains frozen while the completed context is published.
+Pre-shop and post-shop receipts retain separate sources. Unsupported effects
+remain held; this increment does not activate a native level or adopt history.
+
+Four focused ENet/owner/session tests pass with zero errors/failures/orphans
+and actual process exit 0 (`build/after-shop-story-report`,
+`build/after-shop-story.log`). They cover delayed guest preparation, host-only
+advance, both held final fades, distinct receipt accounting, context changes,
+independent native request preparation and unchanged existing core state,
+conflicting/expired early traffic, changed backgrounds/sources, early DONE,
+codec isolation, failed sends, owner release and unsupported effect retention.
+A dedicated post-shop focus-loss/deferred-scene-replacement regression remains
+to be added; the implementation reuses existing shared cleanup and guards.
+
+All 17 surrounding live-shop/entry-story/Arcade-menu/Options cases pass with
+zero errors/failures/orphans and exit 0 (`build/post-shop-surrounding-report`).
+Formatting and lint pass for all 11 changed/new GDScript files. Three Windows
+startup/idle/active shutdown probes exit 0
+(`build/after-shop-story-shutdown`). Rust code is unchanged. No exported Linux
+package gate, APK, physical phone or internet verification was performed.
+
+Next: native cross-episode load/activation with explicit history and observer
+ownership, target content identity recapture and pending banners. Preserve the
+held request boundary until those transitions are independently agreed.
+
+The final native prerequisite/gameplay/startup regression also passes: 16 cases,
+zero errors/failures/orphans, actual exit 0
+(`build/post-shop-regression-report`, `build/post-shop-regression.log`). Together
+with the focused and surrounding runs, 37 distinct cases passed this increment.
+`git diff --check` passes. The post-shop increment is uncommitted; the one
+requested commit was consumed by pushed shop-handoff commit `dbea05a`.

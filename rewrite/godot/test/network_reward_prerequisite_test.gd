@@ -24,6 +24,9 @@ func test_native_peers_cannot_draw_or_enter_reward_agreement_before_ending_miles
 		assert_dict(peer.next_episode_entry_request(1)).is_empty()
 		assert_dict(peer.next_episode_shop_preview(1)).is_empty()
 		assert_dict(peer.episode_shop_menu(1)).is_empty()
+		assert_bool(peer.prepare_after_shop_story(1, "ab".repeat(32))).is_false()
+		assert_dict(peer.after_shop_story_receipt(1)).is_empty()
+		assert_dict(peer.next_episode_after_shop_request(1)).is_empty()
 		assert_bool(peer.prepare_episode_shop_start(1)).is_false()
 		assert_bool(peer.propose_episode_shop_start(1)).is_false()
 		assert_dict(peer.agreed_episode_shop_start(1)).is_empty()
@@ -144,3 +147,26 @@ func test_unsolicited_episode_shop_choice_cannot_bypass_owned_entry() -> void:
 	guest._receive_input(Codec.encode(message))
 	assert_bool(guest.running()).is_false()
 	assert_object(guest.get("_episode_shop")).is_null()
+
+
+func test_unsolicited_post_shop_story_cannot_bypass_committed_start() -> void:
+	var peers := await _pair()
+	var guest: Node = peers[1]
+	var context: Dictionary = guest._gameplay_context()
+	var message := {
+		"kind": Wire.Kind.STORY_READY,
+		"player": 1,
+		"session": "ff".repeat(16),
+		"epoch": context.epoch,
+		"tick": 1,
+		"sequence": (1 << 16) | 1,
+		"digest": "ff".repeat(32)
+	}
+	var Codec := preload("res://scripts/network_after_shop_story_protocol.gd")
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_true()
+	message.session = context.session
+	guest._receive_input(Codec.encode(message))
+	assert_bool(guest.running()).is_false()
+	assert_object(guest.get("_after_shop_story")).is_null()
+	assert_dict(guest.get("_after_shop_story_early")).is_empty()

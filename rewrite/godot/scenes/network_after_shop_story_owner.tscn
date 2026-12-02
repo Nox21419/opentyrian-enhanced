@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/network_after_shop_story_owner.gd" id="1"]
+
+[node name="NetworkAfterShopStory" type="Node2D"]
+script = ExtResource("1")
