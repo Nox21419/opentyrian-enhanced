@@ -83,3 +83,55 @@ static func build(
 	}
 	manifest["digest"] = Data.digest(manifest)
 	return manifest if not manifest.digest.is_empty() else {}
+
+
+## Shape/integrity only. Does not independently validate earned source ownership.
+static func valid_manifest(value: Dictionary) -> bool:
+	var fields := [
+		"format_version",
+		"source_configuration",
+		"source_result",
+		"source_core",
+		"source_plan",
+		"source_entry",
+		"source_choice",
+		"request",
+		"previous_history",
+		"history",
+		"reset_episode_observer",
+		"digest"
+	]
+	if value.size() != fields.size():
+		return false
+	for field in fields:
+		if not value.has(field):
+			return false
+	if (
+		not value.format_version is int
+		or value.format_version != 1
+		or not value.reset_episode_observer is bool
+		or value.reset_episode_observer != true
+	):
+		return false
+	for field in ["source_configuration", "source_result", "source_core", "source_plan", "source_entry", "digest"]:
+		if not Config.hex_string(value[field], 64):
+			return false
+	if value.source_choice != "" and not Config.hex_string(value.source_choice, 64):
+		return false
+	if not value.request is Dictionary or not Next.valid_request(value.request):
+		return false
+	for field in ["previous_history", "history"]:
+		if not value[field] is Dictionary or not Ending._history_valid(value[field]):
+			return false
+	if (
+		value.history.initial_episode != value.previous_history.initial_episode
+		or (value.previous_history.repeated and not value.history.repeated)
+	):
+		return false
+	if (
+		value.request.source_configuration != value.source_configuration
+		or value.request.source_result != value.source_result
+	):
+		return false
+	var source: String = value.source_choice if value.source_choice != "" else value.source_plan
+	return value.request.source_proposal == source and Shop._sealed(value)

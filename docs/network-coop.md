@@ -5527,3 +5527,87 @@ and zero errors/failures/orphans (`build/episode-history-score-report`,
 no-qualification/no-write behavior, host name entry/save preserving other tables,
 and both original score-view completions. The final runs total 19 distinct
 passing cases for this increment; formatting/lint and diff checks remain clean.
+
+
+### Independent target-episode preparation plan (2026-12-02)
+
+History/load-manifest work is pushed as `b433357`. Implement the preparation
+portion of the documented cross-episode sequence before adding transport or
+activation. Add strict manifest-shape/seal validation as data validation only;
+the backend must still independently derive the owned manifest. Fork a fresh
+preparation using the same frozen mod selection and directories, recapturing
+content for the target episode. Require unchanged native/client/engine identity;
+allow the target content digest to differ from the source episode and retain it
+for subsequent peer agreement. Validate the exact receipt-accounted continuation
+request and load it through the already approved native continuation API.
+
+Before and after preparation, recheck source content/configuration and completed
+core against the manifest. Retain a copied manifest on the new preparation and
+expose a sealed diagnostic binding manifest/request, target identity and pristine
+native state. Reverification must detect changed content or pending native state.
+Clear releases the pending native node and all retained diagnostics. Never step,
+reparent or free the active source node, update history, replace its observer,
+write Game/profile state or allocate an epoch.
+
+Add backend explicit prepare/diagnostic/discard methods with one owned pending
+preparation. Repeated preparation must match the independently derived manifest.
+Recheck source ownership around expensive capture/load and before diagnostic
+access. Pending-preparation failure/discard frees only that pending node; stop
+and failure cleanup release it too. Do not automatically prepare from a scene,
+accept peer dictionaries as authority, or wire transport/adoption in this slice.
+
+Test actual two-episode content capture and native state against independent
+preparation, exact cash/carry/loadout/history retention and unchanged source
+core/Game state; wrong source/manifest/schema/request, stale state/content,
+copy isolation and explicit pending cleanup. Use contract fixtures only for
+already-earned ending ownership, with real native content/preparation and real
+ENet receipt/source tests separately. Regress ordinary preparation/continuation
+and relevant native gameplay tests, formatting/lint/diff and Windows shutdown.
+Then implement the distinct manifest/content/state peer load agreement before
+any live cross-episode adoption. No frontend changes or new mechanics are needed.
+
+
+### Independent target preparation implementation (2026-12-02)
+
+Implemented strict manifest shape/integrity validation and
+`NetworkPreparation.fork_episode`: it rechecks source configuration/core/content,
+captures target-episode content with the frozen directory/mod selection,
+requires unchanged native/client/engine identity and prepares the exact request
+on a new native node. Target content identity is retained independently. A
+copied, sealed pending diagnostic binds manifest/request, target identity and
+pristine native state. Changed pending state or selected content invalidates the
+diagnostic and releases that pending node.
+
+The backend exposes explicit prepare/diagnostic/discard methods keyed by its
+independently derived sequence manifest. Repeated calls reuse only the same
+owned source; source changes discard pending work. Stop/failure cleanup releases
+it. These methods do not run automatically from scenes or send peer controls,
+allocate epochs, replace runners/observers, update history, consume banners or
+write Game/profile state. Existing content verification still invalidates a
+source whose selected files change; the pending path does not bypass that rule.
+
+Preparation tests use an explicit eligible-ending contract fixture bound to a
+real source native node at tick zero; they do not claim a naturally completed
+campaign. Target capture/native loading and independent state comparisons are
+real. Default live ENet tests separately verify that premature preparation has
+no pending node and does not change the active simulation. Next implement the
+distinct manifest/content/state peer load agreement, then the previously planned
+atomic cross-episode adoption and original view barriers.
+
+
+Validation: 36 distinct Godot cases pass, actual process exit 0 and zero
+errors/failures/orphans: 24 preparation/manifest/ordinary continuation cases
+(`build/episode-preparation-final-report`, `build/episode-preparation-final.log`)
+and 12 default native ENet prerequisite/gameplay cases
+(`build/episode-preparation-native-report`, `build/episode-preparation-native.log`).
+The first content-edit fixture incorrectly edited a disabled mod; disabled bytes
+are deliberately excluded from session identity. Correcting the fixture to an
+explicitly selected mod made the real file-change case pass without changing
+production content policy. All six new preparation cases pass in the final run.
+Formatting/lint pass for all five changed/new GDScript files, `git diff --check`
+is clean, and all three Windows startup/idle/active shutdown probes exit 0
+(`build/episode-preparation-shutdown`). Rust is unchanged; Rust/Clippy were not
+repeated. No exported Linux package gate, APK, physical phone or internet check
+was run. The authorized commit is pushed as `b433357`; this target preparation
+increment is documented and uncommitted. Live peer load agreement and
+cross-episode activation/history/observer adoption remain held as planned.

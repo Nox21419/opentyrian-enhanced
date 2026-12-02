@@ -7,6 +7,7 @@ const Identity := preload("res://scripts/network_identity.gd")
 const Rules := preload("res://scripts/network_initial_configuration.gd")
 const Config := preload("res://scripts/network_configuration.gd")
 const Next := preload("res://scripts/network_next_level.gd")
+const EpisodeLoad := preload("res://scripts/network_episode_load.gd")
 
 var error := ""
 var _content: RefCounted
@@ -22,6 +23,7 @@ var _dirs := PackedStringArray()
 var _enabled := {}
 var _episode := 0
 var _next_request := {}
+var _episode_manifest := {}
 
 
 func capture(data_dir: String, dirs: PackedStringArray, enabled: Dictionary, episode: int) -> bool:
@@ -55,6 +57,7 @@ func clear() -> void:
 	_entry.clear()
 	_digest = ""
 	_next_request.clear()
+	_episode_manifest.clear()
 
 
 func _notification(what: int) -> void:
@@ -149,6 +152,56 @@ func continuation_request() -> Dictionary:
 	return _next_request.duplicate(true) if error.is_empty() else {}
 
 
+## Data validation only; caller independently derives the owned source manifest.
+## Source content/core remain owned here. Target content is recaptured by episode.
+func fork_episode(manifest: Dictionary) -> RefCounted:
+	if not EpisodeLoad.valid_manifest(manifest) or not _episode_source_current(manifest):
+		return null
+	var context: RefCounted = get_script().new()
+	if not context.capture(_data_dir, _dirs, _enabled, manifest.request.configuration.episode):
+		context.clear()
+		return null
+	for field in ["native", "client", "engine"]:
+		if context.identity().get(field) != _identity.get(field):
+			context.clear()
+			return null
+	if (
+		not context._accept_continuation(manifest.request)
+		or not context.prepare_preview()
+		or not _episode_source_current(manifest)
+	):
+		context.clear()
+		return null
+	context.set("_episode_manifest", manifest.duplicate(true))
+	return context
+
+
+func _episode_source_current(manifest: Dictionary) -> bool:
+	return (
+		is_instance_valid(_preview)
+		and verify_current()
+		and Next.configuration_digest(_config) == manifest.source_configuration
+		and _preview.network_diagnostic_digest() == manifest.source_core
+	)
+
+
+## Immutable pending-state diagnostic for a future peer agreement, not activation.
+func episode_load_diagnostic() -> Dictionary:
+	if _episode_manifest.is_empty() or not verify_preview():
+		return {}
+	if _next_request != _episode_manifest.request:
+		_fail("episode_request_changed")
+		return {}
+	var result := {
+		"manifest": _episode_manifest.digest,
+		"request": _next_request.digest,
+		"identity": identity(),
+		"state": _preview_digest
+	}
+	result["digest"] = preload("res://scripts/network_story_script.gd").digest(result)
+	return result
+
+
 func _accept_continuation(request: Dictionary) -> bool:
 	if not _config.is_empty() or not _content.validate_continuation_level(request.configuration):
 		return _fail("invalid_continuation_configuration")
@@ -210,6 +263,7 @@ func verify_current() -> bool:
 func _fail(reason: String) -> bool:
 	_release_preview()
 	_next_request.clear()
+	_episode_manifest.clear()
 	error = reason
 	_identity.clear()
 	_config.clear()

@@ -71,6 +71,10 @@ var _high_scores := HighScoreConnection.new()
 var _episode_observer: RefCounted
 var _episode_observer_failure := ""
 var _episode_history := {}
+var _pending_episode: RefCounted
+var _pending_episode_manifest := {}
+var _pending_episode_sequence := 0
+var _episode_preparation_error := ""
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -102,6 +106,7 @@ func _ready() -> void:
 
 
 func stop() -> void:
+	discard_next_episode_level()
 	_episode_history.clear()
 	_episode_observer = null
 	_episode_observer_failure = ""
@@ -904,6 +909,64 @@ func next_episode_load_manifest(sequence: int) -> Dictionary:
 	if not choice.is_empty() and agreed_episode_shop_start(sequence) != choice:
 		return {}
 	return manifest
+
+
+## Explicit pending preparation only; no peer controls or runner/history adoption.
+func prepare_next_episode_level(sequence: int) -> bool:
+	var manifest := next_episode_load_manifest(sequence)
+	if manifest.is_empty():
+		_drop_episode_preparation("episode_manifest_unavailable")
+		return false
+	if _pending_episode != null:
+		return not next_episode_level_diagnostic(sequence).is_empty()
+	var source := _preparation
+	var pending: RefCounted = source.fork_episode(manifest)
+	if pending == null:
+		_drop_episode_preparation("episode_preparation_failed")
+		return false
+	if _preparation != source or next_episode_load_manifest(sequence) != manifest:
+		pending.clear()
+		_drop_episode_preparation("episode_preparation_source_changed")
+		return false
+	_pending_episode = pending
+	_pending_episode_manifest = manifest.duplicate(true)
+	_pending_episode_sequence = sequence
+	_episode_preparation_error = ""
+	return not next_episode_level_diagnostic(sequence).is_empty()
+
+
+func next_episode_level_diagnostic(sequence: int) -> Dictionary:
+	if _pending_episode == null:
+		return {}
+	var manifest := next_episode_load_manifest(sequence)
+	if _pending_episode == null:
+		return {}
+	if sequence != _pending_episode_sequence or manifest.is_empty() or manifest != _pending_episode_manifest:
+		_drop_episode_preparation("episode_preparation_source_changed")
+		return {}
+	var diagnostic: Dictionary = _pending_episode.episode_load_diagnostic()
+	if diagnostic.is_empty():
+		_drop_episode_preparation(
+			_pending_episode.error if not _pending_episode.error.is_empty() else "episode_preparation_failed"
+		)
+	return diagnostic
+
+
+func next_episode_level_error() -> String:
+	return _episode_preparation_error
+
+
+func discard_next_episode_level() -> void:
+	_drop_episode_preparation("")
+
+
+func _drop_episode_preparation(reason: String) -> void:
+	if _pending_episode != null:
+		_pending_episode.clear()
+	_pending_episode = null
+	_pending_episode_manifest.clear()
+	_pending_episode_sequence = 0
+	_episode_preparation_error = reason
 
 
 ## Cosmetic choices from already agreed inputs, not presentation completion.
@@ -2359,6 +2422,7 @@ func _receive_story(packet: PackedByteArray) -> void:
 
 
 func _fail(reason: String) -> bool:
+	discard_next_episode_level()
 	_episode_history.clear()
 	_episode_observer = null
 	_episode_observer_failure = ""
