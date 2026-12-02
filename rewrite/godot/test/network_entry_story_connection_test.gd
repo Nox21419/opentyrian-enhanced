@@ -310,6 +310,7 @@ func test_backend_shop_preview_requires_owned_entry_receipts_and_retains_sources
 	var final := StoryData.final_context(descriptor.script, descriptor.context)
 	assert_bool(peers[0].mark_entry_story_finished(1, final)).is_true()
 	assert_dict(peers[0].next_episode_shop_preview(1)).is_empty()
+	assert_dict(peers[0].agreed_episode_shop_start(1)).is_empty()
 	assert_bool(peers[1].mark_entry_story_finished(1, final)).is_true()
 	await _until(func(): return peers[0].entry_story_complete(1) and peers[1].entry_story_complete(1))
 	var choice: Dictionary = peers[0].next_episode_shop_preview(1)
@@ -320,5 +321,35 @@ func test_backend_shop_preview_requires_owned_entry_receipts_and_retains_sources
 	assert_str(choice.settings.seed).is_equal(peers[0].agreed_next_episode(1).settings.seed)
 	choice.settings.loadout1[4] = 99
 	assert_int(peers[0].next_episode_shop_preview(1).settings.loadout1[4]).is_equal(1)
+	assert_bool(peers[1].propose_episode_shop_start(1)).is_false()
+	assert_bool(peers[0].prepare_episode_shop_start(1)).is_true()
+	assert_dict(peers[0].agreed_episode_shop_start(1)).is_empty()
+	assert_object(peers[1].get("_episode_shop")).is_null()
+	assert_bool(peers[0].propose_episode_shop_start(1)).is_true()
+	assert_bool(peers[0].propose_episode_shop_start(1)).is_true()
+	await _until(
+		func():
+			return (
+				not peers[0].agreed_episode_shop_start(1).is_empty()
+				and not peers[1].agreed_episode_shop_start(1).is_empty()
+			)
+	)
+	var agreed: Dictionary = peers[0].agreed_episode_shop_start(1)
+	assert_dict(agreed).is_equal(peers[1].agreed_episode_shop_start(1))
+	assert_str(agreed.source_entry).is_equal(choice.source_entry)
+	assert_str(agreed.settings.seed).is_equal(choice.settings.seed)
+	agreed.settings.loadout1[4] = 99
+	assert_int(peers[0].agreed_episode_shop_start(1).settings.loadout1[4]).is_equal(1)
+	peers[1].eligible = false
+	assert_dict(peers[1].agreed_episode_shop_start(1)).is_empty()
+	peers[1].eligible = true
+	assert_dict(peers[1].agreed_episode_shop_start(1)).is_not_empty()
+	peers[0].entry_parser.after_shop.next_level = 99
+	assert_dict(peers[0].agreed_episode_shop_start(1)).is_empty()
+	assert_str(peers[0].error).is_equal("episode_shop_source_changed")
 	peers[0].eligible = false
 	assert_dict(peers[0].next_episode_shop_preview(1)).is_empty()
+
+	for peer in peers:
+		peer.stop()
+		assert_object(peer.get("_episode_shop")).is_null()

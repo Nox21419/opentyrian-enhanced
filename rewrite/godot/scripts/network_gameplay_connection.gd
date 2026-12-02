@@ -41,6 +41,10 @@ var _entry_story_initial := {}
 var _entry_story_background := ""
 var _entry_story_announcement := ""
 var _entry_story_early := {}
+const EpisodeShopAgreement := preload("res://scripts/network_episode_shop_agreement.gd")
+const EpisodeShopWire := preload("res://scripts/network_episode_shop_protocol.gd")
+var _episode_shop: RefCounted
+var _episode_shop_sequence := 0
 const EpisodeShop := preload("res://scripts/network_episode_shop.gd")
 const EpisodeEntry := preload("res://scripts/network_episode_entry.gd")
 const NextEpisode := preload("res://scripts/network_next_episode.gd")
@@ -362,6 +366,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _episode_shop != null and not _episode_shop.poll():
+		_fail(_episode_shop.error)
 	if running() and _entry_story != null and not _entry_story.poll():
 		_fail(_entry_story.error)
 	if (
@@ -566,6 +572,8 @@ func _story_order_ready(sequence: int) -> bool:
 
 
 func _clear_stories(reset_context: bool) -> void:
+	_episode_shop = null
+	_episode_shop_sequence = 0
 	_entry_story = null
 	_entry_story_sequence = 0
 	_entry_story_initial.clear()
@@ -1395,6 +1403,89 @@ func next_episode_shop_preview(sequence: int) -> Dictionary:
 	return choice if agreed_next_episode(sequence) == plan and next_episode_entry(sequence) == route else {}
 
 
+## Explicit host intent is separate from independently preparing a candidate.
+func prepare_episode_shop_start(sequence: int) -> bool:
+	var choice := next_episode_shop_preview(sequence)
+	if choice.is_empty():
+		return false
+	if _episode_shop != null:
+		return (
+			_episode_shop_sequence == sequence
+			and _episode_shop.candidate_digest() == choice.digest
+			and _settle_episode_shop()
+		)
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = ticks_executed()
+	context["decision"] = sequence
+	var agreement := EpisodeShopAgreement.new()
+	if not agreement.begin(context, choice):
+		return _fail(agreement.error)
+	_episode_shop = agreement
+	_episode_shop_sequence = sequence
+	return _settle_episode_shop()
+
+
+func propose_episode_shop_start(sequence: int) -> bool:
+	if not running() or player_for_view() != 1 or not prepare_episode_shop_start(sequence):
+		return false
+	if not _episode_shop.propose():
+		return _fail(_episode_shop.error)
+	return _settle_episode_shop()
+
+
+func agreed_episode_shop_start(sequence: int) -> Dictionary:
+	if not running() or _episode_shop == null or _episode_shop_sequence != sequence:
+		return {}
+	var choice := next_episode_shop_preview(sequence)
+	if choice.is_empty():
+		return {}
+	if choice.digest != _episode_shop.candidate_digest():
+		_fail("episode_shop_source_changed")
+		return {}
+	return _episode_shop.result()
+
+
+func _settle_episode_shop() -> bool:
+	if not _episode_shop.settle(_connection.transport):
+		return _fail(_episode_shop.error)
+	changed.emit()
+	return running()
+
+
+func _receive_episode_shop(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := EpisodeShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_episode_shop_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var choice := next_episode_shop_preview(message.decision)
+	if (
+		message.epoch != _pause.epoch
+		or message.tick != ticks_executed()
+		or choice.is_empty()
+		or choice.source_entry != message.entry
+		or choice.digest != message.digest
+	):
+		_fail("episode_shop_context_mismatch")
+		return
+	if _episode_shop == null:
+		if message.kind != "offer" or not prepare_episode_shop_start(message.decision):
+			_fail("episode_shop_before_preparation")
+			return
+	var agreement: RefCounted = _episode_shop
+	if (
+		_episode_shop_sequence != message.decision
+		or agreement.candidate_digest() != choice.digest
+		or not agreement.receive(packet)
+	):
+		_fail("episode_shop_source_changed" if agreement.error.is_empty() else agreement.error)
+		return
+	_settle_episode_shop()
+
+
 func next_episode_entry_request(sequence: int) -> Dictionary:
 	var route := next_episode_entry(sequence)
 	return route.request.duplicate(true) if route.get("stage") == "level" else {}
@@ -1769,6 +1860,9 @@ func _changed() -> void:
 func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
+		return
+	if packet.slice(0, 4) == EpisodeShopWire.MAGIC.to_utf8_buffer():
+		_receive_episode_shop(packet)
 		return
 	if packet.slice(0, 4) == EntryStoryWire.MAGIC.to_utf8_buffer():
 		_receive_entry_story(packet)

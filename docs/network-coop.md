@@ -5156,4 +5156,100 @@ All three Windows startup/idle/active shutdown probes exit 0
 (`build/episode-shop-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
 No exported Linux package, APK, physical phone or internet verification is
 claimed. The prior live entry-story increment is pushed as `1791a7e`;
-this original Start-derivation increment remains uncommitted.
+this original Start-derivation increment is pushed as `341ffbb`.
+
+
+### Next-episode shop Start agreement plan (2026-12-01)
+
+Add an isolated fixed 96-byte OT2S domain for OFFER/ACK/COMMIT with role,
+session/epoch/final tick/ending decision, completed entry digest and original
+Start-choice digest. Both peers derive their own complete choice before entering
+agreement; no remote section/script/equipment/history/seed payload is accepted.
+The host explicitly proposes Start, the guest independently prepares on OFFER,
+and both compare the same source/choice. Do not reuse the ending's consumed
+ordinary continuation decisions or sample any new seed/reward.
+
+Retain owned choice/context. Require successful OFFER send before host ACK,
+successful guest ACK send before COMMIT, and successful host COMMIT send before
+result access. Duplicate controls neither repeat Start nor extend the deadline.
+Reject source/context/role/choice conflicts, premature traffic, malformed bytes,
+timeout and send failure; ignore old sessions/epochs using existing policy.
+
+Wire explicit backend preparation/proposal/result access, dispatch, polling and
+stop/adoption cleanup behind backend-owned completed entry receipts. Revalidate
+the independently derived native Start preview for preparation, reception and
+result access. Preparation is not host intent; only explicit host proposal sends
+OFFER. Keep the current scene checkpoint, UI, post-shop story and loading held.
+No Game/profile/native mutation, purchases, random draw or adoption occurs.
+
+Test real ENet production backend agreement after owned story receipts, guest
+proposal refusal, retries/idempotence, equality/owned copies, later native-choice
+changes and lost eligibility. Test role/codec/stale/duplicate/source/context/
+ordering/timeouts/send failure plus default-backend early rejection and startup
+forwarding, preserving native diagnostics and Game/save sentinels. Regress shop
+and entry-story derivation, formatting/lint/diff and shutdown probes. Menu routing,
+post-shop story ownership and cross-episode activation/history/observer/banners
+remain following increments; no build/phone/internet claim is made.
+
+
+### Next-episode shop Start agreement evidence (2026-12-01)
+
+`network_episode_shop_protocol.gd` uses exactly 96 OT2S bytes with a reserved
+zero byte, role-specific OFFER/ACK/COMMIT and fixed session/epoch/tick/decision,
+entry-source and choice digests. `network_episode_shop_agreement.gd` owns an
+independently derived local choice and compares every remote control to those
+identities. It carries no remote section/script/equipment/history or new seed.
+Preparation sends no host intent. Explicit host proposal queues one OFFER;
+duplicates neither repeat it nor extend the fixed deadline. OFFER send precedes
+ACK acceptance, guest ACK send precedes COMMIT acceptance and host COMMIT flush
+precedes result exposure. Role/context/source/choice mismatch, premature control,
+timeout or send failure cannot expose a result. Old sessions/epochs are ignored.
+Returned choice data is copied; native derivation/revalidation remains the
+caller's responsibility rather than authority conveyed by a remote digest.
+
+The backend now exposes explicit preparation, host-only proposal and agreed Start
+access. It independently derives its current preview before entering/receiving
+agreement and rechecks the whole native choice before exposing a committed one.
+Guest preparation is automatic only on a valid current OFFER after owned entry
+receipts; it is not guest Start intent. Dispatch/polling and stop/adoption cleanup
+include the new agreement. The startup adapter forwards OT2S only at the existing
+RUNNING receiver boundary and exact byte size. No ordinary continuation decision
+is reused and no seed/reward is sampled.
+
+Three new protocol/flow cases cover preparation versus intent, role refusal,
+exact send ordering, duplicates, deadlines, stale traffic, codec bounds/reserved
+byte, source/context/choice conflicts, failed COMMIT send and owned copies.
+The production-backend ENet shop case now checks host-only proposal, no agreement
+from preparation alone, automatic independent guest preparation, equal committed
+choices, retry idempotence, stable seed/source, owned results, withdrawal on lost
+eligibility, rejection after a native-choice change and clearing on stop. Its
+eligible-ending/startup/script-oracle fixtures remain explicit contract evidence,
+not an earned campaign. Existing Game/save and native diagnostic sentinels pass.
+Startup negotiation/forwarding and default-backend early-rejection cases include
+the new domain and APIs.
+
+The live scene checkpoint is unchanged. Next bind the approved original host shop
+to its owned new-episode state and explicitly propose this Start choice, then
+account for post-shop stories and implement cross-episode loading/activation,
+history/observer ownership and pending banners. No frontend/build, Game/profile
+write, purchases, native adoption or gameplay timing/RNG change was added here.
+Physical phones, internet and exported-package verification remain outstanding.
+
+The future menu should use read-only preview while the host browses, and prepare/
+propose the agreement only on Start; its network deadline is not a menu timer.
+
+Validation: 47 distinct Godot cases pass with actual process exit 0 and zero
+errors/failures/orphans: three new Start-agreement cases, five shop-derivation
+cases, five entry-ledger cases, six entry-story/backend cases, four startup
+transport cases, six automatic-transition cases, seven plan/backend cases and
+11 native prerequisite/gameplay cases. The six backend/story cases were rerun
+after adding explicit Start-agreement stop-cleanup assertions. Reports/logs:
+`build/shop-agreement-final-report` / `build/shop-agreement-final.log`,
+`build/shop-agreement-backend-report` / `build/shop-agreement-backend.log`, and
+`build/shop-agreement-regression-report` / `build/shop-agreement-regression.log`.
+Formatting/lint for eight changed/new GDScript files and `git diff --check` pass.
+All three Windows startup/idle/active shutdown probes exit 0
+(`build/shop-agreement-shutdown`). Rust is unchanged; Rust/Clippy were not repeated.
+No exported Linux package, APK, physical phone or internet verification is
+claimed. The prior Start-derivation increment is pushed as `341ffbb`;
+this Start-agreement increment remains uncommitted.

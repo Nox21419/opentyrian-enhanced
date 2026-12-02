@@ -133,7 +133,10 @@ func _receive_packet(packet: PackedByteArray) -> void:
 		and (
 			(packet.size() <= Gameplay.MAX_PACKET_BYTES and packet.slice(0, 4) == "OT2N".to_utf8_buffer())
 			or (packet.size() <= 2048 and packet.slice(0, 4) == "OT2H".to_utf8_buffer())
-			or (packet.size() == 96 and packet.slice(0, 4) in ["OTE1".to_utf8_buffer(), "OT2R".to_utf8_buffer()])
+			or (
+				packet.size() == 96
+				and packet.slice(0, 4) in ["OTE1".to_utf8_buffer(), "OT2R".to_utf8_buffer(), "OT2S".to_utf8_buffer()]
+			)
 			or (
 				packet.size() == 72
 				and packet.slice(0, 4) in ["OT2C".to_utf8_buffer(), "OT2A".to_utf8_buffer(), "OT2I".to_utf8_buffer()]
