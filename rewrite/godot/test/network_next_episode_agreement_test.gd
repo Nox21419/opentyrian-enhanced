@@ -52,6 +52,9 @@ class EligibleBackend:
 	func ticks_executed() -> int:
 		return source[1].tick
 
+	func episode_history() -> Dictionary:
+		return source[3].duplicate(true) if running() else {}
+
 	func episode_end_plan(_sequence := 1) -> Dictionary:
 		return EpisodeEnd.build(source[0], source[1], source[2], source[3]) if eligible else {}
 

@@ -75,6 +75,12 @@ func test_original_two_player_views_borrow_tick_zero_without_changing_campaign()
 	for key in ["episode", "lvl_file_num", "level_name", "loadout", "level_start_ms", "campaign_active", "modes"]:
 		saved[key] = Game.get(key)
 	var peers := await _pair()
+	for peer in peers:
+		var history: Dictionary = peer.episode_history()
+		assert_dict(history).is_equal({"initial_episode": Fixture.configuration().episode, "repeated": false})
+		history.repeated = true
+		assert_bool(peer.episode_history().repeated).is_false()
+		assert_dict(peer.next_episode_load_manifest(1)).is_empty()
 	var views: Array[Node] = []
 	for i in 2:
 		var native: Node = peers[i].simulation_for_view()
@@ -117,6 +123,7 @@ func test_original_two_player_views_borrow_tick_zero_without_changing_campaign()
 	assert_bool(peers[0].running()).is_true()
 	# Stopping the other owner invalidates and hides its still-alive view.
 	peers[1].stop()
+	assert_dict(peers[1].episode_history()).is_empty()
 	assert_object(views[1].sim).is_null()
 	assert_bool(views[1].visible).is_false()
 	assert_bool(views[1].present_network_tick()).is_false()
@@ -239,6 +246,7 @@ func test_real_enet_inputs_advance_identical_native_simulations_after_explicit_s
 	var context: RefCounted = peers[0].get("_preparation")
 	var native: Node = context.get("_preview")
 	peers[1].stop()
+	assert_dict(peers[1].episode_history()).is_empty()
 	await _wait(func(): return not peers[0].running())
 	assert_bool(is_instance_valid(native)).is_false()
 	assert_str(peers[0].diagnostic_digest()).is_empty()
@@ -264,6 +272,8 @@ func test_malformed_gameplay_input_closes_and_frees_both_session_simulations() -
 	assert_int(peers[1].get("_connection").transport.send_packet(packet)).is_equal(OK)
 	await _wait(func(): return not peers[0].running() and not peers[1].running())
 	assert_str(peers[0].error).is_equal("invalid_remote_input")
+	assert_dict(peers[0].episode_history()).is_empty()
+	assert_dict(peers[0].get("_episode_history")).is_empty()
 	assert_bool(is_instance_valid(native)).is_false()
 	assert_bool(peers[0].get("_connection").transport.peer == null).is_true()
 

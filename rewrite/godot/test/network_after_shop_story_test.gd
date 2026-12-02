@@ -229,3 +229,41 @@ func test_post_shop_ledger_retains_unsupported_effects_and_rejects_wrong_receipt
 		assert_dict(route.script).is_equal(choice.script)
 		assert_dict(route.request).is_empty()
 	assert_dict(PostLedger.derive(original, entry, entry.story_receipt)).is_empty()
+
+
+func test_backend_load_manifest_waits_for_both_story_receipts_and_preserves_history() -> void:
+	var setup := await _post_setup()
+	var peers: Array = setup[0]
+	var before: Dictionary = peers[0].episode_history()
+	for peer in peers:
+		assert_dict(peer.next_episode_load_manifest(1)).is_empty()
+		assert_bool(peer.prepare_after_shop_story(1, "ab".repeat(32))).is_true()
+	var descriptor: Dictionary = peers[0].after_shop_story_for_view(1)
+	for page in range(1, descriptor.pages.size() + 1):
+		for peer in peers:
+			assert_bool(peer.mark_after_shop_story_ready(1, page, descriptor.pages[page - 1])).is_true()
+		assert_bool(peers[0].request_after_shop_story_advance(1, page, descriptor.pages[page - 1])).is_true()
+		await _until(
+			func():
+				return (
+					peers[0].after_shop_story_committed_page(1) == page
+					and peers[1].after_shop_story_committed_page(1) == page
+				)
+		)
+	var final := StoryData.final_context(descriptor.script, descriptor.context)
+	assert_bool(peers[0].mark_after_shop_story_finished(1, final)).is_true()
+	assert_dict(peers[0].next_episode_load_manifest(1)).is_empty()
+	assert_bool(peers[1].mark_after_shop_story_finished(1, final)).is_true()
+	await _until(func(): return peers[0].after_shop_story_complete(1) and peers[1].after_shop_story_complete(1))
+	var manifest: Dictionary = peers[0].next_episode_load_manifest(1)
+	assert_dict(manifest).is_not_empty()
+	assert_dict(peers[1].next_episode_load_manifest(1)).is_equal(manifest)
+	assert_dict(manifest.request).is_equal(peers[0].next_episode_after_shop_request(1))
+	assert_dict(manifest.previous_history).is_equal(before)
+	assert_bool(manifest.history.repeated).is_true()
+	assert_dict(peers[0].episode_history()).is_equal(before)
+	manifest.history.initial_episode = 1
+	manifest.request.configuration.loadout1[4] = 99
+	assert_dict(peers[0].next_episode_load_manifest(1)).is_equal(peers[1].next_episode_load_manifest(1))
+	peers[0].source[3].repeated = true
+	assert_dict(peers[0].next_episode_load_manifest(1)).is_empty()

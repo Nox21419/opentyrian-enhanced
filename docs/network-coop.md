@@ -5437,3 +5437,93 @@ zero errors/failures/orphans, actual exit 0
 with the focused and surrounding runs, 37 distinct cases passed this increment.
 `git diff --check` passes. The post-shop increment is uncommitted; the one
 requested commit was consumed by pushed shop-handoff commit `dbea05a`.
+
+
+### Cross-episode native loading implementation sequence (2026-12-02)
+
+The post-shop story increment is now pushed as `2dd3542`. Before changing live
+loading, replace the startup-only history reconstruction with an owned session
+history initialized at actual first activation, retained across ordinary level
+adoption, and cleared on stop/failure. All ending score, high-score and ending
+ledger paths must consume the same copied snapshot. Local Game history and
+profile state remain untouched.
+
+First implement a detached cross-episode load manifest derived from the current
+owned ending, agreed next-episode plan and completed direct-entry or explicit
+shop Start request. Bind the current configuration/result/core, source plan,
+entry/choice, exact request and previous/next history. Reject incomplete story
+receipts, unsupported effects, changed sources and history disagreement. This
+manifest grants no native adoption and does not advance history. Test first-run
+initialization, snapshot isolation, ordinary-level retention, stop/failure
+cleanup, both direct/shop projections and source/history rejection.
+
+Then extend independent native preparation to capture target content identity,
+prepare tick-zero state from the exact manifest request, and compare both peer
+manifest/content/state digests in a distinct load agreement. Keep old sources
+and snapshots owned until both peers successfully send activation controls.
+Allocate the new epoch only through that agreement. Failures/timeouts/changed
+content clear pending preparation without mutating the running state.
+
+After agreement, detach old views and atomically install a fresh runner, pause,
+cursor and completion context, advance history from the agreed manifest and
+start a fresh episode observer at tick zero. Preserve observers across ordinary
+same-episode loads. Reset episode-owned presentation/effect owners only after
+adoption. Require both original entry fades and view-ready controls before any
+new simulation tick. Integrate the already approved Android session handoff
+without new menus/artwork. Pending achievement banners need explicit ownership
+and one-time consumption after new views exist; no local achievement hook may
+implicitly award network results.
+
+Regress detached manifest/history ownership first, then real ENet load agreement,
+failed sends/stale epochs/scene replacement/focus loss, fresh observer/history
+across wrap and ordinary level retention, deterministic peer state after input,
+and existing campaign/story/menu flows. Run formatting/lint/diff and Windows
+shutdown checks. Physical phones/internet and the exported Linux package gate
+remain separate evidence. Do not claim live episode crossing until all adoption
+and view barriers above are connected and tested.
+
+
+### Cross-episode history and detached load boundary (2026-12-02)
+
+Implemented the first prerequisite above: the backend initializes owned history
+only when the initial runner activates, returns copied snapshots, retains it
+through ordinary level adoption and clears it on stop/failure. Ending score,
+high-score preparation and ending effects now share that snapshot rather than
+reconstructing an unrepeated run from startup. This changes no local Game
+history, gameplay step, RNG consumption or native loading rules.
+
+`network_episode_load.gd` builds a detached manifest from the current ending
+result/core, agreed plan, completed entry, optional agreed Start choice and exact
+receipt-accounted level request. It retains previous/next history, all request
+fields and separate plan/entry/choice sources. The backend accessor independently
+retrieves and rechecks those owned sources; a sealed caller dictionary never
+authorizes adoption. The next history and observer-reset intent are data only.
+No transport controls, epoch allocation, content recapture, native adoption,
+episode observer replacement or banner consumption is enabled in this increment.
+
+
+Validation so far: seven real native gameplay/ordinary-adoption cases pass
+(`build/episode-history-native-report`, `build/episode-history-native.log`),
+including initialization/copy isolation, unchanged history after ordinary
+adoption and stop/failure cleanup. Eight detached/real ENet story-manifest
+cases pass (`build/episode-load-owned-report/report_2`,
+`build/episode-load-owned.log`), including both-finish receipt gating, equal
+peer manifests, unchanged live history, source/history rejection and independent
+native tick-zero preparation with both signed cash bit patterns. All runs exit
+0 with zero errors/failures/orphans. An initial concurrent run hit the existing
+five-second story wait; the full isolated rerun passed all eight cases. No
+production timeout was changed. Formatting/lint for seven changed/new
+GDScript files, `git diff --check` and all three Windows shutdown probes pass
+(`build/episode-history-shutdown`). Rust is unchanged; Rust/Clippy were not
+repeated. No exported Linux package, APK, physical phone or internet verification
+is claimed. This increment remains uncommitted after the authorized `2dd3542`
+commit. Next is target content/native state preparation and distinct peer load
+agreement before any cross-episode adoption.
+
+
+Final ending-score/high-score regression: four cases pass with actual exit 0
+and zero errors/failures/orphans (`build/episode-history-score-report`,
+`build/episode-history-score.log`). These cover delayed guest publication,
+no-qualification/no-write behavior, host name entry/save preserving other tables,
+and both original score-view completions. The final runs total 19 distinct
+passing cases for this increment; formatting/lint and diff checks remain clean.

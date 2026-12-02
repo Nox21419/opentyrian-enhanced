@@ -15,6 +15,7 @@ const LevelLoad := preload("res://scripts/network_level_load.gd")
 const Next := preload("res://scripts/network_next_level.gd")
 const StoryScript := preload("res://scripts/network_story_script.gd")
 const StoryPages := preload("res://scripts/network_story_pages.gd")
+const EpisodeLoad := preload("res://scripts/network_episode_load.gd")
 const EpisodeEnd := preload("res://scripts/network_episode_end.gd")
 const EpisodeHint := preload("res://scripts/network_episode_hint.gd")
 const EpisodeScore := preload("res://scripts/network_episode_score.gd")
@@ -69,6 +70,7 @@ var _episode_effects: RefCounted
 var _high_scores := HighScoreConnection.new()
 var _episode_observer: RefCounted
 var _episode_observer_failure := ""
+var _episode_history := {}
 var _runner := Runner.new()
 var _activated := false
 var _view_local := false
@@ -100,6 +102,7 @@ func _ready() -> void:
 
 
 func stop() -> void:
+	_episode_history.clear()
 	_episode_observer = null
 	_episode_observer_failure = ""
 	_clear_stories(true)
@@ -478,13 +481,8 @@ func _episode_score_script(sequence: int) -> Dictionary:
 	var candidate := committed_continuation(sequence)
 	if candidate.get("kind") != "episode_end":
 		return {}
-	var initial: Dictionary = _connection.startup.configuration()
 	return EpisodeScore.build(
-		configuration(),
-		_level_result.record(),
-		candidate,
-		{"initial_episode": initial.get("episode"), "repeated": false},
-		_gameplay_context().session
+		configuration(), _level_result.record(), candidate, episode_history(), _gameplay_context().session
 	)
 
 
@@ -628,13 +626,8 @@ func prepare_high_scores(sequence: int) -> bool:
 	context.epoch = _pause.epoch
 	context["tick"] = ticks_executed()
 	context["decision"] = sequence
-	var initial: Dictionary = _connection.startup.configuration()
 	if not _high_scores.begin(
-		context,
-		configuration(),
-		_level_result.record(),
-		committed_continuation(sequence),
-		{"initial_episode": initial.episode, "repeated": false}
+		context, configuration(), _level_result.record(), committed_continuation(sequence), episode_history()
 	):
 		return _fail(_high_scores.error)
 	return _settle_high_scores()
@@ -880,15 +873,37 @@ func episode_end_plan(sequence := 1) -> Dictionary:
 	var candidate := committed_continuation(sequence)
 	if candidate.get("kind") != "episode_end":
 		return {}
-	# Current sessions cannot cross an ending, so history starts unrepeated.
-	# Replace this with adopted history before implementing episode transitions.
-	var initial: Dictionary = _connection.startup.configuration()
-	return EpisodeEnd.build(
-		configuration(),
-		_level_result.record(),
-		candidate,
-		{"initial_episode": initial.get("episode"), "repeated": false}
-	)
+	return EpisodeEnd.build(configuration(), _level_result.record(), candidate, episode_history())
+
+
+## Session-owned history. Ordinary level adoption preserves this snapshot.
+## Cross-episode history may change only with a future agreed native adoption.
+func episode_history() -> Dictionary:
+	return _episode_history.duplicate(true) if running() else {}
+
+
+## Detached load intent only. It neither prepares a native node nor adopts history.
+func next_episode_load_manifest(sequence: int) -> Dictionary:
+	var plan := agreed_next_episode(sequence)
+	var entry := next_episode_entry(sequence)
+	if plan.is_empty() or entry.is_empty():
+		return {}
+	var choice := {}
+	var request := next_episode_entry_request(sequence)
+	if entry.get("stage") == "shop":
+		choice = agreed_episode_shop_start(sequence)
+		request = next_episode_after_shop_request(sequence)
+	var manifest := EpisodeLoad.build(plan, entry, choice, request, episode_history(), _level_result.record())
+	if (
+		manifest.is_empty()
+		or agreed_next_episode(sequence) != plan
+		or next_episode_entry(sequence) != entry
+		or episode_history() != manifest.previous_history
+	):
+		return {}
+	if not choice.is_empty() and agreed_episode_shop_start(sequence) != choice:
+		return {}
+	return manifest
 
 
 ## Cosmetic choices from already agreed inputs, not presentation completion.
@@ -2079,6 +2094,7 @@ func _changed() -> void:
 		if not ClassDB.class_exists("TyrianNetworkEpisodeObserver"):
 			_fail("native_rebuild_required")
 			return
+		_episode_history = {"initial_episode": configuration().episode, "repeated": false}
 		_episode_observer = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
 		_begin_episode_observation(_preparation.get("_preview"))
 		_activated = true
@@ -2343,6 +2359,7 @@ func _receive_story(packet: PackedByteArray) -> void:
 
 
 func _fail(reason: String) -> bool:
+	_episode_history.clear()
 	_episode_observer = null
 	_episode_observer_failure = ""
 	_clear_stories(true)

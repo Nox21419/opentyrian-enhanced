@@ -8,6 +8,7 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 		return
 	var peers: Array = pair[0]
 	var views: Array = pair[1]
+	var histories := [peers[0].episode_history(), peers[1].episode_history()]
 	var originals := [peers[0].simulation_for_view(), peers[1].simulation_for_view()]
 	for peer in peers:
 		assert_object(peer.get("_episode_observer")).is_not_null()
@@ -51,6 +52,8 @@ func test_adoption_refuses_borrowed_views_and_stages_early_next_epoch_ready() ->
 		assert_str(peer.episode_observer_error()).is_not_empty()
 		assert_dict(peer.episode_run_context()).is_empty()
 	assert_bool(is_instance_valid(originals[1])).is_false()
+	for i in 2:
+		assert_dict(peers[i].episode_history()).is_equal(histories[i])
 	var second := View.new()
 	assert_bool(second.bind(peers[1])).is_true()
 	add_child(second)
