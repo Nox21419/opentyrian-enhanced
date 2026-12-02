@@ -6069,5 +6069,98 @@ three Windows shutdown probes pass (`build/network-route-audit-shutdown`). Rust
 is unchanged; Rust/Clippy were not repeated. No exported Linux package gate, APK,
 physical phone or internet check was run. The authorized notification commit is
 pushed as `005c36a`; this route-audit/music-accounting increment is documented and
-uncommitted. Optional autosave/mini-game ownership is the next implementation
+committed and pushed as `94e1a7c`. Optional autosave/mini-game ownership is the next implementation
 investigation; unsupported `]n[` behavior remains held pending reference evidence.
+
+### Optional mini-game ownership investigation and implementation plan (2026-12-02)
+
+The route audit/music fix is pushed on `main` as `94e1a7c`. The following is
+the implementation plan for the next subsystem; no mini-game route is enabled
+by documenting it.
+
+Maintained source establishes these constraints:
+
+- `tyrian-sim/src/campaign.rs::mini_game_modes` forces one-player action and
+  Super Tyrian, starts with `two_player = false`, resets the entry loadout/cash,
+  and supplies a second loadout only for Galaga. TIME WAR is episode 4 section
+  40; ALE and SQUADRON are episode 1 section 41 and episode 4 section 45.
+- `level.rs` starts Galaga with two-player mode off. `player.rs`'s purple-ball
+  collision activates the linked Dragonwing; `link.rs` preserves Galaga's special
+  linking/unlinking restrictions, and `level.rs` can remove the companion when
+  its armor/lives are exhausted. Consequently, two connected phones do not imply
+  two independently active ships throughout these levels. Forcing ordinary
+  Arcade modes would change the original rules.
+- `campaign.rs::mini_game_exit` returns to the backup on all-player death or
+  abandonment. Alive TIME WAR completion advances with the saved equipment,
+  preserving the maintained Enhanced fix described in divergence 24. ALE and
+  SQUADRON have no normal level-end event. The Godot local path uses
+  `stats.all_players_alive` for its death branch; establish its exact relation
+  to the native all-players-dead predicate before reusing it for network exits.
+- `Game._apply_script` records the optional shop's autosave checkpoint before
+  entry; `_set_mini_game` installs temporary modes/equipment and `_restore_backup`
+  restores campaign state. The local `campaign_backup` dictionary stores P1's
+  loadout, episode, section, difficulty and level name, not a complete network
+  P2/carry/history snapshot. It must not serve as a network restore contract.
+- ADR 0129's current-status note and divergence 22 distinguish disk saves from
+  the in-memory automatic two-player LAST LEVEL backup. Slot 22 is reserved;
+  this work must not silently introduce guest disk writes or overwrite slot 11.
+- `Sim::new_network_continuation`, `network_level_configuration.gd`,
+  `network_next_level.gd` and `network_campaign_cursor.gd` deliberately restrict
+  network continuation to two-player Arcade. A mini-game requires a separate,
+  explicitly reviewed mode/entry/exit contract rather than relaxing those gates.
+
+Plan, in implementation order:
+
+1. Build a detached checkpoint descriptor from an independently validated owned
+   proposal and the agreed campaign configuration/result. Retain both complete
+   equipment arrays, both unsigned cash values without narrowing, carry state,
+   difficulty/initial difficulty, episode/shop restore section, source hashes,
+   and the history needed to rejoin campaign progression. Derive the checkpoint
+   before temporary loadouts are installed. Canonicalize/hash the descriptor;
+   reject changed parents, malformed fields, conflicting repeats and wrong
+   episode/section. This first increment remains read-only: no Game mutation,
+   save write, epoch allocation, native loading or frontend change.
+2. Derive a separate mini-game entry descriptor from maintained native script
+   output, carrying its original forced modes/loadouts and exact checkpoint
+   identity. Keep it held until the mechanics/input scope below is approved.
+   Test ALE, SQUADRON and TIME WAR, their skip destinations and invalid/replayed
+   descriptors. Do not treat an extra-game label as an executed mini-game.
+3. After approval, add a dedicated native network mini-game preparation path
+   that preserves the existing simulation rules, seed/RNG consumption, fixed
+   tick semantics and dynamic Galaga companion transitions. Keep ordinary Arcade
+   validation unchanged. Compare temporary mode/loadout, event order and state
+   evolution against the existing local mini-game construction, including
+   companion spawn/loss, death, abandonment and alive TIME WAR completion.
+4. Agree entry and exit/checkpoint identities on both peers before activation.
+   Restore both players' campaign state atomically; distinguish return-to-shop
+   from alive TIME WAR advancement, preserve the maintained equipment fix, and
+   prevent stale/duplicate/disconnected messages from restoring twice. Specify
+   whether temporary mini-game earnings are discarded for each native exit
+   path from source evidence before implementing cash restoration. Keep any
+   durable save policy separate from this in-memory checkpoint.
+5. Obtain a frontend choice before changing the optional shop/map choice or
+   displaying a guest waiting/input state. Reuse original presentation where
+   practical; do not infer that prior host-operated ordinary shop approval
+   settles the new single-player/companion control transition.
+6. Wire only approved descriptors into the session owner and fresh-runner
+   adoption barrier. Run native targeted tests, detached descriptor tests and
+   real-peer entry/exit/adoption regressions, checking both full restored states,
+   identity rejection, one-shot ownership, pause/focus/disconnect and unchanged
+   ordinary Arcade continuation. Run formatting/lint/diff and shutdown checks
+   appropriate to the actual changes. Physical-phone/internet and exported
+   package verification remain separately required; source tests cannot replace
+   them.
+
+Approval boundary: the detached checkpoint work in step 1 changes no mechanics
+or frontend and can proceed. Before step 3, request express approval for the
+forced original mini-game modes, temporary input ownership and complete
+two-player restore adaptation, explaining the remaining reference uncertainty.
+The frozen `c-final` tag remains unavailable locally and on origin; maintained
+code/tests and existing golden scenarios are evidence only for what they cover.
+Do not claim exact frozen-reference equivalence or silently enable a mode merely
+because the ordinary network loader adaptation was previously approved.
+
+An incidental separate finding is that `Game._apply_script` subtracts one from
+already zero-based native song IDs when its local playback branch is used.
+Investigate that local playback path separately; it is not changed or validated
+by the network entry-validator correction in `94e1a7c`.
