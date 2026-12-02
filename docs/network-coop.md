@@ -6208,6 +6208,69 @@ shutdown probes, exported Linux package, APK, physical phones and internet were
 not exercised by this detached increment. No native loader, live connection,
 input routing, frontend or restore behavior was changed.
 
-This step remains uncommitted. Next is the separate detached mini-game entry
+This step is committed/pushed as `aad9373`. Next is the separate detached mini-game entry
 descriptor in step 2; live forced-mode/input/restore adaptation remains subject
 to the documented approval boundary.
+
+### Step-2 entry descriptor detail before implementation (2026-12-02)
+
+Step 1 is pushed as `aad9373`. Add a read-only cursor query for a destination
+explicitly present in its owned autosave shop map. Require its exact parent
+proposal digest, bounded paired map entries and a valid destination; keep the
+existing last-destination ordinary Arcade preview unchanged. Resolve through
+the cursor's existing parsed native campaign snapshot and earned context.
+
+`network_mini_game_entry.gd` will take that local cursor, the checkpoint owner,
+the independently agreed checkpoint digest and a selected section. Bind the
+result to the complete checkpoint identity and original source proposal, retain
+the full native level script and temporary mini-game dictionary, and mark it
+held with no activation authority. Check the native payload's four-field shape,
+initial difficulty, ten mode values, 11-value primary loadout and optional
+ten-value companion loadout. Preserve native forced one-player/Galaga flags and
+device representation; do not substitute network Arcade modes or assign input.
+Require a real mini-game result rather than accepting a map label, skip route,
+ordinary level, malformed payload or arbitrary section. Identical captures are
+idempotent; changed checkpoint/destination/source fails and clears ownership.
+
+Tests will derive ALE, SQUADRON and TIME WAR from native optional shops, compare
+the entire result against native parsing, cover their skip choices, wrong map
+destinations, mismatched checkpoint/cursor identities, copied data, invalid mode
+payloads and repeated/conflicting captures. Inherited Game/save sentinels and
+an RNG check must remain unchanged. Run related checkpoint/cursor regressions,
+format/lint/diff checks and report actual results. No frontend, network packet,
+live session, epoch, simulation loader, gameplay or exit/restore code is changed
+in this increment; the step-3 approval boundary still applies.
+
+### Detached mini-game entry step-2 implementation and evidence (2026-12-02)
+
+`network_mini_game_entry.gd` now owns a held, immutable entry descriptor bound
+to the checkpoint owner's exact agreed digest and its source proposal/result/
+configuration identities. `network_campaign_cursor.gd::preview_shop_destination`
+resolves an explicitly mapped destination through the same native parser snapshot
+and earned context as the owned shop. It checks bounded paired map data and the
+parent proposal identity without changing the existing ordinary Arcade choice.
+The entry descriptor retains the entire native script and its exact temporary
+mode/loadout dictionary. Its schema admits the original Galaga and TIME WAR
+one-player contracts only; it carries no input assignment, epoch or loading
+authority. Unsupported effects remain attached and held.
+
+All 20 test executions pass (six entry cases, six inherited checkpoint cases,
+eight inherited cursor cases), actual Godot exit 0 and zero errors/failures/
+orphans: `build/network-mini-entry-final-report` and
+`build/network-mini-entry-final.log`. Tests compare native ALE, SQUADRON and
+TIME WAR payloads, reject their skip routes and arbitrary destinations, invalid
+maps/modes/loadouts/cash/difficulty/autosave fields and wrong checkpoint/cursor
+lineage, and check duplicate/conflicting capture and returned-copy isolation.
+The query retains the exact earned script context, while RNG, Game/save
+sentinels, checkpoint contents and ordinary last-map Arcade preview stay
+unchanged. Formatting/lint for the three affected GDScript files and
+`git diff --check` pass. Rust, live-peer activation, shutdown probes, exported
+Linux package, APK, physical phones and internet were not exercised. No gameplay,
+frontend, native loading, live transport or restore behavior changed.
+
+Step 2 is uncommitted. The next implementation step is the dedicated native
+mini-game preparation path, after express approval of the scoped original-mode,
+input and restore adaptation. The existing ordinary two-player network loader
+continues rejecting mini-games. Before changing visible temporary player roles
+or optional shop selection, obtain the separate frontend direction required by
+the plan. Do not use this detached descriptor as approval for either change.

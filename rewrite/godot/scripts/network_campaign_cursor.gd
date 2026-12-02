@@ -147,6 +147,26 @@ func preview_arcade_start(expected_digest: String) -> Dictionary:
 	return _arcade_preview.duplicate(true)
 
 
+## Detached optional-route lookup only; not a shop choice or loading permission.
+## Use this cursor's native snapshot and context, never a supplied script payload.
+func preview_shop_destination(expected_digest: String, section: int) -> Dictionary:
+	if not error.is_empty() or _proposal.is_empty() or _proposal.get("digest") != expected_digest:
+		return {}
+	if _proposal.kind != "shop" or not _proposal.script.get("autosave") is bool or not _proposal.script.autosave:
+		return {}
+	if not Config.integer(section, 1, 65535):
+		return {}
+	var map: Variant = _proposal.script.get("map")
+	if not map is PackedInt32Array or map.is_empty() or map.size() > 256 or map.size() % 2 != 0:
+		return {}
+	var found := false
+	for index in range(0, map.size(), 2):
+		if not Config.integer(map[index], 0, 65535) or not Config.integer(map[index + 1], 1, 65535):
+			return {}
+		found = found or map[index + 1] == section
+	return _read_section(section, _proposal.earned) if found else {}
+
+
 func _read_section(section: int, stats: Dictionary) -> Dictionary:
 	if not Config.integer(section, 1, 65535):
 		return {}
