@@ -101,7 +101,7 @@ func test_shop_and_unaccounted_effects_never_project_a_default_level() -> void:
 	parser.response = {
 		"stop": "shop",
 		"screens": [{"directive": "]M 25[", "text": PackedStringArray()}],
-		"songs": PackedInt32Array([25]),
+		"songs": PackedInt32Array([24]),
 		"map": PackedInt32Array([1, 7]),
 		"autosave": false
 	}

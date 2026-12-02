@@ -97,15 +97,15 @@ static func valid(
 
 
 static func _music_accounted(script: Dictionary) -> bool:
-	if not script.has("songs") or script.songs.is_empty():
+	if not script.has("songs"):
 		return true
 	var heard := PackedInt32Array()
 	for page: Dictionary in script.screens:
 		if page.directive[1] == "M":
-			# Same integer prefix as the maintained original renderer's _atoi.
+			# Native ScriptEffects.songs and the original renderer both use atoi - 1.
 			var text: String = page.directive.substr(3).strip_edges()
 			var end := 0
 			while end < text.length() and (text[end].is_valid_int() or (end == 0 and text[end] == "-")):
 				end += 1
-			heard.append(int(text.left(end)) if end > 0 else 0)
+			heard.append((int(text.left(end)) if end > 0 else 0) - 1)
 	return heard == script.songs

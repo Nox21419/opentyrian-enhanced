@@ -5953,3 +5953,121 @@ was run. The authorized commit is pushed as `e4b26b8`; this notification increme
 is documented and uncommitted. Next audit remaining unsupported campaign/script
 routes and complete device/internet validation; these fixtures do not establish
 naturally played full-campaign coverage.
+
+
+### Remaining campaign route audit plan (2026-12-02)
+
+Notification work is pushed as `005c36a`. Before adapting another unsupported
+route, enumerate every actual shipped episode section and run the maintained
+native campaign parser over a declared two-player context matrix: six offered
+initial difficulties, normal/conditional/reward ship IDs, both alive states and
+empty/full cube counters. Count section markers from the bounded encrypted Pascal
+string records; do not guess an upper section number or recreate the C engine.
+Record input file hashes, native build ID, context matrix, result stops/directives
+and independently classified pending effects. Separate ordinary shop map selection
+from a map attached to a level request, and optional mini-game metadata from an
+executed mini-game. Keep source script results read-only.
+
+Write a reproducible JSON audit under build and summarize concrete held routes
+and priorities in this ledger. Enumerating sections is an over-approximation,
+not proof that every result is reachable in normal co-op; also trace the default
+section-1 → last-map shop choice → next-level chain for each context and record
+cycles/stops. Dynamic event-driven branches, mods and earned full-campaign play
+remain outside this structural audit. Do not silently enable autosaves, mini-games,
+new stop types or map choices, skip effects, change RNG/timing or build a new UI.
+
+Test record bounds/section counting, nonempty native scan and consistent report
+coverage/hashes; run format/lint/diff for new tooling. Use actual findings to pick
+the next implementation and identify any frontend/mechanics decisions requiring
+approval. This audit itself changes no production gameplay/presentation behavior.
+
+
+### Audit finding: story music accounting correction plan (2026-12-02)
+
+The first 12,096-call scan exposed a concrete representation mismatch in
+network_episode_entry._music_accounted. Maintained native campaign.rs records
+`]M` as atoi(argument) - 1, and original StoryScreens._run_screen plays that same
+zero-based song. The validator instead compared the raw one-based argument.
+Correct the validator to subtract one and fix the synthetic fixtures that encoded
+the wrong convention. Test all native music-bearing level/shop results, exact
+order/count, song zero/negative prefixes, and receipt-accounted entry/shop load
+projection. Preserve rejection of actual missing/mismatched music.
+
+This is accounting only: no playback call, screen, gameplay/RNG/timing or music
+choice changes. The existing approved original story rendering remains in place.
+Refine the audit's music checks to level/shop cross-episode projections; ending
+music is handled by the existing ending owner and must not be falsely labelled a
+hold merely by applying an entry-only validator. Label the report's findings as
+projection-policy checks, not proof an ordinary continuation is blocked. Re-run
+the audit and relevant story/entry/shop validation suites before documenting final
+counts and priorities. Autosave/mini-game/new UI semantics stay held pending their
+own investigation/approval where required.
+
+
+### Structural route audit findings and music fix (2026-12-02)
+
+The maintained native parser was called 12,096 times: 168 physical section
+markers × 72 contexts (initial difficulties 1/2/3/4/6/8, ship IDs 11/13/2,
+both all-players-alive states, cube boundary values 0/4, two-player/action true,
+Timed Battle off). The per-episode section counts are 48, 24, 25, 51 and 20.
+The reproducible JSON includes input SHA-256 hashes, native build ID, the full
+context matrix, deduplicated script results/directives/metadata and default-chain
+traces: `build/network-campaign-route-audit.json`. Run
+`network_campaign_audit_test.gd` with the existing gdUnit runner to regenerate it.
+
+The audit uses cross-episode entry/post-shop projection policy checks; ordinary
+continuations and ending owners have separate policies. Its first scan applied
+entry music checks too broadly to ending results; the final classifier excludes
+ending music from that entry-only check. It also found a real entry-validator
+index mismatch: native ScriptEffects.songs and the original renderer both use
+atoi(argument) - 1, while _music_accounted compared the raw argument. That
+validator now uses the same zero-based representation, with exact ordered/count
+matching when song metadata is present. Playback, screen rendering, RNG and all
+native gameplay remain unchanged. Corrected fixtures use ]M 25 → song 24.
+
+After correction, all 360 fixed-context default traces (72 per episode) reach an
+episode ending, with no cross-episode projection-policy findings, cycles or
+out-of-range targets along those traced paths. This is structural evidence only:
+it does not execute levels, earn rewards, follow dynamic level-event branches,
+validate all ordinary continuation behavior, or cover mods/physical phones.
+
+Remaining findings, outside those fixed default traces:
+
+| Episode | Input sections | Findings requiring separate work |
+|---|---|---|
+| 1 | 40 | Autosave at the optional mini-game shop |
+| 1 | 41 | Executed mini-game loadout/mode contract |
+| 1 | 45–48 | EOF-only section markers; not normal default progression |
+| 4 | 38–39, 44, 48 | Autosave-bearing optional shop routes |
+| 4 | 40, 45 | Executed mini-game loadout/mode contracts |
+| 4 | 48 | Unsupported `]n[` story directive, in addition to autosave |
+
+Episodes 2, 3 and 5 have no findings under these declared projection checks.
+No level-attached map or nested-shop finding appeared in the scanned matrix;
+ordinary shop maps retain the existing last-destination Arcade selection.
+Optional mini-game labels remain distinct from actually executing a mini-game.
+
+Priority: investigate original backup/autosave ownership and mini-game enter/exit
+restore rules together before implementing these optional routes. They need
+independent session contracts rather than skipping saves/modes. Investigate `]n[`
+against the frozen reference before assigning behavior; its current local screen
+renderer does not implement it. New UI/uncertain mechanics still require the
+repository's explicit choices/approval. Keep these routes held until verified.
+
+
+Validation: the 28-case story/entry/shop/rendering/audit regression passes with
+actual exit 0 and zero errors/failures/orphans
+(`build/network-route-regression-report`, `build/network-route-regression.log`).
+A final four-case tooling/music subset rerun also passes after the last fixture
+cleanup (`build/network-route-audit-tooling-report`,
+`build/network-route-audit-tooling.log`), regenerating the JSON and asserting every
+native music-bearing projection matches the corrected convention. Earlier entry
+projection fixtures also passed in the 19-execution focused run (including shared
+inherited tests). These counts are executions, not independent full-campaign runs.
+Formatting/lint for five changed/new GDScript files, `git diff --check` and all
+three Windows shutdown probes pass (`build/network-route-audit-shutdown`). Rust
+is unchanged; Rust/Clippy were not repeated. No exported Linux package gate, APK,
+physical phone or internet check was run. The authorized notification commit is
+pushed as `005c36a`; this route-audit/music-accounting increment is documented and
+uncommitted. Optional autosave/mini-game ownership is the next implementation
+investigation; unsupported `]n[` behavior remains held pending reference evidence.
