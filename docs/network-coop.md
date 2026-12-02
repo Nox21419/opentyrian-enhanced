@@ -6523,10 +6523,110 @@ captures, returned/input copy isolation, boundary/schema/drift rejection and
 unchanged RNG draws. Inherited per-test Game/save sentinels remain unchanged.
 All three new GDScript files pass formatting/lint; `git diff --check` passes.
 
-The restore investigation, approved plan and this implementation are uncommitted.
+The restore investigation, approved plan and this implementation are pushed as `4717042`.
 Rust/native code is unchanged since `650f4fd`; native builds, Rust/Clippy,
 shutdown probes, live-peer activation, exported Linux package, APK, physical
 phones and internet checks were not repeated for this detached GDScript work.
 The earlier strict-Clippy failures remain recorded in preparation evidence.
 Live mini-game input, terminal ownership/peer agreement, actual atomic restore
 and original shop/Statistics presentation remain subsequent integration work.
+
+
+### Mini-game identity peer agreement plan before implementation (2026-12-02)
+
+The detached restore increment is pushed as `4717042`. The user requested step 1:
+agree checkpoint, entry and terminal identities between peers without activation,
+input changes or restoration. Add a distinct fixed 96-byte `OT2M` control codec,
+using the existing five-message offer/ready/commit/ack/release exchange. Make the
+existing episode-load agreement's codec injectable with its current codec as the
+unchanged default; keep ordinary packet acceptance and receipts unchanged.
+
+A new mini-game connection owner will sequence checkpoint (1), entry (2) and
+terminal result (3), binding each locally derived digest to its parent digest.
+Each stage uses session, campaign epoch, local presented boundary tick, role and
+stage identity. Checkpoint/entry share the campaign boundary tick; terminal uses
+its independently captured mini-game tick and remains in the same campaign
+transaction epoch (no simulation adoption is implied). Later stages require
+completed prior receipts. Return identity-only receipts, with no next-epoch or
+load authority. Keep bounded completed-stage history for valid duplicate controls;
+buffer at most one next-stage host offer while waiting for local preparation,
+with a fixed timeout that duplicates cannot extend. Reject mismatch, role spoof,
+future/skipped stages, malformed/reserved bytes, conflicting duplicate and
+failed transport sends. Revalidate referenced local owners before exposing
+receipts, and revoke state on disconnect/stop.
+
+Expose explicit prepare/propose/receipt hooks in the gameplay connection, accept
+OT2M only in RUNNING startup transport, and require the first checkpoint to match
+the current owned result and committed shop proposal. No automatic optional-shop
+selection or mini-game start is introduced. Terminal node ownership remains the
+local caller's responsibility until future live mini-game adoption exists.
+Test codec/state-machine behavior and real loopback ENet exchanges with independent
+native-derived descriptors and controlled terminal evidence, including delayed
+local preparation, timeouts, stale traffic, conflicting data and send/disconnect
+failures. Run existing episode-load agreement and relevant gameplay routing
+regressions, formatting/lint/diff; report physical-phone and internet limitations.
+
+### Mini-game identity agreement implementation (2026-12-02)
+
+The separate `OT2M` codec admits only fixed 96-byte digest controls with bounded
+stage, roles, session/epoch/tick, zero reserved byte and exactly two SHA-256
+identities. `network_mini_game_connection.gd` composes the existing five-message
+agreement with this codec, retaining completed exchanges for duplicate checking.
+Its three stages bind checkpoint → source proposal, entry → checkpoint and
+terminal result → entry. Receipts contain identity/parent and context only;
+the underlying load helper's next-epoch field is deliberately not exported.
+The existing episode-load agreement's codec is injectable through an optional
+constructor argument; ordinary callers still use OT2L and unchanged defaults.
+
+Later local preparation requires the previous receipt. One next-stage host offer
+may wait for the corresponding local owner with a non-extending timeout; no
+acknowledgement is sent until independent local derivation matches. Conflicting
+messages, role/context/stage errors, owner invalidation, timeout, stop and send
+failure revoke permission. Local descriptor owners are checked before receipt
+access; stale foreign-session/older-epoch controls are ignored only after codec
+and sender validation.
+
+The startup RUNNING packet allowlist and gameplay dispatcher now recognize OT2M.
+Explicit `prepare_mini_game_checkpoint`, `prepare_mini_game_entry`,
+`prepare_mini_game_result`, `propose_mini_game_agreement` and `mini_game_receipt`
+hooks expose this exchange. The checkpoint gate verifies the existing completed
+source boundary and its committed shop proposal/result, and uses the current
+pause/input epoch. Entry/result preparation flushes any acknowledgement generated
+by an early offer. Both peers must explicitly prepare their checkpoint before
+the host proposes it; incoming packets do not manufacture checkpoint ownership.
+Stop/failure and successful ordinary level/episode adoption clear the mini-game
+transaction. Late old-epoch controls are ignored after ordinary adoption.
+
+There is no automatic optional-shop choice, native preparation/activation, runner
+adoption, player input change, debrief display or actual restoration. The terminal
+node-to-entry association remains the local caller's responsibility; this work
+does not supply a future live mini-game preparation/activation receipt. A terminal
+stage retains the campaign transaction epoch with the local mini-game final tick,
+not an implicitly adopted simulation epoch.
+
+The final identity/codec regression passes 40 executions with actual Godot exit 0
+and zero errors/failures/orphans: `build/network-mini-identity-final-report`,
+`build/network-mini-identity-final.log`. It includes two real loopback ENet cases,
+six new agreement cases, 26 inherited restore/entry/checkpoint/cursor cases and
+six existing episode-load agreement cases. Tests cover all three stages, local
+entry derivation delayed behind the host offer, wrong lineage/roles/bytes/stages,
+premature commit, stale context, duplicate history, fixed timeouts, owner
+revocation, send failure and disconnect, equal role-independent receipts and
+absence of next-epoch/runner activation. ENet tests exercise real startup and
+gameplay routing with explicit RUNNING/source-authority fixtures and controlled
+terminal evidence; they do not claim a naturally earned mini-game run.
+Initial testing exposed a type-inference error after codec injection; the decoded
+message now has an explicit Dictionary type, and the full suite was rerun.
+
+All seven affected/new GDScript files pass formatting/lint. Native Rust code is
+unchanged; no native rebuild, Rust/Clippy, exported package gate, APK, physical
+phone or internet check is claimed. The previously recorded Clippy limitations
+remain. This identity agreement increment is uncommitted.
+
+The separate ordinary gameplay-connection regression also passes all six cases,
+actual exit 0 and zero errors/failures/orphans:
+`build/network-mini-gameplay-regression-report`,
+`build/network-mini-gameplay-regression.log`. It covers real native ENet input,
+original two-player views, explicit pacing, malformed-input cleanup and the
+two-view barrier. Combined with the 40-case run above this is 46 executions.
+`git diff --check` passes. Shutdown probes were not repeated for this increment.

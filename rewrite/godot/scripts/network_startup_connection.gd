@@ -141,7 +141,8 @@ func _receive_packet(packet: PackedByteArray) -> void:
 						"OTE1".to_utf8_buffer(),
 						"OT2R".to_utf8_buffer(),
 						"OT2S".to_utf8_buffer(),
-						"OT2L".to_utf8_buffer()
+						"OT2L".to_utf8_buffer(),
+						"OT2M".to_utf8_buffer()
 					]
 				)
 			)

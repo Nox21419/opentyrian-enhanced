@@ -5,6 +5,7 @@ extends RefCounted
 const Wire := preload("res://scripts/network_episode_load_protocol.gd")
 const Data := preload("res://scripts/network_story_script.gd")
 const TIMEOUT_MS := 30000
+var _wire: Script = Wire
 var error := ""
 var _context := {}
 var _manifest := ""
@@ -15,6 +16,10 @@ var _sent := {}
 var _outbox: Array[Dictionary] = []
 
 
+func _init(wire: Script = Wire) -> void:
+	_wire = wire
+
+
 func begin(context: Dictionary, manifest: String, diagnostic: String) -> bool:
 	if not _context.is_empty() or context.size() != 5:
 		return _fail("invalid_episode_load_context")
@@ -22,7 +27,7 @@ func begin(context: Dictionary, manifest: String, diagnostic: String) -> bool:
 	probe["kind"] = "offer" if context.get("player") == 1 else "ready"
 	probe["manifest"] = manifest
 	probe["diagnostic"] = diagnostic
-	if not Wire.valid(probe):
+	if not _wire.valid(probe):
 		return _fail("invalid_episode_load_context")
 	_context = context.duplicate()
 	_manifest = manifest
@@ -47,7 +52,7 @@ func offer() -> bool:
 func receive(packet: PackedByteArray) -> bool:
 	if not poll():
 		return false
-	var message := Wire.decode(packet, 3 - _context.player)
+	var message: Dictionary = _wire.decode(packet, 3 - _context.player)
 	if message.is_empty():
 		return _fail("invalid_episode_load_packet")
 	if message.session != _context.session or message.epoch < _context.epoch:
@@ -93,7 +98,7 @@ func settle(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("episode_load_send_failed")
 	for message in _outbox:
-		if transport.send_packet(Wire.encode(message)) != OK:
+		if transport.send_packet(_wire.encode(message)) != OK:
 			return _fail("episode_load_send_failed")
 		_sent[message.kind] = true
 	_outbox.clear()

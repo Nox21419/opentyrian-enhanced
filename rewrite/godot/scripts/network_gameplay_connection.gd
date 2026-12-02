@@ -2,6 +2,10 @@
 ## is separate; only explicit Ready, Start, capture and advance calls do work.
 extends "res://scripts/network_preview_connection.gd"
 
+const MiniGame := preload("res://scripts/network_mini_game_connection.gd")
+const MiniGameWire := preload("res://scripts/network_mini_game_protocol.gd")
+var _mini_game: RefCounted
+
 const Runner := preload("res://scripts/network_touch_runner.gd")
 const Buffer := preload("res://scripts/network_input_buffer.gd")
 const Wire := preload("res://scripts/network_protocol.gd")
@@ -113,6 +117,7 @@ func _ready() -> void:
 
 
 func stop() -> void:
+	_clear_mini_game()
 	_episode_adoption.clear()
 	discard_next_episode_level()
 	_episode_history.clear()
@@ -290,6 +295,7 @@ func adopt_next_level() -> bool:
 	_runner = runner
 	_preparation = _pending_preparation
 	_pending_preparation = null
+	_clear_mini_game()
 	_active_context = context
 	_active_request = request.duplicate(true)
 	_pause = pause
@@ -391,6 +397,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _mini_game != null and not _mini_game.poll():
+		_fail(_mini_game.error)
 	if running() and _episode_load_agreement != null and not _episode_load_agreement.poll():
 		_fail(_episode_load_agreement.error)
 	if running() and _after_shop_story != null and not _after_shop_story.poll():
@@ -1038,6 +1046,7 @@ func adopt_next_episode(sequence: int) -> bool:
 	_runner = runner
 	_preparation = pending
 	_pending_episode = null
+	_clear_mini_game()
 	_active_context = context
 	_active_request = request.duplicate(true)
 	_episode_history = manifest.history.duplicate(true)
@@ -2369,6 +2378,25 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == MiniGameWire.MAGIC.to_utf8_buffer():
+		var context := _gameplay_context()
+		var message := MiniGameWire.decode(packet, 3 - context.player)
+		if message.is_empty():
+			_fail("invalid_mini_game_packet")
+			return
+		if message.session != context.session or message.epoch < _pause.epoch:
+			return
+		if message.epoch != _pause.epoch:
+			_fail("mini_game_epoch_mismatch")
+			return
+		if _mini_game == null:
+			_fail("mini_game_before_preparation")
+			return
+		if not _mini_game.receive(packet):
+			_fail(_mini_game.error)
+			return
+		_settle_mini_game()
+		return
 	if packet.slice(0, 4) == EpisodeLoadWire.MAGIC.to_utf8_buffer():
 		_receive_episode_load(packet)
 		return
@@ -2647,6 +2675,7 @@ func _receive_story(packet: PackedByteArray) -> void:
 
 
 func _fail(reason: String) -> bool:
+	_clear_mini_game()
 	_episode_adoption.clear()
 	discard_next_episode_level()
 	_episode_history.clear()
@@ -2669,3 +2698,65 @@ func _fail(reason: String) -> bool:
 	_runner.stop()
 	_activated = false
 	return super._fail(reason)
+
+
+## Explicit identity agreement hooks only. No activation or simulation adoption.
+func prepare_mini_game_checkpoint(checkpoint: RefCounted) -> bool:
+	if not running() or checkpoint == null:
+		return false
+	if not _verify_continuation_state():
+		return false
+	var saved: Dictionary = checkpoint.descriptor()
+	var proposal := committed_continuation(1)
+	if saved.is_empty() or proposal.is_empty():
+		return false
+	if saved.source_result != _level_result.record().get("digest") or saved.source_proposal != proposal.get("digest"):
+		return _fail("mini_game_checkpoint_not_owned")
+	if _mini_game != null:
+		return _mini_game.matches_checkpoint(checkpoint) or _fail("changed_mini_game_checkpoint")
+	var context := _gameplay_context()
+	context["tick"] = ticks_executed()
+	context.epoch = _pause.epoch
+	_mini_game = MiniGame.new()
+	return _mini_game.begin(context, checkpoint) or _fail(_mini_game.error)
+
+
+func prepare_mini_game_entry(entry: RefCounted) -> bool:
+	if not running() or _mini_game == null:
+		return false
+	var accepted: bool = _mini_game.prepare_entry(entry)
+	if not _mini_game.error.is_empty():
+		return _fail(_mini_game.error)
+	return _settle_mini_game() if accepted else false
+
+
+func prepare_mini_game_result(result: RefCounted) -> bool:
+	if not running() or _mini_game == null:
+		return false
+	var accepted: bool = _mini_game.prepare_result(result)
+	if not _mini_game.error.is_empty():
+		return _fail(_mini_game.error)
+	return _settle_mini_game() if accepted else false
+
+
+func propose_mini_game_agreement() -> bool:
+	if not running() or _mini_game == null or not _mini_game.offer():
+		return false
+	return _settle_mini_game()
+
+
+func mini_game_receipt(stage: int) -> Dictionary:
+	return _mini_game.receipt(stage) if running() and _mini_game != null else {}
+
+
+func _settle_mini_game() -> bool:
+	if not _mini_game.settle(_connection.transport):
+		return _fail(_mini_game.error)
+	changed.emit()
+	return true
+
+
+func _clear_mini_game() -> void:
+	if _mini_game != null:
+		_mini_game.stop()
+	_mini_game = null
