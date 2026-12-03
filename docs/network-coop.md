@@ -6621,7 +6621,7 @@ message now has an explicit Dictionary type, and the full suite was rerun.
 All seven affected/new GDScript files pass formatting/lint. Native Rust code is
 unchanged; no native rebuild, Rust/Clippy, exported package gate, APK, physical
 phone or internet check is claimed. The previously recorded Clippy limitations
-remain. This identity agreement increment is uncommitted.
+remain. This identity agreement increment is pushed as `2e3da20`.
 
 The separate ordinary gameplay-connection regression also passes all six cases,
 actual exit 0 and zero errors/failures/orphans:
@@ -6630,3 +6630,166 @@ actual exit 0 and zero errors/failures/orphans:
 original two-player views, explicit pacing, malformed-input cleanup and the
 two-view barrier. Combined with the 40-case run above this is 46 executions.
 `git diff --check` passes. Shutdown probes were not repeated for this increment.
+
+
+### Mini-game input ownership investigation / proposed scope (2026-12-03)
+
+Next-step investigation after `2e3da20`: `level.rs` processes one player until
+native two-player mode becomes active. TIME WAR remains one-player. Galaga's
+purple ball activates a linked Dragonwing, and native armor/lives depletion
+removes it. `link.rs::linked_player_movement` attaches the companion to P1's
+position and uses P2 controls for its rotating linked gun/fire; Galaga disables
+ordinary voluntary unlinking. `player.rs::read_player_controls` already accepts
+per-player mouse frames through the existing device gates. No new independent
+ship, free movement or linking rule should be introduced for the guest.
+
+The existing network runner ORs both phones' `new_key` flags into the global
+native new-key state. That state is not scoped to an active P2 ship. An inactive
+guest must not acquire an unreviewed ability to advance a mini-game ending via
+that path. Existing ordinary co-op input approvals/tests do not prove this
+single-player/conditional-companion adaptation equivalent.
+
+Recommended direction: retain host/P1 ownership of the primary ship throughout;
+use guest/P2 input only through the native companion processing when Galaga
+activates it. TIME WAR and Galaga without a companion leave guest gameplay input
+inactive. Native rules continue to position the linked ship and determine its
+appearance/loss. Keep global ending/new-key ownership with the host, and keep
+pause/leave on the existing separate session-control path. Alternative: host
+operates the entire original mini-game and guest spectates throughout, including
+Galaga's companion; this reduces input coordination but gives the guest no
+mini-game gameplay role. Do not merge both phones onto P1 or force two ships.
+
+Implementation plan after the user's direction and express scoped approval:
+
+1. Add a detached, entry-bound mini-game input profile rather than weakening the
+   existing Arcade profile. Validate full frame grammar, Android movement bounds,
+   original device flags and original dedicated-special eligibility. Record which
+   phone owns P1/P2/global ending input in the immutable policy identity.
+2. Add an explicit mini-game runner path accepting that profile and the already
+   prepared original-mode native node. Preserve deterministic tick scheduling,
+   per-frame ownership and native companion gating. Avoid local-wall-time or
+   presentation-derived active-player decisions. Do not alter original movement,
+   linked-gun calculations, special restrictions, weapon ownership or RNG rules.
+3. Test P1's isolated input against existing paths for all three mini-games;
+   cover companion absent/spawned/lost, P2 linked aim/fire, ignored inactive guest
+   movement/fire and host-only global ending input. Check equivalent native
+   state/frame/event order, core RNG, peer consistency and transition boundaries,
+   including held input at spawn/loss. Any required native instrumentation must
+   remain test-only and never create gameplay state in production.
+4. Bind the policy to future mini-game preparation/entry agreement before live
+   activation. Keep that later live handoff/restore work separate from this
+   detached input increment. Run relevant Rust/Godot regression, native rebuild
+   if required, formatting/lint/diff and appropriate lifecycle checks.
+
+Remaining uncertainty: two simultaneous pointing devices, linked gun direction,
+held input at companion transitions and global ending input have not been verified
+for mini-games. The frozen `c-final` checkout remains unavailable. Under AGENTS.md's
+Android gameplay rule, obtain express approval before implementing the chosen
+input adaptation. Frontend changes (guest waiting/controls/HUD presentation) still
+require their own concrete directions and choice before implementation; this
+scope changes no visible screen. No input code was changed during investigation.
+This documentation update passes `git diff --check`; game tests were not repeated.
+
+
+### Approved detached mini-game input API detail (2026-12-03)
+
+The user approved host/P1 primary controls, guest/P2 conditional Galaga gun
+controls, and host-only global ending/new-key ownership. Before code changes:
+add a hashed entry-bound profile containing input delay, Galaga eligibility,
+original dedicated-special eligibility and explicit primary/companion/ending
+owners. A mini-game runner subclass will reuse the existing fixed-tick buffer
+and native step adapter via narrow validation/neutral/projection/new-key hooks;
+the ordinary runner retains its existing defaults. Validate the entry/profile
+and fresh native mode/loadout before detached activation. TIME WAR guest frames
+project to neutral. Galaga P2 controls are delivered to the existing native gate,
+which alone decides when the companion is processed; do not precompute its active
+state from the prior displayed frame. Ignore guest new-key globally.
+
+Keep original device flags, clamps, linked movement/fire and special rules.
+Test-only Rust fixtures will inject the original purple-ball collision and
+companion depletion to compare shared/per-player paths, RNG/frame/mode/event
+state and held-input transitions without adding any production injection API.
+Godot tests will compare the detached runner to native reference steps, exercise
+profile/entry mismatch, waiting/input delay, pause input reset, global new-key
+ownership and policy immutability, and rerun ordinary runner tests. Rebuild the
+bridge if native source identity changes; test native/golden scenarios, format/
+lint/diff and appropriate shutdown cleanup. No live session adoption, visible
+controls/HUD, gameplay rule or restore changes belong to this approval.
+
+### Approved detached mini-game input implementation / evidence (2026-12-03)
+
+`network_mini_game_inputs.gd` builds a hashed, immutable-copy entry-bound input
+profile with explicit P1/host primary ownership, P2/guest Galaga companion
+ownership and host-only global ending ownership. Input delay and Android frame
+limits retain the existing grammar. Galaga disallows dedicated-special input;
+TIME WAR admits the existing P1-only dedicated-special profile when requested.
+These eligibility checks do not replace the native equipment/special rules.
+
+`network_mini_game_runner.gd` subclasses the fixed-tick adapter through narrow
+configuration/frame/neutral/projection/new-key hooks added to
+`network_touch_runner.gd`. Ordinary runner defaults retain the previous behavior.
+The mini-game entry point checks the local entry/profile and fresh native mode/
+loadout; generic Arcade/continuation entry points reject mini-game use. TIME WAR
+guest frames project to neutral. Galaga's current P2 frame reaches the existing
+native companion gate; no displayed/prior-tick state decides its activation.
+Only P1 new-key reaches the global native key state, so guest touches do not
+advance endings. Pause/resume reuses the existing epoch buffer reset without a
+native reload, and invalidated entry ownership stops the detached runner.
+
+The profile is copied at activation and returned descriptors remain isolated.
+Fresh mode/loadout checks are deliberately not a full node/content/seed receipt;
+the caller must own the native preparation for that entry. The policy digest
+must be included in future live preparation/entry agreement before activation.
+No live session owner calls this runner, no input packet codec is widened and
+no phone HUD/touch artwork or waiting screen changes in this increment.
+
+Test-only Rust code in `mini_game_input_tests.rs` is included through cfg(test)
+only. It injects the original purple-ball collision and companion depletion
+inside the test module; no production injection API or mechanics changed.
+Four comparisons pass with original data present:
+
+- P1 pointing input matches the original shared path in ALE, SQUADRON and TIME
+  WAR for 240 ticks per scenario.
+- P2 Galaga linked aim/fire matches its original isolated device path through
+  companion loss. The reference isolates P2's mouse with devices (1,2) in both
+  simulations; production retains its original all-device flags.
+- Inactive guest controls have no effect, and held mouse movement does not
+  accumulate before a companion appears.
+- Both simultaneous pointing devices match the existing analog-movement and
+  keyboard-fire calculations using original all-device flags, through loss.
+  This last comparison intentionally uses different fire representations: only
+  the frame's recorded input-mask metadata is normalized. Player/scroll/shot/
+  enemy/MT/gameplay-RNG hashes, snapshots, mode records and effect events still
+  match; the other comparisons require exact frame records. An initial assertion
+  caught that expected mask metadata difference before the comparison was made
+  explicit. Effects collection is enabled in these tests.
+
+Final Godot regression: 37 executions pass, actual exit 0 and zero errors/
+failures/orphans (`build/network-mini-input-final-report`,
+`build/network-mini-input-final.log`). Seven new input cases, 24 inherited
+entry/checkpoint/cursor/native-preparation cases and six existing ordinary runner
+cases cover all native mini-game initial profiles, validation/entry mismatch,
+isolated policy copies, native-reference stepping, both runner roles with input
+delay, wait/retransmission, resume epochs, inactive guest frames, and a controlled
+native-call probe that verifies host-only global new-key forwarding. The probe
+does not claim a naturally completed ending screen. A test discovery failure
+from a nonconstant session-string expression was corrected before the passing
+full run.
+
+Native checks: four new input comparisons, five existing network-mouse tests
+and both retained ALE/SQUADRON golden-master tests pass. Logs are
+`build/mini-input-rust-verified.log`, `build/mini-input-ordinary-mice.log` and
+`build/mini-input-golden.log`. The Windows MSVC release bridge was rebuilt and
+installed for the final Godot run (`build/mini-input-native-verified-build.log`).
+All three Windows shutdown probes pass (`build/mini-input-shutdown`). Cargo
+formatting, formatting/lint for all four affected/new GDScript files and
+`git diff --check` pass. Strict Clippy was not repeated; the earlier documented
+toolchain/baseline failures remain. Cargo still emits the existing unused
+workspace rust-version field warning.
+
+The input investigation, approved plan and implementation are uncommitted.
+No frozen C checkout, full mini-game peer journey, live profile/activation or
+restore integration, exported Linux package gate, APK, physical phone or internet
+verification is claimed. Future live handoff must agree the profile identity
+alongside native preparation; new visible controls/waiting/HUD presentation still
+require a frontend choice before implementation.

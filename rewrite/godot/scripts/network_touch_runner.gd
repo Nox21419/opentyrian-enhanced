@@ -32,10 +32,7 @@ func activate_continuation(sim: Node, request: Dictionary, session: String, epoc
 
 func _activate(sim: Node, config: Dictionary, session: String, epoch: int, player: int, continuation: bool) -> bool:
 	stop()
-	if (
-		not (Next.valid_configuration(config) if continuation else Policy.supports(config))
-		or not is_instance_valid(sim)
-	):
+	if not _supports_configuration(config, continuation) or not is_instance_valid(sim):
 		return _fail("invalid_touch_session")
 	for method in [
 		"tick", "level_ended", "network_diagnostic_digest", "set_player_mice", "set_analog", "set_new_key", "step"
@@ -78,7 +75,7 @@ func needs_local_input() -> bool:
 func resume_inputs(epoch: int, tick: int) -> bool:
 	if not _running() or epoch != _epoch + 1 or tick != ticks_executed or _sim.tick() != tick:
 		return _fail("invalid_input_resume")
-	var neutral := [Policy.neutral_frame(1, _config), Policy.neutral_frame(2, _config)]
+	var neutral := _neutral_frames()
 	if _buffer.configure_at(_session, epoch, _player, _config.input_delay, tick, neutral) != OK:
 		return _fail("invalid_input_resume")
 	_epoch = epoch
@@ -90,7 +87,7 @@ func resume_inputs(epoch: int, tick: int) -> bool:
 func capture_local(frame: Dictionary) -> PackedByteArray:
 	if not _running():
 		return PackedByteArray()
-	if _buffer.needs_local_input() and not Policy.valid(frame, _player, _config, _continuation):
+	if _buffer.needs_local_input() and not _valid_frame(frame, _player):
 		_fail("invalid_local_input")
 		return PackedByteArray()
 	return Wire.encode(_buffer.capture_local(frame))
@@ -109,7 +106,7 @@ func receive(packet: PackedByteArray) -> int:
 		return Buffer.Result.INVALID
 	if message.session != _session or message.epoch != _epoch:
 		return Buffer.Result.WRONG_SESSION
-	if message.kind != Wire.Kind.INPUT or not Policy.valid(message.frame, 3 - _player, _config, _continuation):
+	if message.kind != Wire.Kind.INPUT or not _valid_frame(message.frame, 3 - _player):
 		_fail("invalid_remote_input")
 		return Buffer.Result.INVALID
 	var result: int = _buffer.receive(message)
@@ -124,13 +121,14 @@ func advance() -> bool:
 	if _sim.tick() != ticks_executed:
 		return _fail("simulation_tick_changed")
 	var pair: Dictionary = _buffer.take_tick()
-	var first: Dictionary = pair.inputs[0]
-	var second: Dictionary = pair.inputs[1]
+	var frames := _project_frames(pair.inputs)
+	var first: Dictionary = frames[0]
+	var second: Dictionary = frames[1]
 	_sim.set_player_mice(
 		first.mouse_mask, first.mouse_dx, first.mouse_dy, second.mouse_mask, second.mouse_dx, second.mouse_dy
 	)
 	_sim.set_analog(0, 0, 0, 0)
-	_sim.set_new_key(first.new_key or second.new_key)
+	_sim.set_new_key(_global_new_key(first, second))
 	_sim.step(first.mask, second.mask)
 	if _sim.tick() != ticks_executed + 1:
 		return _fail("simulation_did_not_advance")
@@ -152,3 +150,23 @@ func _fail(reason: String) -> bool:
 	_sim = null
 	_buffer.reset()
 	return false
+
+
+func _supports_configuration(config: Dictionary, continuation: bool) -> bool:
+	return Next.valid_configuration(config) if continuation else Policy.supports(config)
+
+
+func _valid_frame(frame: Dictionary, player: int) -> bool:
+	return Policy.valid(frame, player, _config, _continuation)
+
+
+func _neutral_frames() -> Array:
+	return [Policy.neutral_frame(1, _config), Policy.neutral_frame(2, _config)]
+
+
+func _project_frames(frames: Array) -> Array:
+	return frames
+
+
+func _global_new_key(first: Dictionary, second: Dictionary) -> bool:
+	return first.new_key or second.new_key

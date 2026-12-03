@@ -79,6 +79,9 @@ pub mod sound;
 pub mod tables;
 pub mod world;
 
+#[cfg(test)]
+mod mini_game_input_tests;
+
 use tyrian_formats::hdt::ItemTables;
 use tyrian_formats::lvl::Level;
 pub use world::MusicCue;
