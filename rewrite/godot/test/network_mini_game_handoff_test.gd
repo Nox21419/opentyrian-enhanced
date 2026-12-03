@@ -299,7 +299,10 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 	var pair := await _flight_pair()
 	var peers: Array = pair[0]
 	for peer in peers:
+		assert_bool(peer.prepare_mini_game_restore()).is_false()
 		assert_bool(peer.adopt_mini_game()).is_true()
+		assert_bool(peer.prepare_mini_game_restore()).is_false()
+		assert_dict(peer.mini_game_restore_descriptor()).is_empty()
 		assert_bool(peer.mark_view_ready()).is_true()
 	await _until_mini(func(): return peers[0].views_ready() and peers[1].views_ready())
 	# Controlled final-boundary records exercise transaction routing, not earned play.
@@ -313,13 +316,37 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 	)
 	assert_dict(peers[0].mini_game_receipt(3)).is_equal(peers[1].mini_game_receipt(3))
 	assert_int(peers[0].mini_game_receipt(3).epoch).is_equal(2)
+	var proposals := []
 	for peer in peers:
+		var source: Node = peer.get("_preparation").get("_preview")
+		var before: String = source.network_diagnostic_digest()
+		var history: Dictionary = peer.episode_history()
+		var observer: RefCounted = peer.get("_episode_observer")
+		assert_bool(peer.prepare_mini_game_restore()).is_true()
+		var proposal: Dictionary = peer.mini_game_restore_descriptor()
+		assert_bool(proposal.held).is_true()
+		assert_str(proposal.kind).is_equal("next_section_with_checkpoint")
+		proposals.append(proposal.duplicate(true))
+		proposal.restore.history.clear()
+		assert_bool(peer.prepare_mini_game_restore()).is_true()
+		assert_dict(peer.mini_game_restore_descriptor()).is_equal(proposals.back())
+		assert_str(source.network_diagnostic_digest()).is_equal(before)
+		assert_dict(peer.episode_history()).is_equal(history)
+		assert_bool(peer.get("_episode_observer") == observer).is_true()
 		assert_bool(peer.advance()).is_false()
 		assert_bool(peer.needs_local_input()).is_false()
 		assert_bool(peer.prepare_continuation()).is_false()
 		assert_bool(peer.is_mini_game()).is_true()
 		assert_int(peer.ticks_executed()).is_equal(0)
+	assert_dict(proposals[0]).is_equal(proposals[1])
+	# Advancing the retained source is invalid; a held proposal cannot authorize it.
+	var changed_source: Node = peers[0].get("_preparation").get("_preview")
+	changed_source.step(0, 0)
+	assert_bool(peers[0].prepare_mini_game_restore()).is_false()
+	assert_str(peers[0].error).is_equal("mini_game_restore_source_changed")
+	for peer in peers:
 		peer.stop()
+		assert_dict(peer.mini_game_restore_descriptor()).is_empty()
 	for prepared in pair[2]:
 		prepared.clear()
 

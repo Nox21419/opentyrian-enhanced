@@ -7112,3 +7112,52 @@ runner update removes its obsolete detached-only description; runtime code is
 unchanged from these checks. Formatting/lint and git diff --check passed afterward.
 No Rust/native code changed in this increment. No APK, physical-phone, internet
 or exported-package verification is claimed, and no build is being handed over.
+
+### Live terminal to held restore proposal plan (2026-12-03)
+
+The live handoff is committed and pushed as `976d76b`. Next, connect the already
+approved detached restore policy to the live backend's retained owners, without
+applying restoration or changing a screen. Add explicit prepare/accessor APIs for
+a held proposal, available only after live mini-game adoption and the stage-three
+terminal receipt. Use the backend-owned checkpoint, entry and terminal, require
+the receipt identity to match that terminal, and revalidate retained campaign
+content/native source identity before capture. Keep a copy of the binding receipt
+and reject changed recapture; clear the held owner with all other mini-game state.
+No remote data may construct a checkpoint or select a restoration branch.
+
+Test refusal before adoption/result agreement, matching peer proposals after real
+ENet agreement, deep-copy isolation, retained campaign/native/history/observer
+state, duplicate preparation, stopped-session cleanup and source drift. Extend
+the existing controlled terminal handoff case and retain its explicit fixture
+limitation. Rerun the handoff suite, formatter/lint and diff checks. This increment
+only wires previously approved held data: no gameplay ticks, carry application,
+save/profile writes, scene transitions, restore epoch or new packet authority.
+Actual atomic restoration and original shop/Statistics presentation remain a
+separate decision requiring the relevant mechanics and frontend approvals.
+
+### Live held restore binding evidence (2026-12-03)
+
+Implemented `prepare_mini_game_restore()` and `mini_game_restore_descriptor()`
+on the gameplay backend. Explicit preparation requires live adoption and the
+stage-three terminal receipt, matches the owned terminal digest, rechecks retained
+content/native source identity and captures the previously approved policy from
+the backend's checkpoint/entry/result owners. Repeated preparation checks the
+same receipt and owner; callers receive deep copies. Stop/failure clears ownership.
+The descriptor remains held data, with no restore/scene/save authority or new
+network exchange; peers have agreed the terminal, not a new restore permission.
+
+The 44-case handoff suite passed again, Godot exit 0 and zero errors, failures,
+skips or orphans (`build/mini-restore-live-report`). Its controlled terminal case
+now also checks unavailable pre-adoption/pre-result proposals, identical peer
+descriptors after ENet terminal agreement, repeat/copy isolation, unchanged
+campaign native/history/observer state, source drift rejection and stopped cleanup.
+This is controlled terminal evidence, not a naturally finished mini-game restore.
+Formatting/lint and git diff --check passed. No Rust/native or frontend changes
+were made; package, phone, internet and shutdown checks were not repeated for this
+held-data increment. These follow-up changes are uncommitted.
+
+Next: agree the complete held restore proposal between peers, then separately
+authorize and implement atomic campaign ownership restoration and its original
+shop/Statistics presentation. Retained source state is not automatically a
+ready-to-load target: route/script, carry and any new input epoch must be derived
+and validated without reusing ordinary Arcade continuation on mini-game stats.

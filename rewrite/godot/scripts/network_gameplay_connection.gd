@@ -5,6 +5,9 @@ extends "res://scripts/network_preview_connection.gd"
 const MiniHandoffWire := preload("res://scripts/network_mini_game_handoff_protocol.gd")
 const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
 const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
+const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
+var _mini_restore: RefCounted
+var _mini_restore_receipt := {}
 var _mini_handoff: RefCounted
 var _mini_handoff_candidate := {}
 var _mini_flight: MiniPrepared
@@ -2832,6 +2835,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_restore = null
+	_mini_restore_receipt.clear()
 	_mini_handoff = null
 	_mini_handoff_candidate.clear()
 	_mini_early_ready = false
@@ -3063,3 +3068,39 @@ func note_mini_game_terminal(presented_tick: int) -> bool:
 	if player_for_view() == 1 and not _mini_game.offer():
 		return _fail(_mini_game.error)
 	return _settle_mini_game()
+
+
+## Held data only. Does not restore campaign state or authorize a scene/load.
+func prepare_mini_game_restore() -> bool:
+	if not running() or not is_mini_game():
+		return false
+	var receipt := mini_game_receipt(3)
+	if receipt.is_empty():
+		return false
+	if receipt.identity != _mini_terminal.record().get("digest"):
+		return _fail("mini_game_restore_terminal_changed")
+	if not _preparation.verify_current():
+		return _fail("mini_game_restore_content_changed")
+	var source: Node = _preparation.get("_preview")
+	if (
+		not is_instance_valid(source)
+		or source.network_diagnostic_digest() != _mini_flight_descriptor.preparation.source_diagnostic
+	):
+		return _fail("mini_game_restore_source_changed")
+	if _mini_restore != null and receipt != _mini_restore_receipt:
+		return _fail("mini_game_restore_receipt_changed")
+	var owner: RefCounted = _mini_restore if _mini_restore != null else MiniRestore.new()
+	var owners: Dictionary = _mini_game.get("_owners")
+	if not owner.capture(owners[1], owners[2], _mini_terminal, receipt.identity):
+		return _fail(owner.error)
+	_mini_restore = owner
+	_mini_restore_receipt = receipt.duplicate(true)
+	return true
+
+
+func mini_game_restore_descriptor() -> Dictionary:
+	if not running() or not is_mini_game() or _mini_restore == null:
+		return {}
+	if mini_game_receipt(3) != _mini_restore_receipt:
+		return {}
+	return _mini_restore.descriptor()
