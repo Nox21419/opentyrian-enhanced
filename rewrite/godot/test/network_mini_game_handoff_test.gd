@@ -43,6 +43,10 @@ class FlightPeer:
 		return _active_context.duplicate() if not _active_context.is_empty() else super._gameplay_context()
 
 	func _process(_delta: float) -> void:
+		if _mini_screens != null:
+			_mini_screens.poll(Time.get_ticks_msec())
+			if not _mini_screens.error.is_empty():
+				_fail(_mini_screens.error)
 		if _mini_restore_flow != null and not _mini_restore_flow.poll():
 			_fail(_mini_restore_flow.error)
 		if _mini_handoff != null and not _mini_handoff.poll():

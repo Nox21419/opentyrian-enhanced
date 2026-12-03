@@ -7380,3 +7380,103 @@ size. Subsequent passing runs explicitly used the absolute build/mini-return-pro
 APPDATA directory. No package/APK, physical phone, internet or build handover is
 claimed. This increment is uncommitted; the existing restoration/frontend approval
 remains applicable to subsequent live integration.
+
+### Live mini-game Statistics barriers plan before implementation (2026-12-03)
+
+Return-route/Statistics source is pushed as `7a7b1ca`. Next wire the approved
+screen into the existing network player, with separate OT2D fixed-size result/
+ready/advance controls. Reuse the existing Completion phase engine through a
+codec adapter, not the ordinary campaign completion instance. Compare the full
+owned return-route digest (including native script) in the current input epoch
+and terminal tick; keep host elapsed time for original Statistics presentation.
+OT2D must be disjoint from ordinary input/completion and all other domains.
+Require locally owned terminal/restore comparison evidence before deriving a
+screen flow; early peer result after that evidence may initialize the same local
+candidate, but cannot supply a route. Poll timeouts and clear on exit.
+
+The player prepares/proposes the already implemented local restore comparison
+after terminal agreement, derives its return owner and starts the new route/screen
+comparison. Guard changed-signal reentrancy. Alive TIME WAR freezes the original
+final frame, binds the approved original screen and uses both-view readiness,
+host-only phase advance and both final fades. Death has no Statistics and uses
+the same agreed phase barriers without displaying a screen. Both routes remain
+frozen; no campaign input or ordinary completion/cursor may run.
+
+After phase three, notify a separate session continuation hook. Record an owned,
+comparison-bound return checkpoint before any later shop/episode-ending/native
+adoption. Detach the old flight borrow only when that handoff succeeds. This
+increment connects one screen and its held session handoff; application of saved
+campaign values and restore-specific episode-ending/shop owners remain following
+steps under the existing approval. Do not resume the retained ended runner or
+misrepresent a held checkpoint as a restored playable campaign.
+
+Test wire domains/roles/kinds, full-route mismatch, send/timeout failure, real
+ENet phase ordering, guest rejection, delayed peer screens/fades, route state
+preservation, idempotence/reentrancy and cleanup. Use real network player scenes
+with controlled terminal boundaries, clearly distinguished from naturally earned
+mini-game completion. Rerun ordinary player/completion and debrief regressions,
+format/lint/diff and shutdown checks; preserve the exported-package/phone limits.
+
+### Live mini-game Statistics and session checkpoint evidence (2026-12-03)
+
+Implemented OT2D via network_mini_game_screen_protocol.gd: only fixed-size
+LEVEL_RESULT/READY/ADVANCE records are accepted, isolated from ordinary OT2N.
+The existing Completion engine now has a separate mini-game instance comparing
+the complete return-route digest, terminal tick and current input epoch. Host
+elapsed time is retained for both Statistics views. No normal Arcade result,
+cursor, observer or completion state is substituted.
+
+network_player now drives local restore comparison after terminal agreement,
+prepares/compares the native-derived return route, freezes the original final
+frame and opens the approved mode-specific Statistics adapter. Both screens must
+reach each phase; only host input requests advance, and phase three waits for both
+final fades. Death uses the same route agreement/barriers without Statistics.
+A changed-signal reentrancy guard protects screen construction. The no-screen
+death path schedules another drive only when its committed phase changes, so a
+synchronously committed final phase cannot strand the host without another packet.
+
+network_session.continue_mini_game_player validates the route again after phase
+three and records a copy-isolated held checkpoint before disabling/detaching the
+old flight borrow. It is idempotent for the same route. The retained scene still
+permits exit/focus-loss cleanup, and the session monitors ownership/disconnect.
+Stop clears the checkpoint and both retained/temporary native owners. No restored
+equipment/cash/carry is applied, no new flight epoch is allocated, and no shop or
+episode-ending owner is entered yet. That atomic application remains the next
+approved integration step; this checkpoint is not playable campaign restoration.
+
+Initial integration runs failed at the screen wait. The controlled session fixture
+was corrected to mark its already-completed startup comparison, and expensive
+content validation was removed from repeated UI barrier updates. The cached
+screen candidate still checks local route identity/comparison/current epoch;
+full source/content validation runs at initial route preparation and at session
+handoff. Shared Completion production timeouts remain unchanged. Test waits allow
+for native preparation separately. These failed runs are not passing evidence.
+
+The final live run passed 47 executions with Godot exit 0 and zero errors,
+failures, skips or orphans (build/mini-live-screens-cached-report): two new real
+ENet/player/session flows, 44 inherited handoff/preparation/cursor cases and a
+codec isolation case. The wire-only cases were then separated into their own
+suite and strengthened. The follow-up four-suite run passed all 21 executions,
+exit 0 with zero errors/failures/skips/orphans
+(build/mini-live-screens-regression-report): three mini-game wire/phase negatives,
+five ordinary completion, six ordinary player-completion and seven original
+debrief cases. Counts include inherited/overlapping executions, not distinct
+earned campaign journeys.
+
+Live flow tests use packed network_player scenes with the real backend and
+session owner; a fast original debrief subclass changes only presentation waits
+and holds the guest's final fade. Controlled native-derived terminal evidence is
+injected at tick 47 while target flight is held at tick zero. Tests do not claim
+a naturally finished mini-game. Both peers display original Statistics, reject
+guest advance, wait for the deliberately held guest fade, reach identical held
+checkpoints, retain zero flight ticks and clear on focus loss after view detach.
+Galaga death skips Statistics and agrees a shop-return request before detaching.
+Negative checks cover ordinary-domain crossover, gameplay-kind rejection,
+different complete route digests, timeout and premature phase/handoff requests.
+Original player focus/final-state/bonus and fade-palette regressions also pass.
+
+All eight affected/new GDScript files pass formatter/lint; git diff --check passes.
+Startup/idle/active Windows shutdown probes each exit 0 without timeout
+(build/mini-live-screens-shutdown). No Rust/native code changed. No package/APK,
+physical phones, internet or build handover was verified. Follow-up changes are
+uncommitted; the earlier restoration/frontend approval remains in force.

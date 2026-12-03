@@ -66,6 +66,7 @@ var backend: Node
 var platform_name := Callable(OS, "get_name")
 var last_player_exit := ""
 var _player_scene: Node
+var _mini_return_checkpoint := {}
 var _handoff_queued := false
 var _leave_queued := false
 var _owns_rate := false
@@ -210,6 +211,7 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_mini_return_checkpoint.clear()
 	_clear_episode_load()
 	_after_shop_story_queued = false
 	_episode_menu.clear()
@@ -410,6 +412,12 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if not _mini_return_checkpoint.is_empty():
+		var owner: RefCounted = backend.mini_game_return_owner()
+		if owner == null or owner.descriptor() != _mini_return_checkpoint.route:
+			if is_instance_valid(_player_scene):
+				leave_player(_player_scene, "mini_game_return_changed")
 		return
 	if continuing:
 		_queue_episode_load()
@@ -1283,3 +1291,39 @@ func enter_mini_game_player() -> bool:
 	last_player_exit = "mini_game_started"
 	changed.emit()
 	return true
+
+
+## Held, validated session handoff. Applying restored campaign values is separate.
+func continue_mini_game_player(scene: Node) -> bool:
+	if scene != _player_scene or platform_name.call() != "Android" or not is_instance_valid(backend):
+		return false
+	if not backend.running() or backend.mini_game_screen_phase() != 3:
+		return false
+	if not backend.prepare_mini_game_return():
+		return false
+	var owner: RefCounted = backend.mini_game_return_owner()
+	if owner == null:
+		return false
+	var checkpoint := {"route": owner.descriptor(), "held": true}
+	checkpoint["digest"] = StoryData.digest(checkpoint)
+	if not _mini_return_checkpoint.is_empty():
+		return _mini_return_checkpoint == checkpoint
+	_mini_return_checkpoint = checkpoint
+	scene.set_physics_process(false)
+	scene._detach()
+	continuing = false
+	_progress = Progress.NONE
+	last_player_exit = "mini_game_return_agreed"
+	changed.emit()
+	return true
+
+
+func mini_game_return_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _mini_return_checkpoint.is_empty():
+		return {}
+	var owner: RefCounted = backend.mini_game_return_owner()
+	return (
+		_mini_return_checkpoint.duplicate(true)
+		if owner != null and owner.descriptor() == _mini_return_checkpoint.route
+		else {}
+	)

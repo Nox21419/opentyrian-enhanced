@@ -5,6 +5,9 @@ extends "res://scripts/network_level.gd"
 var controller: Node
 const PauseMenu := preload("res://scripts/network_pause_menu.gd")
 const Debrief := preload("res://scripts/network_debrief.gd")
+const MiniDebrief := preload("res://scripts/network_mini_game_debrief.gd")
+var _syncing_mini := false
+var _mini_return_held := false
 var _quiet_input := false
 var _level_started_ms := 0
 var _ending := false
@@ -53,6 +56,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _mini_return_held:
+		if event.is_action_pressed("tyrian_level_exit") and not event.is_echo() and is_instance_valid(controller):
+			get_viewport().set_input_as_handled()
+			controller.leave_player(self, "left")
+		return
 	if _ending and is_instance_valid(backend) and backend.has_method("is_mini_game") and backend.is_mini_game():
 		if event.is_action_pressed("tyrian_level_exit") and not event.is_echo():
 			get_viewport().set_input_as_handled()
@@ -100,8 +108,11 @@ func _begin_completion() -> void:
 	if _touch_pause_label != null:
 		_touch_pause_label.visible = false
 	if backend.has_method("is_mini_game") and backend.is_mini_game():
-		if not backend.note_mini_game_terminal(_presented_tick):
+		var elapsed := maxi(Time.get_ticks_msec() - _level_started_ms, 0) / 1000 if player == 1 else 0
+		if not backend.note_mini_game_terminal(_presented_tick, elapsed):
 			_leave("mini_game_result_capture_failed")
+		else:
+			_sync_mini_completion()
 		return
 	var elapsed := maxi(Time.get_ticks_msec() - _level_started_ms, 0) / 1000 if player == 1 else 0
 	if not backend.note_level_result(_presented_tick, _network_level_name, elapsed):
@@ -112,7 +123,8 @@ func _begin_completion() -> void:
 
 func _sync_completion() -> void:
 	if is_instance_valid(backend) and backend.has_method("is_mini_game") and backend.is_mini_game():
-		return  # Retain the original final frame until restoration is integrated.
+		_sync_mini_completion()
+		return
 	if _leaving or not _borrow_valid() or not backend.completion_agreed():
 		return
 	if _debrief == null:
@@ -166,6 +178,102 @@ func _sync_completion() -> void:
 func _result_screen_ready(stage: int) -> void:
 	if not is_instance_valid(backend) or not backend.mark_result_screen_ready(stage):
 		_leave("debrief_ready_failed")
+
+
+func _sync_mini_completion() -> void:
+	if _syncing_mini or _leaving or not _borrow_valid():
+		return
+	_syncing_mini = true
+	_drive_mini_completion()
+	_syncing_mini = false
+
+
+func _drive_mini_completion() -> void:
+	if backend.mini_game_receipt(3).is_empty():
+		return
+	if not backend.mini_game_screens_prepared():
+		if not backend.prepare_mini_game_restore_agreement():
+			_leave("mini_game_restore_preparation_failed")
+			return
+		if backend.mini_game_restore_receipt().is_empty():
+			if player == 1 and not backend.propose_mini_game_restore_agreement():
+				_leave("mini_game_restore_comparison_failed")
+			return
+		if not backend.propose_mini_game_screens():
+			_leave("mini_game_screen_preparation_failed")
+			return
+	if not backend.mini_game_screens_agreed():
+		return
+	var owner: RefCounted = backend.mini_game_return_owner()
+	if owner == null:
+		_leave("mini_game_return_missing")
+		return
+	var phase: int = backend.mini_game_screen_phase()
+	if phase == 3:
+		if not is_instance_valid(controller) or not controller.has_method("continue_mini_game_player"):
+			return  # Keep the agreed final frame for detached/tool callers.
+		if not controller.continue_mini_game_player(self):
+			_leave("mini_game_return_handoff_failed")
+		else:
+			_leaving = true
+			_mini_return_held = true
+		return
+	if not owner.descriptor().show_statistics:
+		# No new screen on death. Retain the same two-peer/final-boundary barriers.
+		if not backend.mark_mini_game_screen_ready(phase + 1):
+			_leave("mini_game_return_ready_failed")
+		elif player == 1 and not backend.request_mini_game_screen_advance(phase + 1):
+			_leave("mini_game_return_advance_failed")
+		if is_instance_valid(backend) and backend.mini_game_screen_phase() != phase:
+			_sync_mini_completion.call_deferred()
+		return
+	if _debrief == null:
+		var before: String = backend.diagnostic_digest()
+		var screen := _new_mini_debrief()
+		if not screen.bind_return(owner, player, backend.mini_game_elapsed_seconds()) or not screen.freeze_from(self):
+			screen.free()
+			_leave("mini_game_debrief_binding_failed")
+			return
+		if backend.diagnostic_digest() != before:
+			screen.free()
+			_leave("mini_game_debrief_changed_state")
+			return
+		_debrief = screen
+		screen.name = "NetworkMiniGameDebrief"
+		screen.z_index = Z.HUD + 4
+		screen.set("_touch_stats", true)
+		screen.phase_ready.connect(_mini_screen_ready)
+		screen.advance_requested.connect(_mini_advance_requested)
+		screen.finished.connect(_mini_fade_finished)
+		add_child(screen)
+	if phase > 0 and not _debrief.commit_phase(phase):
+		_leave("mini_game_debrief_phase_failed")
+
+
+func _mini_screen_ready(stage: int) -> void:
+	if not is_instance_valid(backend) or not backend.mark_mini_game_screen_ready(stage):
+		_leave("mini_game_debrief_ready_failed")
+
+
+func _new_mini_debrief() -> Node:
+	return MiniDebrief.new()
+
+
+func _mini_advance_requested(stage: int) -> void:
+	if not is_instance_valid(backend) or not backend.request_mini_game_screen_advance(stage):
+		_leave("mini_game_debrief_advance_failed")
+
+
+func _mini_fade_finished() -> void:
+	_mini_screen_ready(3)
+	if not _leaving and player == 1:
+		_mini_advance_requested(3)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _mini_return_held and is_instance_valid(controller):
+		controller.leave_player(self, "focus_lost")
+	super._notification(what)
 
 
 func _result_advance_requested(stage: int) -> void:

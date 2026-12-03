@@ -7,6 +7,10 @@ const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
 const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
 const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
 const MiniReturn := preload("res://scripts/network_mini_game_return.gd")
+const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
+var _mini_screens: RefCounted
+var _mini_screen_route := ""
+var _mini_elapsed := 0
 var _mini_return: RefCounted
 const MiniRestoreWire := preload("res://scripts/network_mini_game_restore_protocol.gd")
 var _mini_restore_flow: RefCounted
@@ -434,6 +438,10 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _mini_screens != null:
+		_mini_screens.poll(Time.get_ticks_msec())
+		if not _mini_screens.error.is_empty():
+			_fail(_mini_screens.error)
 	if running() and _mini_restore_flow != null and not _mini_restore_flow.poll():
 		_fail(_mini_restore_flow.error)
 	if running() and _mini_handoff != null and not _mini_handoff.poll():
@@ -2432,6 +2440,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == MiniScreenWire.MAGIC.to_utf8_buffer():
+		_receive_mini_screens(packet)
+		return
 	if packet.slice(0, 4) == MiniRestoreWire.MAGIC.to_utf8_buffer():
 		_receive_mini_restore(packet)
 		return
@@ -2845,6 +2856,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_screens = null
+	_mini_screen_route = ""
+	_mini_elapsed = 0
 	_mini_return = null
 	_mini_restore_flow = null
 	_mini_restore_candidate.clear()
@@ -3070,9 +3084,12 @@ func adopt_mini_game() -> bool:
 	return true
 
 
-func note_mini_game_terminal(presented_tick: int) -> bool:
+func note_mini_game_terminal(presented_tick: int, elapsed_seconds := 0) -> bool:
 	if not is_mini_game() or not views_ready():
 		return false
+	if not Config.integer(elapsed_seconds, 0, Wire.MAX_TICK) or (player_for_view() == 2 and elapsed_seconds != 0):
+		return _fail("invalid_mini_game_elapsed")
+	_mini_elapsed = elapsed_seconds
 	var entry = _mini_game.get("_owners")[2]
 	if not _mini_terminal.capture(simulation_for_view(), entry, presented_tick):
 		return _fail(_mini_terminal.error)
@@ -3212,3 +3229,86 @@ func mini_game_return_owner() -> RefCounted:
 	if not running() or _mini_return == null or mini_game_restore_receipt().is_empty():
 		return null
 	return _mini_return
+
+
+func prepare_mini_game_screens() -> bool:
+	if _mini_screens != null:
+		return mini_game_screens_prepared() or _fail("changed_mini_game_screen_route")
+	if not prepare_mini_game_return():
+		return false
+	var route: Dictionary = _mini_return.descriptor()
+	var context := _gameplay_context()
+	var flow := Completion.new()
+	if not flow.configure(context.session, _pause.epoch, context.player, 0):
+		return _fail(flow.error)
+	if not flow.reached(route.policy.terminal.tick, route.digest, _mini_elapsed, Time.get_ticks_msec()):
+		return _fail(flow.error)
+	_mini_screens = flow
+	_mini_screen_route = route.digest
+	return true
+
+
+func mini_game_screens_prepared() -> bool:
+	var owner := mini_game_return_owner()
+	return (
+		owner != null
+		and _mini_screens != null
+		and owner.descriptor().digest == _mini_screen_route
+		and _mini_screens.epoch == _pause.epoch
+	)
+
+
+func propose_mini_game_screens() -> bool:
+	return prepare_mini_game_screens() and _settle_mini_screens()
+
+
+func mini_game_screens_agreed() -> bool:
+	return running() and _mini_screens != null and _mini_screens.agreed()
+
+
+func mini_game_screen_phase() -> int:
+	return _mini_screens.committed_phase() if mini_game_screens_agreed() else 0
+
+
+func mini_game_elapsed_seconds() -> int:
+	return _mini_screens.elapsed_seconds() if mini_game_screens_agreed() else 0
+
+
+func mark_mini_game_screen_ready(stage: int) -> bool:
+	if not mini_game_screens_agreed() or not _mini_screens.screen_ready(stage):
+		return false
+	return _settle_mini_screens()
+
+
+func request_mini_game_screen_advance(stage: int) -> bool:
+	if not mini_game_screens_agreed() or not _mini_screens.request_advance(stage, Time.get_ticks_msec()):
+		return false
+	return _settle_mini_screens()
+
+
+func _settle_mini_screens() -> bool:
+	if not _mini_screens.error.is_empty():
+		return _fail(_mini_screens.error)
+	for message in _mini_screens.take_messages():
+		if _connection.transport.send_packet(MiniScreenWire.encode(message)) != OK:
+			return _fail("mini_game_screen_send_failed")
+	changed.emit()
+	return running()
+
+
+func _receive_mini_screens(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := MiniScreenWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_mini_game_screen_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if not prepare_mini_game_screens():
+		_fail("mini_game_screen_before_return")
+		return
+	var route: Dictionary = _mini_return.descriptor()
+	if not _mini_screens.receive(message, route.policy.terminal.tick, Time.get_ticks_msec()):
+		_fail(_mini_screens.error)
+		return
+	_settle_mini_screens()
