@@ -2,6 +2,11 @@
 ## is separate; only explicit Ready, Start, capture and advance calls do work.
 extends "res://scripts/network_preview_connection.gd"
 
+const MiniPrepared := preload("res://scripts/network_mini_game_preparation.gd")
+const MiniLoad := preload("res://scripts/network_mini_game_load_agreement.gd")
+const MiniLoadWire := preload("res://scripts/network_mini_game_load_protocol.gd")
+var _mini_game_load: RefCounted
+
 const MiniGame := preload("res://scripts/network_mini_game_connection.gd")
 const MiniGameWire := preload("res://scripts/network_mini_game_protocol.gd")
 var _mini_game: RefCounted
@@ -397,6 +402,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _mini_game_load != null and not _mini_game_load.poll():
+		_fail(_mini_game_load.error)
 	if running() and _mini_game != null and not _mini_game.poll():
 		_fail(_mini_game.error)
 	if running() and _episode_load_agreement != null and not _episode_load_agreement.poll():
@@ -2378,6 +2385,22 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == MiniLoadWire.MAGIC.to_utf8_buffer():
+		var context := _gameplay_context()
+		var message := MiniLoadWire.decode(packet, 3 - context.player)
+		if message.is_empty():
+			_fail("invalid_mini_game_load_packet")
+			return
+		if message.session != context.session or message.epoch < _pause.epoch:
+			return
+		if message.epoch != _pause.epoch or _mini_game_load == null:
+			_fail("mini_game_load_before_preparation")
+			return
+		if not _mini_game_load.receive(packet):
+			_fail(_mini_game_load.error)
+			return
+		_settle_mini_game_load()
+		return
 	if packet.slice(0, 4) == MiniGameWire.MAGIC.to_utf8_buffer():
 		var context := _gameplay_context()
 		var message := MiniGameWire.decode(packet, 3 - context.player)
@@ -2757,6 +2780,46 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _mini_game_load != null:
+		_mini_game_load.stop()
+	_mini_game_load = null
 	if _mini_game != null:
 		_mini_game.stop()
 	_mini_game = null
+
+
+## Full prepared-state identity only. No next-epoch allocation or runner adoption.
+func prepare_mini_game_load(prepared: MiniPrepared) -> bool:
+	if not running() or _mini_game == null or prepared == null or not _verify_continuation_state():
+		return false
+	if prepared.get("_source") != _preparation:
+		return _fail("mini_game_load_source_not_owned")
+	if _mini_game.receipt(2).is_empty():
+		return false
+	if _mini_game_load != null:
+		return _mini_game_load.matches(prepared) or _fail("changed_mini_game_preparation")
+	var context := _gameplay_context()
+	context["tick"] = ticks_executed()
+	context.epoch = _pause.epoch
+	_mini_game_load = MiniLoad.new()
+	return _mini_game_load.begin(context, prepared, _mini_game) or _fail(_mini_game_load.error)
+
+
+func propose_mini_game_load() -> bool:
+	if not running() or _mini_game_load == null:
+		return false
+	var accepted: bool = _mini_game_load.offer()
+	if not _mini_game_load.error.is_empty():
+		return _fail(_mini_game_load.error)
+	return _settle_mini_game_load() if accepted else false
+
+
+func mini_game_load_receipt() -> Dictionary:
+	return _mini_game_load.receipt() if running() and _mini_game_load != null else {}
+
+
+func _settle_mini_game_load() -> bool:
+	if not _mini_game_load.settle(_connection.transport):
+		return _fail(_mini_game_load.error)
+	changed.emit()
+	return true

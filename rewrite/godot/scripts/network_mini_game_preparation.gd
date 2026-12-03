@@ -108,13 +108,13 @@ func descriptor() -> Dictionary:
 	return _descriptor.duplicate(true) if error.is_empty() else {}
 
 
-## Explicit expensive content/native check; descriptor access alone is not Ready.
-func verify() -> bool:
+## Cheap ownership/state check, not a fresh filesystem/content verification.
+func current() -> bool:
 	if not error.is_empty() or _descriptor.is_empty() or _source == null or _context == null:
 		return false
 	if intent(_checkpoint, _entry, _intent.profile, _intent.request.seed) != _intent:
 		return _fail("mini_game_preparation_owner_changed")
-	if not _source.verify_current() or not _context.verify_current() or _source.identity() != _descriptor.identity:
+	if _source.identity() != _descriptor.identity or _context.identity() != _descriptor.identity:
 		return _fail("mini_game_preparation_content_changed")
 	var old: Node = _source.get("_preview")
 	if (
@@ -130,6 +130,15 @@ func verify() -> bool:
 	):
 		return _fail("mini_game_preparation_preview_changed")
 	return true
+
+
+## Explicit expensive content/native check; descriptor access alone is not Ready.
+func verify() -> bool:
+	if not current():
+		return false
+	if not _source.verify_current() or not _context.verify_current():
+		return _fail("mini_game_preparation_content_changed")
+	return current()
 
 
 func clear() -> void:

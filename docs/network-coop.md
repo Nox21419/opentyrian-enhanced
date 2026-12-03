@@ -6880,5 +6880,98 @@ lint and `git diff --check`. Native Rust is unchanged; native builds, Rust/Clipp
 shutdown probes, exported Linux package, APK, physical-phone and internet checks
 were not repeated. Earlier Clippy limitations remain documented.
 
-This owned preparation increment is uncommitted. No new peer control, live
+This owned preparation increment is pushed as `528d43d`. No new peer control, live
 activation, input ownership decision, restoration or frontend change was added.
+
+
+### Complete mini-game preparation peer agreement plan (2026-12-03)
+
+After `528d43d`, implement a distinct fixed 96-byte `OT2B` preparation comparison
+using the existing offer/ready/commit/ack/release flow. Require completed local
+OT2M entry agreement before beginning, and match the prepared checkpoint/entry
+against that receipt and the current session/epoch/boundary tick. Compare the
+entire preparation descriptor hash and native preview diagnostic; its descriptor
+already binds policy, seed, source state and actual content/build identity.
+
+Add a preparation-agreement owner that keeps references to the local preparation
+and identity flow, rechecks cheap owner/native state before messages and receipt
+access, and performs the expensive content/native verification at begin and first
+completed receipt creation. Factor Preparation.verify into a cheap current check
+and the existing full content check, preserving its original full-check behavior.
+Cache the resulting role-independent held receipt; it must contain no next_epoch
+or activation/restore authority. A later adoption must independently reverify full
+content/state. Mismatch, invalid parent/context/role/packet, send failure,
+timeout, disconnect, revoked entry or changed source/target invalidates receipts.
+
+Expose explicit prepare/propose/receipt hooks in gameplay, bind the prepared
+owner to that connection's source Preparation, and admit OT2B only in RUNNING
+startup routing. Both callers must independently prepare local targets before the
+host offers; this increment does not automatically construct a target in response
+to remote traffic. Clear pending comparison on stop/failure or ordinary adoption.
+Test codec/state-machine rejection and ownership revocation using controlled
+preparation fixtures, plus real loopback ENet with two native preparations and
+actual startup/gameplay dispatch. Rerun ordinary load-agreement and gameplay
+regressions, format/lint/diff; report fixture and physical/internet limits. No
+frontend, live simulation handoff, input epoch or campaign restore changes.
+
+### Complete preparation peer comparison implementation (2026-12-03)
+
+`network_mini_game_load_protocol.gd` uses distinct OT2B fixed 96-byte controls,
+separate from ordinary OT2L load and OT2M checkpoint/entry/result identities.
+`network_mini_game_load_agreement.gd` reuses the five-message exchange only after
+the local OT2M entry receipt exists and matches session/epoch/tick, checkpoint
+and entry. The full preparation descriptor digest and native diagnostic must
+match on both peers, binding the approved input policy, explicit seed, source
+state and actual content/build identity. Wrong roles/context/packet bytes,
+premature controls, failed sends, disconnect and timeout fail closed.
+
+Owned preparation now exposes a cheap `current` owner/native-state check, while
+`verify` retains the full fresh content verification before and after that check.
+Agreement polling revalidates owners, source/target state and the original entry
+receipt. Expensive content verification runs at begin and first complete receipt
+creation. Subsequent held-receipt access uses the cheap checks and deep copies;
+it is not a new filesystem/content Ready check. Future adoption must explicitly
+perform full verification again. Receipts omit next_epoch and bind the entry
+receipt, full preparation, native diagnostic, policy and seed with held=true.
+
+The gameplay connection exposes explicit prepare/propose/receipt hooks, requires
+the prepared owner's source to be the connection's own Preparation and checks
+the existing source completion gate. Startup accepts OT2B only in RUNNING;
+gameplay validates sender/session/epoch and ignores validated stale controls.
+Both callers must have independently prepared before the host offers. Incoming
+traffic does not create a native target or grant a new entry. Stop/failure and
+ordinary adoption clear this comparison with the prior mini-game transaction.
+There is no live mini-game activation, native/input epoch, runner adoption,
+visible scene or checkpoint restoration in this increment. A future mini-game
+handoff must consume/clear this tick-zero comparison before the runner advances,
+while retaining the checkpoint/terminal transaction as appropriate.
+
+The agreement regression passes 45 executions with actual Godot exit 0 and zero
+errors/failures/orphans: `build/network-mini-bound-final-report`,
+`build/network-mini-bound-final.log`. Five new preparation-agreement cases,
+34 inherited identity/restore/entry/checkpoint/cursor cases and six existing
+episode-load agreement cases cover fixed-codec separation/roles/bytes/types,
+parent/context and digest disagreement, all-send gating, duplicate controls,
+cache/copy isolation, stale traffic, deadlines, send/disconnect failure and owner
+revocation. Unit preparation objects are explicit controlled fixtures; the real
+loopback ENet case uses independently captured content and actual native previews
+through startup/gameplay dispatch. It agrees matching preparations without
+activation, rejects independently valid different-seed native preparations and
+revokes a receipt after target mutation. Source-completion authority and earned
+checkpoint/entry are controlled fixtures, not a naturally earned campaign route.
+
+All six affected/new GDScript files pass formatting/lint. Native Rust code is
+unchanged; no native rebuild, Rust/Clippy, exported Linux package, APK, physical
+phone or internet check is claimed. Existing Clippy limitations remain recorded.
+This full-preparation comparison increment is uncommitted.
+
+The separate preparation/gameplay regression passes 41 executions (35 owned
+mini-game preparation/inherited input/entry cases and six ordinary gameplay
+connection cases), actual exit 0 and zero errors/failures/orphans:
+`build/network-mini-bound-regression-report`,
+`build/network-mini-bound-regression.log`. It checks the cheap/full verification
+split, source/target isolation and cleanup, as well as original rendered views,
+ENet input, explicit pacing, malformed-input cleanup and the two-view barrier.
+Together the final runs contain 86 executions, including repeated inherited
+cases; this is not 86 independent peer journeys. `git diff --check` passes.
+Shutdown probes were not repeated for this GDScript-only increment.
