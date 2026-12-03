@@ -6,6 +6,9 @@ const MiniHandoffWire := preload("res://scripts/network_mini_game_handoff_protoc
 const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
 const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
 const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
+const MiniRestoreWire := preload("res://scripts/network_mini_game_restore_protocol.gd")
+var _mini_restore_flow: RefCounted
+var _mini_restore_candidate := {}
 var _mini_restore: RefCounted
 var _mini_restore_receipt := {}
 var _mini_handoff: RefCounted
@@ -429,6 +432,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _mini_restore_flow != null and not _mini_restore_flow.poll():
+		_fail(_mini_restore_flow.error)
 	if running() and _mini_handoff != null and not _mini_handoff.poll():
 		_fail(_mini_handoff.error)
 	if running() and _mini_game_load != null and not _mini_game_load.poll():
@@ -2425,6 +2430,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == MiniRestoreWire.MAGIC.to_utf8_buffer():
+		_receive_mini_restore(packet)
+		return
 	if packet.slice(0, 4) == MiniHandoffWire.MAGIC.to_utf8_buffer():
 		_receive_mini_handoff(packet)
 		return
@@ -2835,6 +2843,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_restore_flow = null
+	_mini_restore_candidate.clear()
 	_mini_restore = null
 	_mini_restore_receipt.clear()
 	_mini_handoff = null
@@ -3104,3 +3114,74 @@ func mini_game_restore_descriptor() -> Dictionary:
 	if mini_game_receipt(3) != _mini_restore_receipt:
 		return {}
 	return _mini_restore.descriptor()
+
+
+## Comparison only; a complete receipt does not authorize actual restoration.
+func prepare_mini_game_restore_agreement() -> bool:
+	if not prepare_mini_game_restore():
+		return false
+	var candidate := {
+		"restore": mini_game_restore_descriptor(),
+		"terminal": mini_game_receipt(3),
+		"handoff": _mini_flight_descriptor.handoff,
+		"epoch": _pause.epoch
+	}
+	if _mini_restore_flow != null:
+		return candidate == _mini_restore_candidate or _fail("changed_mini_game_restore_candidate")
+	var context := _gameplay_context()
+	context["decision"] = 1
+	context.epoch = _pause.epoch
+	context["tick"] = candidate.terminal.tick
+	_mini_restore_flow = EpisodeLoadAgreement.new(MiniRestoreWire)
+	if not _mini_restore_flow.begin(context, StoryScript.digest(candidate), candidate.terminal.identity):
+		return _fail(_mini_restore_flow.error)
+	_mini_restore_candidate = candidate
+	return true
+
+
+func propose_mini_game_restore_agreement() -> bool:
+	if not prepare_mini_game_restore_agreement() or not _mini_restore_flow.offer():
+		return false
+	return _settle_mini_restore()
+
+
+func mini_game_restore_receipt() -> Dictionary:
+	if not running() or _mini_restore_flow == null:
+		return {}
+	if (
+		mini_game_restore_descriptor() != _mini_restore_candidate.restore
+		or mini_game_receipt(3) != _mini_restore_candidate.terminal
+		or _pause.epoch != _mini_restore_candidate.epoch
+	):
+		return {}
+	var receipt: Dictionary = _mini_restore_flow.receipt()
+	if not receipt.is_empty():
+		receipt.erase("next_epoch")
+		receipt.erase("digest")
+		receipt["held"] = true
+		receipt["digest"] = StoryScript.digest(receipt)
+	return receipt
+
+
+func _settle_mini_restore() -> bool:
+	if not _mini_restore_flow.settle(_connection.transport):
+		return _fail(_mini_restore_flow.error)
+	changed.emit()
+	return true
+
+
+func _receive_mini_restore(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := MiniRestoreWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_mini_game_restore_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _mini_restore_flow == null or not prepare_mini_game_restore_agreement():
+		_fail("mini_game_restore_before_preparation")
+		return
+	if not _mini_restore_flow.receive(packet):
+		_fail(_mini_restore_flow.error)
+		return
+	_settle_mini_restore()

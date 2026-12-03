@@ -7161,3 +7161,50 @@ authorize and implement atomic campaign ownership restoration and its original
 shop/Statistics presentation. Retained source state is not automatically a
 ready-to-load target: route/script, carry and any new input epoch must be derived
 and validated without reusing ordinary Arcade continuation on mini-game stats.
+
+### Complete held restore peer agreement plan (2026-12-03)
+
+The live held binding is pushed as `6e0c868`. Before implementation, define a
+separate fixed 96-byte OT2Q five-message comparison using the existing agreement
+engine. Bind the full locally derived restore descriptor, terminal receipt and
+original flight-handoff identity into the manifest; bind the terminal digest as
+its parent. Use the current mini-game input epoch and agreed terminal tick. Both
+peers must explicitly prepare their local candidate; packets cannot create local
+restore evidence. Revalidate source/content/restore lineage on prepare and receive,
+reject changed candidates, poll timeouts and clear the exchange on session exit.
+
+Expose a comparison receipt without the generic engine's next-epoch field: this
+exchange authorizes no epoch allocation, native adoption, carry application,
+scene transition or save/profile writes. Test codec/domain/role bounds, phase and
+send accounting, mismatched full proposals and real ENet matching comparisons
+from the existing controlled live-terminal fixture. Preserve the final frame and
+ordinary continuation hold. Rerun the handoff suite and new protocol tests,
+formatting/lint and diff checks. Atomic restoration and frontend remain separate.
+
+### Complete held restore comparison evidence (2026-12-03)
+
+Implemented explicit prepare/propose/receipt hooks and OT2Q routing. Each local
+candidate binds the complete held restore descriptor, terminal receipt, flight
+handoff and current input epoch. Incoming controls require prior local preparation
+and revalidate content/source/restore lineage before comparison. Changed candidates,
+state/context mismatches, failed sends and timeouts cannot yield a usable receipt.
+Stop/failure clears the flow. The returned receipt is marked held and omits the
+generic agreement engine's next-epoch field; actual restoration remains absent.
+
+Review caught an initial identifier collision with episode rewards (OT2R); the
+first exploratory run was stopped, the restore domain changed to unused OT2Q,
+and tests now explicitly reject valid reward packets and restore packets across
+their codecs. The final combined run passed all 47 cases (44 handoff/inherited
+cases plus three new protocol cases), exit 0 with zero errors, failures, skips or
+orphans (`build/mini-restore-agreement-final-report`). The strengthened codec
+checks were then rerun separately: all three cases passed, exit 0. Real ENet
+controlled terminal fixtures reach matching held receipts without advancing
+simulation or ordinary continuation; source drift and focus cleanup still pass.
+The tests do not claim naturally earned terminal play or applied restoration.
+
+All five affected/new GDScript files pass formatting/lint; git diff --check passes.
+No Rust/native, frontend, save/profile or campaign-state application changed.
+Package, phone, internet and shutdown checks were not repeated for this comparison
+increment. Follow-up changes are uncommitted. Actual atomic restore remains next,
+with its live mechanics uncertainty and original shop/Statistics direction to be
+investigated and approved before implementation.

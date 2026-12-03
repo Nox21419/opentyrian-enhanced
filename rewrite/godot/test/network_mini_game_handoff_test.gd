@@ -43,6 +43,8 @@ class FlightPeer:
 		return _active_context.duplicate() if not _active_context.is_empty() else super._gameplay_context()
 
 	func _process(_delta: float) -> void:
+		if _mini_restore_flow != null and not _mini_restore_flow.poll():
+			_fail(_mini_restore_flow.error)
 		if _mini_handoff != null and not _mini_handoff.poll():
 			_fail(_mini_handoff.error)
 		if _mini_game_load != null and not _mini_game_load.poll():
@@ -339,6 +341,28 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 		assert_bool(peer.is_mini_game()).is_true()
 		assert_int(peer.ticks_executed()).is_equal(0)
 	assert_dict(proposals[0]).is_equal(proposals[1])
+	for peer in peers:
+		assert_dict(peer.mini_game_restore_receipt()).is_empty()
+		assert_bool(peer.prepare_mini_game_restore_agreement()).is_true()
+		assert_dict(peer.mini_game_restore_receipt()).is_empty()
+	assert_bool(peers[0].propose_mini_game_restore_agreement()).is_true()
+	await _until_mini(
+		func():
+			return (
+				not peers[0].mini_game_restore_receipt().is_empty()
+				and not peers[1].mini_game_restore_receipt().is_empty()
+			)
+	)
+	var agreed: Dictionary = peers[0].mini_game_restore_receipt()
+	assert_dict(agreed).is_equal(peers[1].mini_game_restore_receipt())
+	assert_bool(agreed.held).is_true()
+	assert_bool(agreed.has("next_epoch")).is_false()
+	assert_int(agreed.epoch).is_equal(3)
+	for peer in peers:
+		assert_bool(peer.prepare_mini_game_restore_agreement()).is_true()
+		assert_bool(peer.advance()).is_false()
+		assert_bool(peer.prepare_continuation()).is_false()
+		assert_int(peer.ticks_executed()).is_equal(0)
 	# Advancing the retained source is invalid; a held proposal cannot authorize it.
 	var changed_source: Node = peers[0].get("_preparation").get("_preview")
 	changed_source.step(0, 0)
@@ -347,6 +371,7 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 	for peer in peers:
 		peer.stop()
 		assert_dict(peer.mini_game_restore_descriptor()).is_empty()
+		assert_dict(peer.mini_game_restore_receipt()).is_empty()
 	for prepared in pair[2]:
 		prepared.clear()
 
