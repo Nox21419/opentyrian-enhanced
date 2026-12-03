@@ -6963,7 +6963,7 @@ checkpoint/entry are controlled fixtures, not a naturally earned campaign route.
 All six affected/new GDScript files pass formatting/lint. Native Rust code is
 unchanged; no native rebuild, Rust/Clippy, exported Linux package, APK, physical
 phone or internet check is claimed. Existing Clippy limitations remain recorded.
-This full-preparation comparison increment is uncommitted.
+This full-preparation comparison increment is pushed as `da821b2`.
 
 The separate preparation/gameplay regression passes 41 executions (35 owned
 mini-game preparation/inherited input/entry cases and six ordinary gameplay
@@ -6975,3 +6975,140 @@ ENet input, explicit pacing, malformed-input cleanup and the two-view barrier.
 Together the final runs contain 86 executions, including repeated inherited
 cases; this is not 86 independent peer journeys. `git diff --check` passes.
 Shutdown probes were not repeated for this GDScript-only increment.
+
+
+### Live mini-game handoff investigation and decision boundary (2026-12-03)
+
+After `da821b2`, read-only inspection confirms network_level.bind still derives
+its visible level from Arcade configuration/rules and the normal continuation
+request. It cannot correctly describe a temporary original-mode mini-game merely
+by swapping its native node. Normal adoption also clears the mini-game transaction
+and previous preparation, which would discard the checkpoint/source ownership
+needed for restoration. Do not reuse that adoption path without a separate
+mini-game owner. The native-backed level renderer already derives solo/two-player/
+Galaga HUD presentation from mode_hud; its original paths should be reused.
+
+Proposed implementation plan, pending frontend direction and scoped live-handoff
+approval: introduce an explicit mini-game handoff that revalidates the full held
+preparation and receipt at tick zero, allocates an agreed fresh input epoch and
+retains the original campaign preparation/checkpoint/history. Detach all source
+view borrows before installing the approved mini-game runner/policy; consume the
+tick-zero preparation comparison before any simulation step so it cannot remain
+an active preflight check against a moving node. Keep the checkpoint/entry/result
+transaction available for terminal agreement. Bind the player view directly to
+original mini-game metadata and reuse existing entry fade, private effects and
+both-view Ready barrier before the first tick. Preserve original clock/pacing,
+conditional native companion processing and host-only global ending input.
+
+Work on the mini-game flight screen only. Recommended presentation: both phones
+show the original mode-specific mini-game HUD; retain the original Android guest
+control positions, dim/disable them while no companion exists, and enable only
+its approved linked-gun controls when native Galaga activates it. TIME WAR leaves
+guest gameplay controls dim. Alternative: show the same original HUD on both but
+hide guest controls while inactive, which clears the screen at the cost of controls
+appearing/disappearing. Neither direction adds new artwork/widgets or allows the
+guest to fly a second independent ship. Preserve existing session pause/leave
+controls; optional shop/map selection remains a separate frontend screen.
+
+Before coding, obtain a choice for that presentation under AGENTS.md Frontend
+fidelity. Also request express scoped approval for live runner/clock/view ownership:
+the detached pieces pass covered comparisons, but their live epoch/fade/readiness
+handoff has not been verified and could cause an extra/missing tick or stale input.
+Preparation, input and detached restore approvals did not authorize this live
+integration. Keep actual campaign restoration and new profile awards out of this
+handoff increment. Investigate native episode-observer acceptance/disposition
+before attaching temporary frames to any campaign ledger; do not silently replace
+or advance the retained campaign observer. Hold unsupported terminal/progression
+paths rather than running the ordinary Arcade cursor/debrief against a mini-game.
+
+After approval, test detach/borrow safety, source and checkpoint retention,
+preflight revalidation/consumption, both-peer epoch agreement, tick-zero fades/
+readiness, first-step identity, companion transitions, pause/focus/disconnect and
+terminal holds. Compare pacing/input/native state with the detached paths and
+rerun normal gameplay/adoption regressions plus relevant lifecycle and UI checks.
+No live handoff/frontend code was changed during this investigation. Documentation
+passes git diff --check; no new game/build tests were run for this prose.
+
+
+### Approved live handoff API detail before implementation (2026-12-03)
+
+The user approved the recommended original mini-game HUD on both phones, dimmed
+inactive guest gameplay controls, and scoped live handoff. Native EpisodeObserver
+supported() requires two_player_mode at begin; original mini-games start with it
+off. Retain the campaign observer and source ledger unchanged and do not attach
+temporary mini-game ticks or award new profiles in this increment.
+
+Add a separate fixed-size OT2F five-message activation-permission exchange bound
+to the full preparation receipt and exactly source_epoch + 1. Reverify content/
+source/target before proposing and adopting; receipts alone do not step. Adoption
+requires all old view borrows detached and consumes the tick-zero preparation
+comparison before advancing. Keep the original Preparation, native node, result,
+checkpoint/history, observer and prior control context for future restoration.
+The owned mini-game preparation gains an explicit consume flag: its preflight
+checks stop advertising readiness after adoption, while ownership/freeing of its
+node stays with that preparation. Install the approved mini-game runner and fresh
+pause controller, clear only temporary completion/view readiness, and use an
+immutable handoff identity for tick-zero view Ready on the new epoch. Stage a
+validated early remote Ready if the peer adopts first. Mini-game checkpoint/entry/
+terminal identity controls keep their original transaction epoch; gameplay and
+pause use the new input epoch. Ordinary adoption paths stay separate.
+
+Bind the existing player view to mini-game script metadata and temporary display
+loadout through explicit backend accessors. Reuse native mode-specific original
+HUD, palette/art/font, entry fade, private effects, clock and two-view barrier.
+Gate/dim guest weapon controls from native companion state without new widgets;
+ignore inactive guest gestures and clear held gestures on companion transitions.
+Keep existing pause/leave behavior and focus-loss cleanup. At native completion,
+capture/agree mini-game terminal evidence and hold the original final frame; do
+not invoke Arcade Statistics/cursor or apply restoration. Add an explicit Android
+scene-controller handoff entry point for the flight screen; optional shop/map
+selection UI remains outside this one-screen increment.
+
+Tests: real ENet handoff/epoch agreement, borrowed-source rejection, source/
+checkpoint/observer retention, zero ticks until both fades/Ready, early remote
+Ready, exact native input progression, dimmed inactive controls, original HUD
+rendering, pause/resume, stale traffic, terminal hold and focus/disconnect cleanup.
+Use native-derived earned-route fixtures where required and label them. Re-run
+ordinary gameplay/adoption/view tests, formatting/lint/diff and shutdown checks;
+no phone/internet or package handover is implied.
+
+### Live mini-game flight handoff implementation (2026-12-03)
+
+Implemented the approved flight-screen increment in source. OT2F agrees the full
+held preparation and a fresh epoch; adoption rejects outstanding view borrows,
+revalidates and consumes the tick-zero owner, then installs the mini-game runner
+and pause context. Early remote Ready is staged against the agreed identity.
+Both original entry fades and both Ready signals precede flight. The campaign
+native owner, source result, checkpoint/history and episode observer are retained;
+temporary mini-game ticks do not advance that observer or award profiles.
+
+The existing player scene renders the original TIME WAR/Galaga HUD, uses the
+approved input profile and dims/disables inactive guest weapon controls. Native
+Galaga companion state enables guest controls and transitions clear held gestures.
+Only the host supplies global ending input. Mini-game result agreement keeps the
+original campaign transaction epoch while flight/pause use the new epoch. Final
+frames are held without ordinary Arcade Statistics or continuation. The explicit
+Android session entry point detaches the old player and opens the existing player
+scene; optional shop/map selection is not wired to it in this increment. Actual
+campaign restoration remains pending.
+
+The handoff suite passed 44 cases (five new live-handoff cases and 39 inherited
+preparation/cursor cases), with zero errors, failures, skips or orphans and Godot
+exit 0. Real ENet peers cover borrow rejection, early Ready, both fades, 24 matching
+native ticks, retained source/observer state, pause/resume with a further fresh
+epoch, terminal transaction/hold and actual player-scene focus cleanup. Controlled
+view fixtures cover host-only ending touch and companion-control transitions;
+initial Galaga native state and original HUD are tested separately. These are
+explicit native-derived route fixtures, not naturally earned optional-shop runs
+or a test of a naturally spawned live companion. HUD-only captures for TIME WAR
+and Galaga were visually inspected; they are not full phone flight captures.
+
+GDScript formatting and lint passed for all eight affected/new scripts and tests.
+Windows startup, idle and active shutdown probes each exited 0 without timeout.
+Ordinary gameplay, touch-view and runner-adoption suites also passed all 20
+executed cases (including inherited loading, continuation and completion checks),
+with zero errors, failures, skips or orphans and Godot exit 0. A final comment-only
+runner update removes its obsolete detached-only description; runtime code is
+unchanged from these checks. Formatting/lint and git diff --check passed afterward.
+No Rust/native code changed in this increment. No APK, physical-phone, internet
+or exported-package verification is claimed, and no build is being handed over.

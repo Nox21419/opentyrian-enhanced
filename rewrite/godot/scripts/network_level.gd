@@ -2,6 +2,11 @@
 ## the clock also requires explicit enable. No local campaign or scene handoff.
 extends "res://scripts/level.gd"
 
+const MiniInputs := preload("res://scripts/network_mini_game_inputs.gd")
+var _mini_profile := {}
+var _mini_guest_active := false
+var _mini_ending_key := false
+
 const Rules := preload("res://scripts/network_initial_configuration.gd")
 const TouchPolicy := preload("res://scripts/network_touch_inputs.gd")
 const Wire := preload("res://scripts/network_protocol.gd")
@@ -31,11 +36,18 @@ func bind(connection: Node) -> bool:
 	if native == null or native.tick() != 0 or not native.has_method("start_network_presentation"):
 		return false
 	var config: Dictionary = connection.configuration()
-	var rules := Rules.new(Game.data_dir)
-	var level := rules.first_level(config.episode, config.initial_difficulty)
+	var level := {}
+	if connection.has_method("mini_game_level_for_view"):
+		level = connection.mini_game_level_for_view()
+	if not level.is_empty():
+		_mini_profile = connection.mini_game_input_profile()
+		if not MiniInputs.valid(_mini_profile):
+			return false
+	else:
+		level = Rules.new(Game.data_dir).first_level(config.episode, config.initial_difficulty)
 	if connection.has_method("continuation_level_for_view"):
 		var continuation: Dictionary = connection.continuation_level_for_view()
-		if not continuation.is_empty():
+		if _mini_profile.is_empty() and not continuation.is_empty():
 			level = continuation
 	if level.is_empty() or int(level.get("lvl_file_num", -1)) != config.level_file:
 		return false
@@ -84,6 +96,8 @@ func present_network_tick() -> bool:
 	_present_simulation_tick()
 	_refresh()
 	_presented_tick = tick
+	if not _mini_profile.is_empty():
+		_sync_touch_weapons()
 	return true
 
 
@@ -188,6 +202,7 @@ func enable_network_input() -> bool:
 
 
 func disable_network_input() -> void:
+	_mini_ending_key = false
 	disable_network_clock()
 	_network_input_enabled = false
 	set_process_input(false)
@@ -202,13 +217,24 @@ func capture_network_input() -> bool:
 	if not _network_input_enabled or not _borrow_valid() or not backend.needs_local_input():
 		return false
 	_sync_touch_weapons()
-	if backend.inputs_quiesced():
-		return backend.capture_local(TouchPolicy.neutral_frame(player, _config))
+	if backend.inputs_quiesced() or not _mini_guest_enabled():
+		var neutral := (
+			MiniInputs.neutral_frame(player, _mini_profile)
+			if not _mini_profile.is_empty()
+			else TouchPolicy.neutral_frame(player, _config)
+		)
+		return backend.capture_local(neutral)
 	var gravity := Input.get_gravity() if tilt_enabled() else Vector3.ZERO
 	return backend.capture_local(_sample_network_touch(gravity))
 
 
 func _sample_network_touch(gravity := Vector3.ZERO) -> Dictionary:
+	if not _mini_profile.is_empty() and _game_over_shown():
+		var ending_frame := MiniInputs.neutral_frame(player, _mini_profile)
+		ending_frame.new_key = player == 1 and _mini_ending_key
+		_mini_ending_key = false
+		_touch_flight.reset()
+		return ending_frame
 	var position: PackedInt32Array = sim.player(player - 1)
 	var movement := Vector2i.ZERO
 	if tilt_enabled():
@@ -231,7 +257,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		if pause_controls and _pause_touch_event(event):
 			return
+		if not _mini_profile.is_empty() and _game_over_shown():
+			if player == 1 and event is InputEventScreenTouch and event.pressed and not event.canceled:
+				_mini_ending_key = true
+			return
 		_sync_touch_weapons()
+		if not _mini_guest_enabled():
+			return
 		if _touch_weapons != null and _touch_weapons.feed(event):
 			return
 		_touch_flight.feed(event)
@@ -294,6 +326,10 @@ func _recording_started() -> void:
 	pass
 
 
+func _mini_guest_enabled() -> bool:
+	return _mini_profile.is_empty() or player == 1 or backend.mini_game_guest_active()
+
+
 func _sync_touch_weapons() -> void:
 	if not _network_input_enabled or not is_instance_valid(sim):
 		_reset_touch_weapons()
@@ -302,11 +338,18 @@ func _sync_touch_weapons() -> void:
 		_touch_weapons = TouchWeapons.new()
 		_touch_weapons.name = "TouchWeapons"
 		_hud.add_child(_touch_weapons)
+	var active := _mini_guest_enabled()
+	if not _mini_profile.is_empty() and player == 2:
+		if active != _mini_guest_active:
+			_touch_flight.reset()
+			_touch_weapons.reset()
+		_mini_guest_active = active
+		_touch_weapons.modulate.a = 1.0 if active else 0.4
 	if _hud_vga != null:
 		_hud_vga.touch_layout = true
 	_touch_weapons.update_state(
 		TouchPolicy.controls_hud(sim.hud_state(), player, _config.dedicated_special),
-		not sim.level_ended() and not entry_pending() and not paused and not backend.inputs_quiesced()
+		active and not sim.level_ended() and not entry_pending() and not paused and not backend.inputs_quiesced()
 	)
 
 

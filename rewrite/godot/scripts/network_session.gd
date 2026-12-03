@@ -1261,3 +1261,25 @@ func _build_configuration() -> Dictionary:
 		"particles": bool(SETUP.settings.particles_enabled),
 		"screenshake": bool(SETUP.settings.screenshake_enabled),
 	}
+
+
+## Explicit flight-screen handoff only; optional shop/map selection is separate.
+func enter_mini_game_player() -> bool:
+	if platform_name.call() != "Android" or not is_instance_valid(backend) or not backend.running():
+		return false
+	if backend.mini_game_handoff_receipt().is_empty():
+		return false
+	_detach_progress_player()
+	if not backend.adopt_mini_game():
+		return false
+	var current: Node = current_scene.call()
+	if current != null and current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	if scene_change.call(PLAYER_SCENE, _prepare_player) == null:
+		backend.stop()
+		return false
+	continuing = false
+	_progress = Progress.NONE
+	last_player_exit = "mini_game_started"
+	changed.emit()
+	return true

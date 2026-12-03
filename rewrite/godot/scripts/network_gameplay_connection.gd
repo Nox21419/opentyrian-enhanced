@@ -2,6 +2,18 @@
 ## is separate; only explicit Ready, Start, capture and advance calls do work.
 extends "res://scripts/network_preview_connection.gd"
 
+const MiniHandoffWire := preload("res://scripts/network_mini_game_handoff_protocol.gd")
+const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
+const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
+var _mini_handoff: RefCounted
+var _mini_handoff_candidate := {}
+var _mini_flight: MiniPrepared
+var _mini_flight_descriptor := {}
+var _mini_campaign_controls := {}
+var _mini_view_config := {}
+var _mini_early_ready := false
+var _mini_terminal := MiniTerminal.new()
+
 const MiniPrepared := preload("res://scripts/network_mini_game_preparation.gd")
 const MiniLoad := preload("res://scripts/network_mini_game_load_agreement.gd")
 const MiniLoadWire := preload("res://scripts/network_mini_game_load_protocol.gd")
@@ -174,6 +186,8 @@ func running() -> bool:
 
 
 func needs_local_input() -> bool:
+	if is_mini_game() and not _mini_terminal.record().is_empty():
+		return false
 	return (
 		running()
 		and (not _awaiting_new_views or views_ready())
@@ -184,6 +198,8 @@ func needs_local_input() -> bool:
 
 
 func capture_local(frame: Dictionary) -> bool:
+	if is_mini_game() and not _mini_terminal.record().is_empty():
+		return false
 	if _awaiting_new_views and not views_ready():
 		return false
 	if not running() or not _pause.may_advance(ticks_executed()) or not _completion.may_advance(ticks_executed()):
@@ -199,6 +215,8 @@ func capture_local(frame: Dictionary) -> bool:
 
 
 func advance() -> bool:
+	if is_mini_game() and not _mini_terminal.record().is_empty():
+		return false
 	if _awaiting_new_views and not views_ready():
 		return false
 	if not running() or not _pause.may_advance(ticks_executed()) or not _completion.may_advance(ticks_executed()):
@@ -206,7 +224,7 @@ func advance() -> bool:
 	var advanced: bool = _runner.advance()
 	if not _runner.error.is_empty():
 		return _fail(_runner.error)
-	if advanced and _episode_observer != null and _episode_observer_failure.is_empty():
+	if advanced and not is_mini_game() and _episode_observer != null and _episode_observer_failure.is_empty():
 		if not _episode_observer.observe_tick(simulation_for_view()):
 			_episode_observer_failure = _episode_observer.get_error()
 	return advanced
@@ -221,7 +239,7 @@ func ticks_executed() -> int:
 func simulation_for_view() -> Node:
 	if not running():
 		return null
-	var native: Node = _preparation.get("_preview")
+	var native: Node = _mini_flight.get("_preview") if is_mini_game() else _preparation.get("_preview")
 	return native if is_instance_valid(native) else null
 
 
@@ -234,6 +252,8 @@ func _gameplay_context() -> Dictionary:
 
 
 func _configuration_digest() -> String:
+	if is_mini_game():
+		return _mini_flight_descriptor.handoff
 	return (
 		Next.configuration_digest(configuration()) if not _active_request.is_empty() else Config.digest(configuration())
 	)
@@ -351,6 +371,8 @@ func views_ready() -> bool:
 
 
 func request_pause() -> bool:
+	if is_mini_game() and simulation_for_view().level_ended():
+		return false
 	if not views_ready() or _completion.active() or not _pause.request_pause(ticks_executed(), Time.get_ticks_msec()):
 		return false
 	return _settle_pause()
@@ -363,6 +385,8 @@ func request_resume() -> bool:
 
 
 func inputs_quiesced() -> bool:
+	if is_mini_game() and not _mini_terminal.record().is_empty():
+		return true
 	return running() and (_pause.quiesced() or _completion.local_reached())
 
 
@@ -402,6 +426,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _mini_handoff != null and not _mini_handoff.poll():
+		_fail(_mini_handoff.error)
 	if running() and _mini_game_load != null and not _mini_game_load.poll():
 		_fail(_mini_game_load.error)
 	if running() and _mini_game != null and not _mini_game.poll():
@@ -1190,6 +1216,8 @@ func committed_continuation(sequence := 1) -> Dictionary:
 
 
 func _verify_continuation_state() -> bool:
+	if is_mini_game():
+		return false
 	if not completion_agreed() or result_committed_phase() != 3:
 		return false
 	if not _preparation.verify_current():
@@ -1225,6 +1253,8 @@ func _settle_continuation() -> bool:
 
 ## Explicit final post-presentation boundary. Never steps/reloads the native node.
 func note_level_result(presented_tick: int, level_name: String, elapsed_seconds: int) -> bool:
+	if is_mini_game():
+		return note_mini_game_terminal(presented_tick)
 	if not views_ready() or not _completion_context():
 		return false
 	var native := simulation_for_view()
@@ -1255,6 +1285,8 @@ func episode_observer_error() -> String:
 
 ## Award eligibility only; this does not apply an effect or read a profile.
 func episode_run_context(sequence := 1) -> Dictionary:
+	if is_mini_game():
+		return {}
 	if _episode_observer == null or not _episode_observer_failure.is_empty():
 		return {}
 	if not _verify_continuation_state() or committed_continuation(sequence).get("kind") != "episode_end":
@@ -2214,6 +2246,8 @@ func _apply_episode_metadata(bundle: Dictionary) -> bool:
 
 ## Presentation-only single-ID transfer. Never reads/writes the local Game queue.
 func claim_episode_notification(view: Node) -> PackedInt32Array:
+	if is_mini_game():
+		return PackedInt32Array()
 	if not views_ready() or not is_instance_valid(view) or _episode_notifications.is_empty():
 		return PackedInt32Array()
 	var native := simulation_for_view()
@@ -2343,6 +2377,9 @@ func _receive_view_ready(packet: PackedByteArray) -> void:
 
 ## Diagnostic valid only at the same untouched observer-consumption boundary.
 func diagnostic_digest() -> String:
+	if is_mini_game():
+		var native := simulation_for_view()
+		return native.network_diagnostic_digest() if native != null else ""
 	if not running():
 		return ""
 	return _preparation.get("_preview").network_diagnostic_digest()
@@ -2385,6 +2422,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == MiniHandoffWire.MAGIC.to_utf8_buffer():
+		_receive_mini_handoff(packet)
+		return
 	if packet.slice(0, 4) == MiniLoadWire.MAGIC.to_utf8_buffer():
 		var context := _gameplay_context()
 		var message := MiniLoadWire.decode(packet, 3 - context.player)
@@ -2404,12 +2444,13 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == MiniGameWire.MAGIC.to_utf8_buffer():
 		var context := _gameplay_context()
 		var message := MiniGameWire.decode(packet, 3 - context.player)
+		var expected_epoch: int = _mini_game.get("_context").epoch if _mini_game != null else _pause.epoch
 		if message.is_empty():
 			_fail("invalid_mini_game_packet")
 			return
-		if message.session != context.session or message.epoch < _pause.epoch:
+		if message.session != context.session or message.epoch < expected_epoch:
 			return
-		if message.epoch != _pause.epoch:
+		if message.epoch != expected_epoch:
 			_fail("mini_game_epoch_mismatch")
 			return
 		if _mini_game == null:
@@ -2456,6 +2497,14 @@ func _receive_input(packet: PackedByteArray) -> void:
 			var old := Wire.decode(packet, packet.slice(8, 24).hex_encode(), packet.decode_u32(24), 3 - context.player)
 			if old.is_empty():
 				_fail("invalid_stale_packet")
+			return
+		if (
+			int(packet[6]) == Wire.Kind.READY
+			and not is_mini_game()
+			and _mini_handoff != null
+			and packet.decode_u32(24) == _pause.epoch + 1
+		):
+			_stage_mini_view_ready(packet)
 			return
 		if (
 			int(packet[6]) == Wire.Kind.READY
@@ -2517,7 +2566,10 @@ func _receive_pause(packet: PackedByteArray) -> void:
 		_fail("pause_before_views")
 		return
 	var message := Wire.decode(packet, packet.slice(8, 24).hex_encode(), packet.decode_u32(24), 3 - player_for_view())
-	if not message.is_empty() and _completion.local_reached():
+	if (
+		not message.is_empty()
+		and (_completion.local_reached() or (is_mini_game() and not _mini_terminal.record().is_empty()))
+	):
 		return  # Natural completion supersedes an in-flight future pause target.
 	if not _pause.receive(message, ticks_executed(), Time.get_ticks_msec()):
 		_fail(_pause.error)
@@ -2780,6 +2832,18 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_handoff = null
+	_mini_handoff_candidate.clear()
+	_mini_early_ready = false
+	if _mini_flight != null:
+		_mini_flight.clear()
+	_mini_flight = null
+	_mini_flight_descriptor.clear()
+	_mini_view_config.clear()
+	if _mini_campaign_controls.has("runner"):
+		_mini_campaign_controls.runner.stop()
+	_mini_campaign_controls.clear()
+	_mini_terminal = MiniTerminal.new()
 	if _mini_game_load != null:
 		_mini_game_load.stop()
 	_mini_game_load = null
@@ -2823,3 +2887,179 @@ func _settle_mini_game_load() -> bool:
 		return _fail(_mini_game_load.error)
 	changed.emit()
 	return true
+
+
+func is_mini_game() -> bool:
+	return _mini_flight != null
+
+
+func configuration() -> Dictionary:
+	return _mini_view_config.duplicate(true) if is_mini_game() else super.configuration()
+
+
+func mini_game_level_for_view() -> Dictionary:
+	return _mini_flight_descriptor.preparation.intent.script.duplicate(true) if is_mini_game() else {}
+
+
+func mini_game_input_profile() -> Dictionary:
+	return _mini_flight_descriptor.preparation.intent.profile.duplicate(true) if is_mini_game() else {}
+
+
+func mini_game_guest_active() -> bool:
+	var native := simulation_for_view()
+	return (
+		native != null
+		and bool(native.mode_hud().get("galaga", false))
+		and bool(native.mode_hud().get("two_player", false))
+	)
+
+
+func prepare_mini_game_handoff() -> bool:
+	if not running() or is_mini_game() or not _verify_continuation_state():
+		return false
+	var receipt := mini_game_load_receipt()
+	if receipt.is_empty():
+		return false
+	var prepared: MiniPrepared = _mini_game_load.get("_prepared")
+	if not prepared.verify():
+		return _fail("mini_game_handoff_preparation_changed")
+	var context := _gameplay_context()
+	context["decision"] = 1
+	context["tick"] = ticks_executed()
+	context.epoch = _pause.epoch
+	var candidate := {"load": receipt, "next_epoch": context.epoch + 1, "preparation": prepared.descriptor()}
+	candidate["digest"] = StoryScript.digest(candidate)
+	if _mini_handoff != null:
+		return candidate == _mini_handoff_candidate or _fail("changed_mini_game_handoff")
+	_mini_handoff = EpisodeLoadAgreement.new(MiniHandoffWire)
+	if not _mini_handoff.begin(context, candidate.digest, candidate.preparation.diagnostic):
+		return _fail(_mini_handoff.error)
+	_mini_handoff_candidate = candidate
+	return true
+
+
+func propose_mini_game_handoff() -> bool:
+	if not prepare_mini_game_handoff() or not _mini_handoff.offer():
+		return false
+	return _settle_mini_handoff()
+
+
+func mini_game_handoff_receipt() -> Dictionary:
+	if not running() or _mini_handoff == null or _mini_game_load == null:
+		return {}
+	if _mini_game_load.receipt() != _mini_handoff_candidate.load:
+		return {}
+	return _mini_handoff.receipt()
+
+
+func _settle_mini_handoff() -> bool:
+	if not _mini_handoff.settle(_connection.transport):
+		return _fail(_mini_handoff.error)
+	changed.emit()
+	return true
+
+
+func _receive_mini_handoff(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := MiniHandoffWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_mini_game_handoff_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _mini_handoff == null or not prepare_mini_game_handoff():
+		_fail("mini_game_handoff_before_preparation")
+		return
+	if not _mini_handoff.receive(packet):
+		_fail(_mini_handoff.error)
+		return
+	_settle_mini_handoff()
+
+
+func _stage_mini_view_ready(packet: PackedByteArray) -> void:
+	var receipt := mini_game_handoff_receipt()
+	if receipt.is_empty():
+		_fail("mini_game_view_before_handoff")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, context.session, receipt.next_epoch, 3 - context.player)
+	if message.is_empty() or message.tick != 0 or message.sequence != 1 or message.digest != receipt.manifest:
+		_fail("invalid_mini_game_view_ready")
+		return
+	_mini_early_ready = true
+
+
+func adopt_mini_game() -> bool:
+	if not running() or is_mini_game():
+		return false
+	var receipt := mini_game_handoff_receipt()
+	if receipt.is_empty() or not _verify_continuation_state():
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var prepared: MiniPrepared = _mini_game_load.get("_prepared")
+	var descriptor := prepared.descriptor()
+	if descriptor != _mini_handoff_candidate.preparation or not prepared.verify():
+		return _fail("mini_game_handoff_state_changed")
+	var context := _gameplay_context()
+	context.epoch = receipt.next_epoch
+	var runner := MiniRunner.new()
+	var entry = _mini_game.get("_owners")[2]
+	if not runner.activate_mini_game(
+		prepared.get("_preview"), descriptor.intent.profile, entry, context.session, context.epoch, context.player
+	):
+		return _fail(runner.error)
+	var pause := PauseController.new()
+	if not pause.configure(context.session, context.epoch, context.player, descriptor.intent.profile.input_delay):
+		return _fail(pause.error)
+	if not prepared.consume(descriptor):
+		return _fail("mini_game_handoff_consume_failed")
+	_mini_campaign_controls = {
+		"runner": _runner,
+		"pause": _pause,
+		"completion": _completion,
+		"context": _gameplay_context(),
+		"active_request": _active_request.duplicate(true)
+	}
+	_mini_flight = prepared
+	_mini_flight_descriptor = {"preparation": descriptor, "handoff": receipt.manifest}
+	_mini_view_config = _preparation.configuration()
+	_mini_view_config.mode = "mini_game"
+	_mini_view_config.level_file = descriptor.intent.script.lvl_file_num
+	_mini_view_config.difficulty = descriptor.intent.request.difficulty
+	_mini_view_config.loadout1 = Array(descriptor.intent.script.mini_game.loadout.slice(0, 10))
+	var second: PackedInt32Array = descriptor.intent.script.mini_game.loadout2
+	_mini_view_config.loadout2 = Array(second) if not second.is_empty() else _mini_view_config.loadout1.duplicate()
+	_mini_view_config.dedicated_special = descriptor.intent.profile.dedicated_special
+	_mini_view_config.cash1 = "0000000000000000"
+	_mini_view_config.cash2 = "0000000000000000"
+	_runner = runner
+	_pause = pause
+	_completion = Completion.new()
+	_activated = true
+	_active_context = context
+	_view_local = false
+	_view_remote = _mini_early_ready
+	_awaiting_new_views = true
+	_mini_game_load.stop()
+	_mini_game_load = null
+	_mini_handoff = null
+	_mini_handoff_candidate.clear()
+	changed.emit()
+	return true
+
+
+func note_mini_game_terminal(presented_tick: int) -> bool:
+	if not is_mini_game() or not views_ready():
+		return false
+	var entry = _mini_game.get("_owners")[2]
+	if not _mini_terminal.capture(simulation_for_view(), entry, presented_tick):
+		return _fail(_mini_terminal.error)
+	if not _mini_game.prepare_result(_mini_terminal):
+		return _fail(_mini_game.error)
+	if player_for_view() == 1 and not _mini_game.offer():
+		return _fail(_mini_game.error)
+	return _settle_mini_game()

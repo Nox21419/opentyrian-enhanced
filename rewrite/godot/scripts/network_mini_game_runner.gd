@@ -1,4 +1,4 @@
-## Approved detached mini-game runner. Never called by the live session owner.
+## Approved mini-game runner; the live owner requires a separate handoff receipt.
 extends "res://scripts/network_touch_runner.gd"
 
 const MiniPolicy := preload("res://scripts/network_mini_game_inputs.gd")
@@ -16,7 +16,7 @@ func activate_continuation(_sim: Node, _request: Dictionary, _session: String, _
 	return _fail("mini_game_requires_owned_entry")
 
 
-## Caller owns the node prepared for this entry and must later agree the profile.
+## Caller owns the prepared node and must agree its profile before live adoption.
 ## Fresh mode/loadout checks are not a content/seed or peer activation receipt.
 func activate_mini_game(sim: Node, profile: Dictionary, entry: Entry, session: String, epoch: int, player: int) -> bool:
 	stop()

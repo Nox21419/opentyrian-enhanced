@@ -15,6 +15,7 @@ var _context: Preparation
 var _preview: Node
 var _intent := {}
 var _descriptor := {}
+var _consumed := false
 
 
 static func intent(checkpoint: Checkpoint, entry: Entry, profile: Dictionary, seed: String) -> Dictionary:
@@ -59,6 +60,8 @@ static func intent(checkpoint: Checkpoint, entry: Entry, profile: Dictionary, se
 
 
 func prepare(source: Preparation, checkpoint: Checkpoint, entry: Entry, profile: Dictionary, seed: String) -> bool:
+	if _consumed:
+		return false
 	if not error.is_empty():
 		return false
 	var candidate := intent(checkpoint, entry, profile, seed)
@@ -110,6 +113,8 @@ func descriptor() -> Dictionary:
 
 ## Cheap ownership/state check, not a fresh filesystem/content verification.
 func current() -> bool:
+	if _consumed:
+		return false
 	if not error.is_empty() or _descriptor.is_empty() or _source == null or _context == null:
 		return false
 	if intent(_checkpoint, _entry, _intent.profile, _intent.request.seed) != _intent:
@@ -149,6 +154,15 @@ func clear() -> void:
 	_intent.clear()
 	_descriptor.clear()
 	error = ""
+	_consumed = false
+
+
+## Explicit ownership transition. The owner still frees its node on clear/exit.
+func consume(expected: Dictionary) -> bool:
+	if _consumed or expected != _descriptor or not verify():
+		return false
+	_consumed = true
+	return true
 
 
 func _notification(what: int) -> void:

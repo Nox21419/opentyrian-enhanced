@@ -53,6 +53,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _ending and is_instance_valid(backend) and backend.has_method("is_mini_game") and backend.is_mini_game():
+		if event.is_action_pressed("tyrian_level_exit") and not event.is_echo():
+			get_viewport().set_input_as_handled()
+			_leave()
+		return
 	if _pause_menu != null or _ending:
 		return
 	if (
@@ -94,6 +99,10 @@ func _begin_completion() -> void:
 	_clear_pause_gestures()
 	if _touch_pause_label != null:
 		_touch_pause_label.visible = false
+	if backend.has_method("is_mini_game") and backend.is_mini_game():
+		if not backend.note_mini_game_terminal(_presented_tick):
+			_leave("mini_game_result_capture_failed")
+		return
 	var elapsed := maxi(Time.get_ticks_msec() - _level_started_ms, 0) / 1000 if player == 1 else 0
 	if not backend.note_level_result(_presented_tick, _network_level_name, elapsed):
 		_leave("result_capture_failed")
@@ -102,6 +111,8 @@ func _begin_completion() -> void:
 
 
 func _sync_completion() -> void:
+	if is_instance_valid(backend) and backend.has_method("is_mini_game") and backend.is_mini_game():
+		return  # Retain the original final frame until restoration is integrated.
 	if _leaving or not _borrow_valid() or not backend.completion_agreed():
 		return
 	if _debrief == null:
