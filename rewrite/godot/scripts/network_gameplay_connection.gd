@@ -6,6 +6,8 @@ const MiniHandoffWire := preload("res://scripts/network_mini_game_handoff_protoc
 const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
 const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
 const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
+const MiniReturn := preload("res://scripts/network_mini_game_return.gd")
+var _mini_return: RefCounted
 const MiniRestoreWire := preload("res://scripts/network_mini_game_restore_protocol.gd")
 var _mini_restore_flow: RefCounted
 var _mini_restore_candidate := {}
@@ -2843,6 +2845,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_return = null
 	_mini_restore_flow = null
 	_mini_restore_candidate.clear()
 	_mini_restore = null
@@ -3185,3 +3188,27 @@ func _receive_mini_restore(packet: PackedByteArray) -> void:
 		_fail(_mini_restore_flow.error)
 		return
 	_settle_mini_restore()
+
+
+func prepare_mini_game_return() -> bool:
+	if not prepare_mini_game_restore_agreement():
+		return false
+	var comparison := mini_game_restore_receipt()
+	if comparison.is_empty():
+		return false
+	var owner: RefCounted = _mini_return if _mini_return != null else MiniReturn.new(Game.data_dir)
+	var owners: Dictionary = _mini_game.get("_owners")
+	if not owner.capture(
+		owners[1], owners[2], _mini_terminal, comparison, mini_game_receipt(3), _mini_flight_descriptor.handoff
+	):
+		return _fail(owner.error)
+	if not prepare_mini_game_restore_agreement():
+		return false
+	_mini_return = owner
+	return true
+
+
+func mini_game_return_owner() -> RefCounted:
+	if not running() or _mini_return == null or mini_game_restore_receipt().is_empty():
+		return null
+	return _mini_return

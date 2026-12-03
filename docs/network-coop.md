@@ -7208,3 +7208,175 @@ Package, phone, internet and shutdown checks were not repeated for this comparis
 increment. Follow-up changes are uncommitted. Actual atomic restore remains next,
 with its live mechanics uncertainty and original shop/Statistics direction to be
 investigated and approved before implementation.
+
+### Atomic restoration investigation and proposed implementation (2026-12-03)
+
+The complete held comparison is pushed as `b1f7136`. Read-only investigation
+confirms that Game.campaign_level_finished captures temporary carry before the
+mini-game branch. Death calls _restore_backup then advance_campaign without
+Statistics; alive TIME WAR calls _restore_backup after Statistics and uses the
+mini-game next section. _restore_backup restores the local episode/loadout/
+difficulty/section and modes, but does not restore checkpoint carry or a full P2
+snapshot. Game.advance_campaign passes alive/cube/ship and two-player/action flags
+to the script reader: these inputs must be explicit in the network return route.
+Do not infer them from a revived checkpoint or from a temporary mini-game loadout.
+
+The current network_debrief.bind requires an ordinary configuration-bound result
+and always renders two players. Mini-game terminal evidence intentionally has no
+ordinary Arcade config digest. Passing it to that view or fabricating an ordinary
+completion would lose ownership provenance and select the wrong presentation.
+The retained campaign runner is ended, belongs to its old input epoch and cannot
+be resumed as a restored live level. Ordinary NextLevel requests also require
+ordinary source lineage and reject mini-game scripts; their validators must not
+be loosened to accept arbitrary terminal dictionaries. c-final remains absent
+locally and on origin (tag lookup repeated); frozen original exit equivalence is
+still unverified.
+
+Proposed complete implementation sequence, pending the approvals below:
+
+1. Derive an owned restore-route request from the agreed OT2Q comparison and local
+   checkpoint/entry/terminal owners. Re-read the target section with explicit
+   saved ship, restored two-player campaign mode, original alive/death condition
+   and audited cube input. Bind the script and effects to the restore receipt;
+   preserve terminal stats solely for the mini-game debrief. Restore exact saved
+   equipment/cash/carry/difficulty/history, without applying another success
+   difficulty adjustment or importing temporary earnings. Hold unsupported
+   script/ending/warp branches until their ownership is accounted for.
+2. Prepare return context separately while retaining the old campaign source,
+   observer and mini-game final frame. Death returns to the checkpoint's shop;
+   alive TIME WAR waits for its Statistics before the agreed next section.
+   Use an explicit restore request/validator rather than disguise a mini-game
+   result as an ordinary completion. Reuse native two-player loading only when
+   the route reaches a supported level, with a separately agreed seed and native
+   diagnostic. Verify content and all source/target identities before activation.
+3. Commit campaign ownership only after the restore route/target is agreed and
+   old views are detached. Never restart the retained ended runner. Allocate a
+   fresh input epoch before any new flight, discard stale input and wait for both
+   original entry fades/Ready. Keep campaign observer/history provenance, exclude
+   temporary ticks/awards, and replace or release owners only after validation.
+   Stop/disconnect/focus paths must clear both retained and temporary state.
+4. Work on the mini-game Statistics screen first: recommended original
+   mode-appropriate Statistics on both phones, host-only advance and both final
+   fades. A dedicated binding adapter retains mini-game result/restore lineage
+   and the original mini-game player-count presentation. Death skips Statistics.
+   Reuse the already approved host-operated original Arcade menu with guest
+   waiting when the return route reaches a shop. Optional map-selection UI and
+   saves/profiles remain outside this restoration scope. Review this screen
+   before adding any other frontend adaptation.
+5. Test native-derived routes for all supported entries, death and alive TIME WAR,
+   exact high-bit cash/equipment/carry/history, script-condition inputs, wrong
+   lineage/changed source/content and mismatched targets. Test borrowed-view
+   rejection, no partial adoption, duplicate messages/commit, pause epochs,
+   first-tick identity, no ticks before both fades/Ready, observer isolation and
+   focus/disconnect cleanup. Use controlled terminal fixtures honestly; retain
+   natural ordinary completion tests separately. Run original mini-game/native,
+   campaign/adoption/scene/touch regressions, UI capture inspection, formatting/
+   lint/diff and Windows shutdown probes. Run exported-package gates only for
+   applicable master pushes or build handover; phone/internet verification remains
+   separate. Record evidence and unresolved branches before calling restoration
+   complete.
+
+Express approval is needed for applying the previously approved held checkpoint
+policy to live ownership/loader/epoch transitions: saved carry intentionally
+differs from the maintained local helper, and subsequent script routing, timing
+and restored input state are not yet verified together. Frontend choice is also
+needed for the new mini-game Statistics adapter. Alternatives to the recommended
+both-phone/host-advance screen are both-phone confirmation (an extra coordination
+step), or host-only Statistics while guest waits (less guest information).
+AGENTS.md Android gameplay preservation and Frontend fidelity require these
+decisions before implementation. No restoration or new screen code was changed
+in this investigation. git diff --check passes; game tests were not rerun for prose.
+
+### Approved restoration route and Statistics API detail (2026-12-03)
+
+The user approved scoped live campaign restoration and the recommended original
+Statistics on both phones with host advance. Preserve that authorization for the
+later live loader/ownership work; do not ask again for the same scope. Implement
+the owned route and this one screen first so it can be reviewed before subsequent
+frontend work, as required by AGENTS.md.
+
+Add a route owner binding the independently agreed OT2Q receipt back to the exact
+full restore candidate (descriptor, terminal receipt, flight handoff, input epoch).
+Verify receipt shape/hash/lineage and reconstruct the approved restore policy
+from local checkpoint/entry/result owners before reading the target script.
+Script inputs: saved episode/initial difficulty and P1 ship; restored campaign
+two-player/action flag true, timed selection zero; death keeps false alive and
+the prior checkpoint cube count, abandonment uses alive true and checkpoint
+cubes, and alive TIME WAR uses terminal alive/cubes. This mirrors the maintained
+local branches' debrief input handling while retaining the approved saved carry.
+Preserve the complete script including story/autosave effects; permit only
+accounted shop/ordinary-level stops initially. Keep restored campaign state and
+temporary debrief evidence separate. Target loading/atomic apply remain later
+steps of the approved plan, not side effects of deriving or displaying a route.
+
+Add explicit backend route preparation after comparison, with source/content
+revalidation and normal cleanup. Add a mini-game Statistics adapter over the
+original network debrief view: block ordinary bind, accept only the owned alive
+TIME WAR route, retain its receipt/terminal provenance, render one-player money
+and no cubes (original one-player-action mode), and inherit host-only input,
+phase commits, original effects/audio/fades and frozen-frame isolation. No global
+Game changes. Test all three return routes, alive TIME WAR, receipt/hash/lineage
+rejection, exact checkpoint state and original script inputs; test both roles,
+guest input rejection, copy isolation, commit ordering and fade cancellation.
+Extend live terminal ENet coverage for backend route binding. Run appropriate
+route/handoff/debrief regressions and inspect the original Statistics capture.
+
+Native route verification during implementation found that alive TIME WAR's
+next section 41 is an episode_end stop, not a shop or level. Preserve that full
+ending script in the owned request as well; deriving the request does not apply
+ending effects or skip Statistics. The existing episode-ending presentation was
+previously approved, but its restore-specific ownership must still be wired.
+The first restrictive route tests failed and were stopped before any adoption;
+they are not passing evidence. Include the native episode_end result in route
+and Statistics tests rather than replacing it with a synthetic ordinary level.
+
+### Approved return-route and Statistics adapter evidence (2026-12-03)
+
+Implemented network_mini_game_return.gd with local policy reconstruction and
+sealed comparison/terminal receipt verification. It matches the complete OT2Q
+candidate (including flight handoff and current epoch), reads the native target
+with explicit script inputs, and owns full script/effects, exact restored state
+and separate temporary debrief evidence. Death and abandonment preserve checkpoint
+cubes; alive TIME WAR preserves terminal cubes and reaches the native episode_end
+stop. Unsupported title/eof/re-entry stops remain held by rejection; conflicting
+script recapture poisons the owner. Backend prepare_mini_game_return revalidates
+retained source/content before and after derivation and exposes the owner only
+while its comparison is valid. Stop/failure clears it. No target native loading
+or campaign ownership commit occurs yet.
+
+Implemented network_mini_game_debrief.gd over the original network debrief view,
+with explicit owned-return binding and rejection of ordinary result binding.
+The approved alive TIME WAR screen shows original single-player-action summary
+and Statistics on both peers, without cubes, and inherits host-only input,
+coordinator phase commits, original audio/fades and frozen-background isolation.
+Its returned route identity and copied snapshot retain provenance without writing
+Game globals. The new screen is tested detached; live phase/scene coordination
+is still pending, as is atomic restore/episode-ending ownership integration.
+Do not report complete playable restoration from this increment.
+
+Final source validation passed the 44-case live handoff suite (including real
+ENet matching backend return owners), 32-case return/Statistics suite (six new
+cases and 26 inherited cases), and seven ordinary debrief cases. These counts
+include inherited overlapping coverage, not 83 distinct campaign journeys. The
+combined run before the final test-only strengthening passed 82 executions,
+exit 0 with no errors/failures/skips/orphans; the strengthened return suite was
+rerun separately and all 32 passed, exit 0. Reports: build/mini-return-isolated-report
+and build/mini-return-view-final-report. Route cases cover all three native
+mini-game death/abandonment returns, alive TIME WAR ending, exact checkpoint
+values, copy/RNG isolation, wrong/rehashed receipts and changed/unsupported scripts.
+View cases verify both roles, one-player money, host requests, commit ordering,
+final fade and replacement-palette safety. Terminal outcomes remain controlled
+fixtures; naturally completed mini-game restoration is not claimed.
+
+Original TIME WAR summary and host/guest Statistics PNGs were visually inspected
+(build/network-mini-summary-1.png and build/network-mini-statistics-1.png/-2.png).
+All five affected/new GDScript files pass formatter/lint and git diff --check.
+Windows startup/idle/active shutdown probes each exited 0 without timeout
+(build/mini-return-shutdown). No Rust code changed or native library was rebuilt.
+One test launch had an invalid isolated-profile path expression and briefly used
+the ordinary Godot user directory; it was stopped, its cursor-sentinel.txt removed,
+and the existing slot_11.json retained its November 18 timestamp and 646-byte
+size. Subsequent passing runs explicitly used the absolute build/mini-return-profile
+APPDATA directory. No package/APK, physical phone, internet or build handover is
+claimed. This increment is uncommitted; the existing restoration/frontend approval
+remains applicable to subsequent live integration.

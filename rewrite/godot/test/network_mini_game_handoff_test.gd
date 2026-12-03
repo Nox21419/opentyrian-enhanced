@@ -358,11 +358,15 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 	assert_bool(agreed.held).is_true()
 	assert_bool(agreed.has("next_epoch")).is_false()
 	assert_int(agreed.epoch).is_equal(3)
+	var returns := []
 	for peer in peers:
 		assert_bool(peer.prepare_mini_game_restore_agreement()).is_true()
+		assert_bool(peer.prepare_mini_game_return()).is_true()
+		returns.append(peer.mini_game_return_owner().descriptor())
 		assert_bool(peer.advance()).is_false()
 		assert_bool(peer.prepare_continuation()).is_false()
 		assert_int(peer.ticks_executed()).is_equal(0)
+	assert_dict(returns[0]).is_equal(returns[1])
 	# Advancing the retained source is invalid; a held proposal cannot authorize it.
 	var changed_source: Node = peers[0].get("_preparation").get("_preview")
 	changed_source.step(0, 0)
@@ -372,6 +376,7 @@ func test_terminal_identity_remains_on_campaign_transaction_and_holds_progressio
 		peer.stop()
 		assert_dict(peer.mini_game_restore_descriptor()).is_empty()
 		assert_dict(peer.mini_game_restore_receipt()).is_empty()
+		assert_object(peer.mini_game_return_owner()).is_null()
 	for prepared in pair[2]:
 		prepared.clear()
 
