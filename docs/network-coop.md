@@ -6787,9 +6787,98 @@ formatting, formatting/lint for all four affected/new GDScript files and
 toolchain/baseline failures remain. Cargo still emits the existing unused
 workspace rust-version field warning.
 
-The input investigation, approved plan and implementation are uncommitted.
+The input investigation, approved plan and implementation are pushed as `289aeb0`.
 No frozen C checkout, full mini-game peer journey, live profile/activation or
 restore integration, exported Linux package gate, APK, physical phone or internet
 verification is claimed. Future live handoff must agree the profile identity
 alongside native preparation; new visible controls/waiting/HUD presentation still
 require a frontend choice before implementation.
+
+
+### Owned mini-game preparation binding plan before implementation (2026-12-03)
+
+After `289aeb0`, the next backend increment binds the approved input policy to
+an actual detached native preparation, before future live handoff. Add
+`network_mini_game_preparation.gd`: derive a held intent only from local checkpoint
+and entry owners plus the entry-bound policy and explicit seed. Require complete
+checkpoint/entry/source lineage, policy delay/special settings consistent with
+the saved session, and derive all 13 native-request fields from saved configuration
+and earned source context. Retain the exact native script; never trust a remote
+request, override restored carry/cash, or create an Arcade configuration for the
+single-player mini-game.
+
+The owner accepts the existing session Preparation, requires its configuration
+and content/build identity to match, and creates an independent captured content
+context using the same data/mod selection. It attaches that context to a fresh
+native node and calls the approved prepare_network_mini_game API. Bind intent,
+source diagnostic, actual identity and tick-zero preview diagnostic into one
+hashed held descriptor. Verify source content/native state and local owner
+identities before/after preparation and before explicit readiness checks. Keep
+initial source native state alive and unchanged. A changed preview, source,
+checkpoint/entry/policy, invalid request or conflicting recapture invalidates only
+the new owner and frees its preview; repeat identical preparation is idempotent.
+
+This is preparation ownership, not a new peer handshake, live activation or
+terminal-node adoption. Existing OT2M entry identity agreement remains unchanged;
+a following step must compare this complete preparation descriptor (including
+policy/seed/native state) before creating any activation receipt. No frontend
+or gameplay policy changes are introduced. Test native requests for all three
+routes, exact source-context projection, invalid lineage/seed/policy/settings,
+source/target isolation, duplicate/conflicting capture and changed target/source
+state. Run native-backed Godot tests, ordinary preparation regression, format/
+lint/diff and appropriate cleanup checks. No commit is authorized by continuing.
+
+### Owned mini-game preparation implementation / evidence (2026-12-03)
+
+`network_mini_game_preparation.gd` derives a held intent from local checkpoint
+and entry owners, the approved entry-bound input policy and an explicit 16-digit
+seed. It requires matching source/checkpoint/entry lineage and the original
+session's input-delay/special setting. The complete 13-field native request is
+derived from saved episode/difficulty, earned ship/alive/cube context and session
+presentation settings. Both campaign cash values and the seven-value carry stay
+outside the temporary native request. The exact native entry script is retained.
+
+The owner requires an existing source Preparation with matching configuration,
+creates an independent captured content/mod context and checks equal build/client/
+engine/content identity, then attaches that context to its own fresh native node.
+The approved native mini-game preparation method reparses/validates the script.
+The resulting held descriptor binds the intent (including policy/seed), actual
+content/build identity, source native diagnostic and tick-zero preview diagnostic.
+Explicit verify checks local owners, source configuration/content/state and target
+state again. Descriptor access returns a deep copy and is not a Ready claim.
+Repeated identical preparation is idempotent; conflicting preparation, changed
+source/target or revoked entry invalidates the new owner and releases its target.
+Clear/destruction release its owned node, leaving an independently retained
+source node intact. Existing stale-content handling may invalidate the source's
+own capture if its files have changed; this is not bypassed.
+
+The caller must still verify completed-source/committed-shop authority using the
+existing gameplay gate. This owner does not prove an earned result from a native
+pointer and does not create peer agreement, an input epoch, runner adoption or
+activation permission. Existing OT2M entry-only agreement is unchanged. The next
+backend step is to compare this full preparation descriptor and its native
+diagnostic between peers before any future live handoff.
+
+Final validation passes 42 Godot test executions with actual exit 0 and zero
+errors/failures/orphans: `build/network-mini-owned-preparation-final-report`,
+`build/network-mini-owned-preparation-final.log`. These include four new
+preparation cases, 31 inherited input/native-load/entry/checkpoint/cursor cases
+and seven existing ordinary preparation cases. Native request projection covers
+ALE, SQUADRON and TIME WAR. Independently captured native preparations produce
+equal descriptors; tests verify exact policy/seed identity, checkpoint cash kept
+external, wrong lineage/settings/seed rejection, copy isolation, unchanged source,
+target mutation, changed source, owner revocation, duplicate/conflicting capture
+and automatic destruction cleanup. Earned checkpoint authority is an explicit
+fixture; tests do not claim a naturally completed mini-game campaign route.
+Inherited Game/save sentinels remain unchanged.
+
+The initial run exposed a RefCounted pre-delete dispatch error when cleanup called
+a script helper after dispatch was unavailable. Cleanup now frees the owned Node
+directly in PREDELETE, matching existing Preparation's pattern, and the final
+full run includes a destruction regression. Both new GDScript files pass format/
+lint and `git diff --check`. Native Rust is unchanged; native builds, Rust/Clippy,
+shutdown probes, exported Linux package, APK, physical-phone and internet checks
+were not repeated. Earlier Clippy limitations remain documented.
+
+This owned preparation increment is uncommitted. No new peer control, live
+activation, input ownership decision, restoration or frontend change was added.
