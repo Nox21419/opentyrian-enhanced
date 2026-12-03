@@ -7,6 +7,8 @@ const MiniRunner := preload("res://scripts/network_mini_game_runner.gd")
 const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
 const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
 const MiniReturn := preload("res://scripts/network_mini_game_return.gd")
+const MiniCampaign := preload("res://scripts/network_mini_game_campaign.gd")
+var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
 var _mini_screen_route := ""
@@ -249,7 +251,7 @@ func ticks_executed() -> int:
 ## Borrow only: preparation retains ownership. Never parent/free this node.
 ## A view must recheck this accessor before using a previously borrowed node.
 func simulation_for_view() -> Node:
-	if not running():
+	if not running() or mini_game_campaign_applied():
 		return null
 	var native: Node = _mini_flight.get("_preview") if is_mini_game() else _preparation.get("_preview")
 	return native if is_instance_valid(native) else null
@@ -264,6 +266,8 @@ func _gameplay_context() -> Dictionary:
 
 
 func _configuration_digest() -> String:
+	if mini_game_campaign_applied():
+		return _mini_campaign_state.digest
 	if is_mini_game():
 		return _mini_flight_descriptor.handoff
 	return (
@@ -353,6 +357,8 @@ func adopt_next_level() -> bool:
 
 ## Production scene barrier, after its original entry fade. No core stepping.
 func mark_view_ready() -> bool:
+	if mini_game_campaign_applied():
+		return false
 	if not running():
 		return false
 	if _view_local:
@@ -383,6 +389,8 @@ func views_ready() -> bool:
 
 
 func request_pause() -> bool:
+	if mini_game_campaign_applied():
+		return false
 	if is_mini_game() and simulation_for_view().level_ended():
 		return false
 	if not views_ready() or _completion.active() or not _pause.request_pause(ticks_executed(), Time.get_ticks_msec()):
@@ -2440,6 +2448,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if mini_game_campaign_applied() and packet.slice(0, 4) == "OT2N".to_utf8_buffer():
+		_receive_retired_campaign_input(packet)
+		return
 	if packet.slice(0, 4) == MiniScreenWire.MAGIC.to_utf8_buffer():
 		_receive_mini_screens(packet)
 		return
@@ -2856,6 +2867,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_mini_campaign_state.clear()
 	_mini_screens = null
 	_mini_screen_route = ""
 	_mini_elapsed = 0
@@ -2926,6 +2938,8 @@ func is_mini_game() -> bool:
 
 
 func configuration() -> Dictionary:
+	if mini_game_campaign_applied():
+		return _mini_campaign_state.settings.duplicate(true)
 	return _mini_view_config.duplicate(true) if is_mini_game() else super.configuration()
 
 
@@ -3312,3 +3326,74 @@ func _receive_mini_screens(packet: PackedByteArray) -> void:
 		_fail(_mini_screens.error)
 		return
 	_settle_mini_screens()
+
+
+func mini_game_campaign_applied() -> bool:
+	return not _mini_campaign_state.is_empty()
+
+
+func mini_game_campaign_state() -> Dictionary:
+	return _mini_campaign_state.duplicate(true) if running() else {}
+
+
+func _mini_return_terminal_current() -> bool:
+	var terminal := _mini_terminal.record()
+	var native: Node = _mini_flight.get("_preview") if _mini_flight != null else null
+	return (
+		not terminal.is_empty()
+		and is_instance_valid(native)
+		and native.level_ended()
+		and native.tick() == terminal.tick
+		and _runner.ticks_executed == terminal.tick
+		and native.network_diagnostic_digest() == terminal.core
+	)
+
+
+## Commit only session-owned values. A route owner must still enter shop/ending.
+func apply_mini_game_campaign() -> bool:
+	if not running() or mini_game_screen_phase() != 3 or not prepare_mini_game_return():
+		return false
+	var owners: Dictionary = _mini_game.get("_owners")
+	var candidate := MiniCampaign.build(_mini_return, owners[1])
+	if candidate.is_empty():
+		return _fail("invalid_mini_game_campaign_state")
+	if mini_game_campaign_applied():
+		return candidate == _mini_campaign_state or _fail("changed_mini_game_campaign_state")
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	if not _mini_return_terminal_current():
+		return _fail("mini_game_return_terminal_changed")
+	# All reads/validation precede ownership changes. Never revive an ended runner.
+	_runner.stop()
+	if _mini_campaign_controls.has("runner"):
+		_mini_campaign_controls.runner.stop()
+	_mini_campaign_controls.clear()
+	_mini_flight.clear()
+	_episode_history = candidate.history.duplicate(true)
+	_view_local = false
+	_view_remote = false
+	_awaiting_new_views = false
+	_mini_campaign_state = candidate
+	changed.emit()
+	return running()
+
+
+func _receive_retired_campaign_input(packet: PackedByteArray) -> void:
+	if packet.size() < Wire.HEADER_BYTES:
+		_fail("invalid_input_after_mini_game_return")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, packet.slice(8, 24).hex_encode(), packet.decode_u32(24), 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_input_after_mini_game_return")
+		return
+	if message.session != context.session:
+		return
+	if message.epoch > _pause.epoch:
+		_fail("future_input_after_mini_game_return")
+	elif message.kind == Wire.Kind.LEAVE:
+		_fail("remote_left")
+	# Valid old/current-epoch flight controls are retired, never applied to source.

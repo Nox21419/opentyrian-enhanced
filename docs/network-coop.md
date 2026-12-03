@@ -7480,3 +7480,104 @@ Startup/idle/active Windows shutdown probes each exit 0 without timeout
 (build/mini-live-screens-shutdown). No Rust/native code changed. No package/APK,
 physical phones, internet or build handover was verified. Follow-up changes are
 uncommitted; the earlier restoration/frontend approval remains in force.
+
+### Atomic saved-campaign state application plan (2026-12-03)
+
+The live screen/session checkpoint is pushed as `1689244`. Under the existing
+live-restoration approval, add a distinct saved-campaign state builder and an
+explicit backend/session apply operation. Build exact settings, both full
+loadouts, unsigned cash, carry and history from the checkpoint behind the owned
+return route. Bind route/comparison/checkpoint/terminal and current input epoch;
+preserve the complete next script and separate mini-game debrief evidence. Label
+the settings' old level-file field as source context, not a loaded target. Do not
+forge an ordinary result or adjust difficulty again.
+
+Apply requires both route/screen agreements, committed phase three, current local
+terminal node with matching final tick/digest/runner tick, full source/content
+revalidation, and no outstanding flight view borrows. Prepare everything before
+mutation; on success stop the temporary and retained ended runners, release the
+temporary native preparation, install saved campaign state/history and retain
+the original source/observer/provenance. No Game globals, disk/profile writes,
+new gameplay ticks or input-epoch allocation occur. Keep retired mini-game control
+owners available for duplicate final protocol traffic until a subsequent route
+owner or stop replaces them. Their presence is not a live mini-game simulation:
+simulation_for_view must return null after apply and flight/pause remain blocked.
+
+Expose deep-copy applied state and a session apply hook bound to its held return
+checkpoint. Identical apply is idempotent and source/content is still revalidated;
+wrong routes, unfinished screens, borrowed views or changed terminal evidence
+cannot partially install state. Cleanup clears both applied state and retained
+owners. Return-shop/episode-ending owners and any subsequent native load still
+require explicit integration; this increment applies session campaign values but
+does not claim a playable returned route. Reuse the existing screen direction.
+
+Test exact high-bit cash/loadouts/carry/difficulty/history, source-versus-temporary
+separation, incomplete/borrowed/changed-final rejection, duplicate apply, native
+release, stopped input, original observer/source preservation, copy isolation,
+late final controls and disconnect/focus/stop cleanup. Use native-derived final
+state when practical and label controlled runner/route fixtures. Rerun the live
+screen suite and ordinary completion tests, formatter/lint/diff and shutdown.
+
+### Atomic saved-campaign application implementation and evidence (2026-12-03)
+
+Implemented network_mini_game_campaign.gd as a pure candidate builder from local
+return/checkpoint owners. It verifies exact checkpoint-policy equality and keeps
+both full loadouts, unsigned cash hex, saved carry/history/difficulty and complete
+pending script. Temporary earned stats remain separate debrief data. Settings
+retain the old source level-file/seed context, explicitly labelled source_level_file;
+they are not a prepared native target. The builder's applied-form candidate is
+installed only by the guarded backend operation, not by constructing the data.
+
+Backend apply_mini_game_campaign requires committed screen phase three, full
+source/content revalidation, a current final native tick/core matching the owned
+terminal and runner counter, and no outstanding view borrows. All validation
+precedes stopping both ended runners, releasing temporary native preparation,
+installing saved session state/history and disabling view readiness. Original
+source preparation, observer and provenance are retained. No old runner is resumed.
+Identical apply revalidates and is idempotent; bad terminal evidence closes the
+session without installing saved state, while borrowed-view refusal is reversible.
+
+simulation_for_view returns null after apply; flight capture/advance, pause and
+new view readiness cannot restart it. Retained mini-game protocol owners still
+exist for final duplicates, so is_mini_game here denotes that retired transaction
+owner, not a live native simulation. mini_game_campaign_applied/state distinguish
+the applied values. Old/current-epoch ordinary controls are validated and retired;
+future epoch traffic is rejected and remote leave still closes. Session apply
+requires its exact return checkpoint, records applied campaign data separately,
+keeps deep-copy access and preserves duplicate handoff behavior. The checkpoint
+remains held for pending route consumption even though its saved values are now
+applied. No Game globals, save/profile writes, new flight epoch, shop/ending scene
+entry or new native level activation occurs in this increment.
+
+The main run passed 81 executions, Godot exit 0 and zero errors/failures/skips/
+orphans (build/mini-campaign-apply-report): 34 campaign/return cases and 47 live/
+inherited cases. New coverage verifies exact high-bit cash/equipment/carry/history,
+different-checkpoint/changed-policy rejection, unfinished screen and borrowed-view
+holds, synthetic terminal refusal, atomic application/native release, repeat/copy
+isolation, stopped flight, original source/observer preservation and cleanup.
+These counts overlap inherited tests and are not distinct campaign journeys.
+
+The new ENet application case uses a real Galaga native Game Over: both temporary
+nodes are stepped with neutral controls and ending-key acknowledgement until
+level_ended, then actual terminal stats/core are captured. Source route authority
+is still a fixture, and runner/presentation counters are explicitly aligned to
+the native final boundary by the test; this is not naturally earned network play.
+After the main pass its late-control checks were strengthened and rerun alone
+using documented gdUnit exclusions for already-passed inherited suites: one case
+passed, exit 0 (build/mini-campaign-late-controls-report). Receive hooks confirm
+delivery of a duplicate final OT2D control and retired OT2N input after apply;
+neither changes restored values or the original source digest.
+
+The separate 21-case protocol/ordinary completion/player/debrief regression run
+passed, exit 0 and zero errors/failures/skips/orphans
+(build/mini-campaign-regression-report). Startup/idle/active Windows shutdown
+probes all exited 0 without timeout (build/mini-campaign-shutdown). All six
+affected/new GDScript files pass formatting/lint; git diff --check passes. No
+Rust/native code changed or rebuild was performed. No exported package/APK,
+physical phones, internet or build handover is claimed. Changes are uncommitted.
+
+Next under the existing approval: consume applied state in explicit restored shop
+and episode-ending owners, preserving their complete script/effect lineage and
+using saved campaign values for ending scores/rewards rather than temporary
+mini-game earnings. A later flight still needs its own target preparation,
+agreed seed/diagnostic, fresh epoch and both-view entry barrier.

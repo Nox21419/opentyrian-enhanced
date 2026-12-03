@@ -1307,7 +1307,7 @@ func continue_mini_game_player(scene: Node) -> bool:
 	var checkpoint := {"route": owner.descriptor(), "held": true}
 	checkpoint["digest"] = StoryData.digest(checkpoint)
 	if not _mini_return_checkpoint.is_empty():
-		return _mini_return_checkpoint == checkpoint
+		return _mini_return_checkpoint.route == checkpoint.route
 	_mini_return_checkpoint = checkpoint
 	scene.set_physics_process(false)
 	scene._detach()
@@ -1327,3 +1327,21 @@ func mini_game_return_checkpoint() -> Dictionary:
 		if owner != null and owner.descriptor() == _mini_return_checkpoint.route
 		else {}
 	)
+
+
+## Explicit application at the held, both-fades-finished checkpoint.
+func apply_mini_game_campaign() -> bool:
+	if mini_game_return_checkpoint().is_empty():
+		return false
+	if not backend.apply_mini_game_campaign():
+		return false
+	var state: Dictionary = backend.mini_game_campaign_state()
+	if state.is_empty() or state.route != _mini_return_checkpoint.route.digest:
+		return false
+	_mini_return_checkpoint["campaign"] = state
+	_mini_return_checkpoint["applied"] = true
+	_mini_return_checkpoint.erase("digest")
+	_mini_return_checkpoint["digest"] = StoryData.digest(_mini_return_checkpoint)
+	last_player_exit = "mini_game_campaign_restored"
+	changed.emit()
+	return true

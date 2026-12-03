@@ -35,7 +35,7 @@ class FastMiniPlayer:
 		return screen
 
 
-func _screen_pair(alive := true) -> Array:
+func _screen_pair(alive := true, native_terminal := false) -> Array:
 	if not alive:
 		_flight_route = [1, 40, 41]
 	var pair := await _flight_pair()
@@ -63,7 +63,20 @@ func _screen_pair(alive := true) -> Array:
 	for i in 2:
 		var source: Array = pair[1][i]
 		var result: RefCounted = source[2]
-		if not alive:
+		if native_terminal:
+			var native: Node = peers[i].simulation_for_view()
+			for _tick in 30000:
+				if native.level_ended():
+					break
+				native.set_new_key(true)  # Acknowledge original Game Over when reached.
+				native.step(0, 0)
+			assert_bool(native.level_ended()).is_true()
+			result = Terminal.new()
+			assert_bool(result.capture(native, source[1], native.tick())).is_true()
+			# The native ending is real; this fixture aligns the detached clock/view boundary.
+			peers[i].get("_runner").set("ticks_executed", native.tick())
+			scenes[i].set("_presented_tick", native.tick())
+		elif not alive:
 			# Native-derived Galaga entry plus an explicitly controlled death record.
 			source[3].values.all_players_alive = false
 			source[3].values.any_player_alive = false
@@ -139,6 +152,8 @@ func test_live_original_statistics_wait_for_guest_and_both_final_fades_before_se
 	assert_dict(drivers[0].mini_game_return_checkpoint()).is_empty()
 	assert_dict(drivers[1].mini_game_return_checkpoint()).is_empty()
 	assert_int(peers[0].mini_game_screen_phase()).is_equal(2)
+	assert_bool(peers[0].apply_mini_game_campaign()).is_false()
+	assert_dict(peers[0].mini_game_campaign_state()).is_empty()
 	screens[1].hold_fade = false
 	await _until_mini(
 		func():
@@ -178,4 +193,8 @@ func test_live_galaga_death_skips_statistics_but_agrees_return_before_detaching_
 		assert_object(pair[3][i].get("_debrief")).is_null()
 		assert_bool(drivers[i].mini_game_return_checkpoint().route.show_statistics).is_false()
 		assert_str(drivers[i].mini_game_return_checkpoint().route.script.stop).is_equal("shop")
+	# The synthetic tick-47 record is not authority to replace a live native target.
+	assert_bool(drivers[0].apply_mini_game_campaign()).is_false()
+	assert_str(pair[0][0].error).is_equal("mini_game_return_terminal_changed")
+	assert_dict(pair[0][0].mini_game_campaign_state()).is_empty()
 	_clear_screen_pair(pair)
