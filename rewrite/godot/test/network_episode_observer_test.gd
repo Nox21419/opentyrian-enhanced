@@ -78,3 +78,58 @@ func test_duplicate_missing_and_foreign_observations_fail_closed() -> void:
 					assert_bool(observer.finish_level(native)).is_false()
 		assert_str(observer.get_error()).is_not_empty()
 		assert_dict(observer.context(native)).is_empty()
+
+
+func test_restored_effect_validation_keeps_real_observed_source_separate_from_temporary_native() -> void:
+	const Model := preload("res://scripts/network_mini_game_effects.gd")
+	const ResultType := preload("res://scripts/network_level_result.gd")
+	const Data := preload("res://scripts/network_story_script.gd")
+	const Cursor := preload("res://scripts/network_campaign_cursor.gd")
+	var source := _native()
+	var temporary := _native()
+	var observer: RefCounted = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
+	assert_bool(observer.begin_level(source)).is_true()
+	while not source.level_ended() and source.tick() < 20000:
+		source.step(0, 0)
+		assert_bool(observer.observe_tick(source)).is_true()
+	assert_bool(source.level_ended()).is_true()
+	assert_bool(observer.finish_level(source)).is_true()
+	var result := ResultType.new()
+	assert_bool(result.capture(source, Setup.configuration(), "SOURCE", source.tick())).is_true()
+	var record := result.record()
+	# Local source-snapshot fixture only, not an owned campaign route/checkpoint.
+	var saved := {
+		"configuration": Setup.configuration(),
+		"source_configuration": record.config,
+		"source_result": record.digest,
+		"stats": record.stats.duplicate(true),
+		"episode": 1,
+		"difficulty": 2,
+		"cash": [Cursor.unsigned_cash(record.stats.cash), Cursor.unsigned_cash(record.stats.cash2)]
+	}
+	saved["digest"] = Data.digest(saved)
+	var core: String = source.network_diagnostic_digest()
+	var run: Dictionary = observer.context(source)
+	run["source_result"] = record.digest
+	run["source_configuration"] = record.config
+	assert_bool(Model.source_valid(saved, record)).is_true()
+	assert_bool(Model.run_matches(saved, record, run)).is_true()
+	for _tick in 32:
+		temporary.step(0, 0)
+	assert_dict(observer.context(temporary)).is_empty()
+	assert_bool(Model.run_matches(saved, record, run)).is_true()
+	assert_dict(observer.context(source)).is_equal(_run_without_source(run))
+	assert_str(source.network_diagnostic_digest()).is_equal(core)
+	var changed := run.duplicate(true)
+	changed.tick = temporary.tick()
+	assert_bool(Model.run_matches(saved, record, changed)).is_false()
+	source.set_analog(17, 0, 0, 0)
+	assert_dict(observer.context(source)).is_empty()
+	assert_str(observer.get_error()).is_equal("episode_observer_final_state_changed")
+
+
+func _run_without_source(run: Dictionary) -> Dictionary:
+	var context := run.duplicate(true)
+	context.erase("source_result")
+	context.erase("source_configuration")
+	return context

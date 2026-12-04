@@ -85,6 +85,7 @@ func test_restored_original_ending_agrees_saved_scores_waits_for_guest_entry_and
 	var owners := [drivers[0].test_current, drivers[1].test_current]
 	await _until_mini(func(): return not peers[1].get("_restored_ending_early").is_empty())
 	assert_int(peers[0].restored_ending_committed_page()).is_equal(0)
+	assert_dict(peers[0].restored_episode_effect_descriptor()).is_empty()
 	assert_dict(drivers[0].restored_episode_ending_checkpoint()).is_empty()
 	owners[1].hold_entry = false
 	var deadline := Time.get_ticks_msec() + 90000
@@ -135,6 +136,10 @@ func test_restored_original_ending_agrees_saved_scores_waits_for_guest_entry_and
 		assert_str(drivers[i].last_player_exit).is_equal("restored_episode_ending_agreed")
 		assert_object(peers[i].simulation_for_view()).is_null()
 		assert_bool(peers[i].advance()).is_false()
+		# The fixture changes the source terminal without observing its prefix.
+		# Finishing screens must never turn that fixture into achievement evidence.
+		assert_dict(peers[i].restored_episode_run_context()).is_empty()
+		assert_dict(peers[i].restored_episode_effect_descriptor()).is_empty()
 	# Copy isolation and original guest Back cleanup at the held finish.
 	checkpoint.plan.cash[0] = "0000000000000000"
 	assert_dict(drivers[0].restored_episode_ending_checkpoint()).is_equal(

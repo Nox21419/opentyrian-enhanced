@@ -166,6 +166,16 @@ held session checkpoint; profile effects, high scores, credits/reward/next episo
 and restored level loading remain pending. See the 2026-12-04 implementation
 evidence in `docs/network-coop.md`; physical presentation remains unverified.
 
+Restored ending effect inputs are read-only and use the retained campaign
+observer/result, separately from the mini-game terminal tick
+(`network_mini_game_effects.gd`, `network_mini_game_effects_test.gd`, backend
+`restored_episode_run_context` / `restored_episode_effect_descriptor`). Both
+ending fades and current source validation are required; ordinary effect
+descriptors reject this type. Real-native observer checks and the controlled
+ENet gate are source-tested. Separate peer comparison, profile application and
+subsequent high-score/episode routing remain pending; no writer or new screen
+is entered by these accessors.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

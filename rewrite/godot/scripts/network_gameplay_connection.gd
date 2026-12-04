@@ -11,6 +11,7 @@ const MiniCampaign := preload("res://scripts/network_mini_game_campaign.gd")
 const RestoredShop := preload("res://scripts/network_mini_game_shop.gd")
 const RestoredEnding := preload("res://scripts/network_mini_game_ending.gd")
 const RestoredEndingWire := preload("res://scripts/network_mini_game_ending_protocol.gd")
+const RestoredEffects := preload("res://scripts/network_mini_game_effects.gd")
 var _restored_ending_builder: RefCounted
 var _restored_ending_plan := {}
 var _restored_ending_descriptor := {}
@@ -3647,6 +3648,44 @@ func restored_ending_committed_page() -> int:
 
 func restored_episode_ending_receipt() -> Dictionary:
 	return _restored_ending_receipt.duplicate(true) if _restored_ending_current() else {}
+
+
+## Retained campaign observation only. No mini-game ticks or local tracker/cache.
+func restored_episode_run_context() -> Dictionary:
+	if (
+		restored_episode_ending_receipt().is_empty()
+		or not prepare_restored_episode_ending_plan()
+		or _episode_observer == null
+		or not _episode_observer_failure.is_empty()
+	):
+		return {}
+	var source: Node = _preparation.get("_preview")
+	if not is_instance_valid(source):
+		return {}
+	var saved: Dictionary = _mini_game.get("_owners")[1].descriptor()
+	var record := _level_result.record()
+	if not RestoredEffects.source_valid(saved, record):
+		return {}
+	var run: Dictionary = _episode_observer.context(source)
+	if run.is_empty():
+		return {}
+	run["source_result"] = record.digest
+	run["source_configuration"] = record.config
+	return run if RestoredEffects.run_matches(saved, record, run) else {}
+
+
+## Candidate inputs only. Does not prepare a writer, send or apply any effect.
+func restored_episode_effect_descriptor() -> Dictionary:
+	var run := restored_episode_run_context()
+	if run.is_empty():
+		return {}
+	return RestoredEffects.build(
+		_restored_ending_plan,
+		restored_episode_ending_receipt(),
+		_mini_game.get("_owners")[1].descriptor(),
+		_level_result.record(),
+		run
+	)
 
 
 func _settle_restored_ending() -> bool:

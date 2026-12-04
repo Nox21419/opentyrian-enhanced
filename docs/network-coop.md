@@ -7813,3 +7813,93 @@ and later episode flow, and separately loading a restored Start level destinatio
 No profile writes, Completed-name effects, achievements, credits/reward rolls,
 new epoch or native flight occur in this increment. Changes after `c1a500c` remain
 uncommitted until a new explicit commit instruction.
+
+### Restored ending completion-context plan before implementation (2026-12-04)
+
+Restored ending presentation is pushed as `5018584`. The next dependency is a
+read-only, separately typed effect descriptor after both ending fades. Retained
+campaign observation deliberately excludes temporary mini-game ticks (the approved
+handoff retains the original observer). Its successful source-level context must
+still match the retained native, the captured source result and the autosave
+checkpoint. Do not substitute the mini-game terminal tick/core, a guessed zero
+death count, disk counters or the local global tracker for that history.
+
+Add a pure restored-effect builder taking the locally rebuilt ending plan, its
+exact final story receipt, the owned saved checkpoint, original result and explicit
+observed context. Recheck all hashes, configuration/result/statistics links,
+episode/mutator and run bounds. Bind the output to the restored ending, receipt,
+checkpoint, current session/epoch/terminal tick and original observed run. Keep
+the observed source tick inside `run`; it deliberately need not equal the current
+mini-game transaction tick. Ordinary effect descriptors retain their strict
+same-tick/ordinary-completion contract and must reject this new type.
+
+Expose backend read-only context/descriptor accessors only after current applied
+state, full ending-plan/source revalidation and both-finish receipt. Read the
+existing observer against the retained campaign native, not simulation_for_view
+(which is null after restoration). Require the checkpoint's exact result/config,
+stats and core/tick. Return empty for absent, incomplete, poisoned or changed
+observation. Do not repair/reset the observer, advance native, consume randomness,
+create a writer, send controls, claim banners, change metadata or release a scene.
+The result describes inputs only; its local hash is not peer or write authority.
+
+Test direct and post-shop source binding, distinct source/terminal ticks, receipt
+and rehashed lineage changes, invalid/omitted history, copy and RNG isolation,
+ordinary-domain rejection, real native observer preservation, and backend gate
+behavior before/after the held ending. Existing live fixtures manipulate the
+source terminal and cannot prove valid episode observation; explicitly assert
+that they cannot obtain effect authority. Run the ending, observer, ordinary
+effect and relevant connection regressions, format/lint/diff checks, with isolated
+APPDATA. No visible screen changes or profile writes in this increment.
+
+After this dependency, separately compare restored descriptors over a distinct
+peer domain, integrate the existing conflict-checked reconciled profile writer
+and per-peer receipts/one-time banner publication, then route the existing
+host-owned high-score flow and later credits/reward/episode owners from the
+restored source. Preserve the already approved order and black-frame wait.
+Those later owners must not accept an ordinary completion forged from this plan.
+
+### Restored completion-context implementation evidence (2026-12-04)
+
+Implemented `network_mini_game_effects.gd` and read-only backend accessors. The
+builder validates the ending and final presentation receipt, saved checkpoint,
+source result/configuration/statistics and exact restored settings/cash/carry.
+It requires all ten explicit run fields with existing episode/mutator/death/
+completed-level bounds. The separately typed descriptor binds current session,
+epoch and mini-game terminal tick to the ending/receipt/checkpoint and original
+observed run, whose tick/core remain those of the source campaign native.
+Ordinary effect validators reject it. Structural validity remains only local
+input validation, not proof of peer agreement or permission to persist.
+
+Backend access requires both ending fades and full applied-route/content/plan
+revalidation. The existing observer is queried against the retained source
+native; its context must match the saved result/configuration/core/tick. Absent,
+incomplete, poisoned or changed history yields empty inputs. The accessors do
+not reset or repair history, create writers, send packets, publish metadata or
+banners, consume RNG, step simulation, or release the held ending.
+
+Validation with Godot 4.7.2 on Windows, each process using isolated APPDATA:
+
+- **64 executions** passed across restored effects/ending/mini-game unit cases,
+  original episode-effect cases and existing native observer tests
+  (`build/restored-effects-unit-report`): zero errors/failures/skips/orphans.
+- **3 real-native observer cases** passed after adding the new source-separation
+  case (`build/restored-effects-native-report`). A fully observed native bonus
+  completion supplies real run context; a separately stepped temporary native
+  cannot replace or alter it. Native source mutation invalidates the context.
+  This test's metadata snapshot is explicitly a local fixture, not an earned
+  optional-shop checkpoint or complete restored journey.
+- **1 targeted real ENet ending case** passed, using the previously documented
+  controlled source/terminal fixture (`build/restored-effects-live-report`).
+  It checks empty descriptor before final fades and after both fades because
+  that fixture has no complete observed source history. Screen agreement cannot
+  manufacture episode-award evidence. Inherited cases already covered by the
+  previous 87-execution run were excluded from this targeted run, not skipped.
+- Formatter/linter passed for all five changed/new GDScript files; diff whitespace
+  checks passed. Processes exited 0. No native/Rust or presentation changes and
+  no profile writes, build handover, physical devices or internet validation.
+
+These changes after `5018584` remain uncommitted. The next dependency is separate
+peer comparison of these inputs, followed by reconciled per-peer effect execution
+and one-time publication before the approved original high-score flow. The
+restored ending remains held meanwhile; its previously recorded guest visual
+verification limit is unchanged.
