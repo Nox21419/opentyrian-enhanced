@@ -20,6 +20,10 @@ const RestoredHighScoreConnection := preload("res://scripts/network_mini_game_hi
 const RestoredHighScoreWire := preload("res://scripts/network_mini_game_high_score_wire.gd")
 var _restored_high_scores: RefCounted
 var _restored_high_score_source := ""
+const RestoredPostScores := preload("res://scripts/network_mini_game_post_scores.gd")
+const RestoredCreditsWire := preload("res://scripts/network_mini_game_credits_protocol.gd")
+var _restored_credits: RefCounted
+var _restored_credits_route := {}
 var _restored_episode_effects: RefCounted
 var _restored_effect_handoff_source := ""
 var _restored_effect_offer_early := PackedByteArray()
@@ -479,6 +483,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_credits != null and not _restored_credits.poll():
+		_fail(_restored_credits.error)
 	if running() and _restored_high_scores != null and not _restored_high_scores.flow.poll(Time.get_ticks_msec()):
 		_fail(_restored_high_scores.flow.error)
 	_poll_restored_effect_handoff()
@@ -2507,6 +2513,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredCreditsWire.MAGIC.to_utf8_buffer():
+		_receive_restored_credits(packet)
+		return
 	if packet.slice(0, 4) == RestoredHighScoreWire.MAGIC.to_utf8_buffer():
 		_receive_restored_high_scores(packet)
 		return
@@ -2941,6 +2950,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_credits = null
+	_restored_credits_route.clear()
 	_restored_high_scores = null
 	_restored_high_score_source = ""
 	_restored_effect_handoff_source = ""
@@ -4051,6 +4062,116 @@ func _receive_restored_high_scores(packet: PackedByteArray) -> void:
 		_fail(_restored_high_scores.error)
 		return
 	_settle_restored_high_scores()
+
+
+## A stage hash is insufficient: require both original high-score finishes.
+func restored_post_score_route() -> Dictionary:
+	if not _restored_high_score_context() or _restored_high_scores == null or not _restored_high_scores.flow.complete():
+		return {}
+	return RestoredPostScores.build(_restored_ending_plan, _restored_high_scores.flow.snapshot())
+
+
+func restored_credits_descriptor() -> Dictionary:
+	if _restored_credits != null:
+		return (
+			_restored_credits.descriptor()
+			if _restored_ending_current() and _restored_credits_route.ending == _restored_ending_plan.digest
+			else {}
+		)
+	return restored_post_score_route().get("credits", {}).duplicate(true)
+
+
+func prepare_restored_credits() -> bool:
+	var route := restored_post_score_route()
+	if route.is_empty() or not route.credits_required:
+		return false
+	if _restored_credits != null:
+		return route == _restored_credits_route or _fail("restored_credits_source_changed")
+	var context := _gameplay_context()
+	context.epoch = route.epoch
+	context["tick"] = route.tick
+	context["decision"] = 1
+	var owner := CreditsConnection.new(RestoredCreditsWire)
+	if not owner.begin(context, route.credits):
+		return _fail(owner.error)
+	_restored_credits = owner
+	_restored_credits_route = route
+	return _settle_restored_credits()
+
+
+func _restored_credits_current() -> bool:
+	return running() and _restored_credits != null and restored_post_score_route() == _restored_credits_route
+
+
+func restored_credits_for_view() -> Dictionary:
+	return restored_credits_descriptor() if running() else {}
+
+
+func restored_credits_committed_page() -> int:
+	return _restored_credits.pages.committed_page() if running() and _restored_credits != null else 0
+
+
+func restored_credits_complete() -> bool:
+	return _restored_credits_current() and _restored_credits.complete()
+
+
+func restored_credits_receipt() -> Dictionary:
+	return _restored_credits.receipt() if restored_credits_complete() else {}
+
+
+func restored_credits_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not _restored_credits_current():
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _restored_credits.ready(page, digest)
+		"advance":
+			accepted = _restored_credits.advance(page, digest)
+		"finish":
+			accepted = _restored_credits.finish(context)
+	if not _restored_credits.error.is_empty():
+		return _fail(_restored_credits.error)
+	return _settle_restored_credits() if accepted else false
+
+
+func _settle_restored_credits() -> bool:
+	if not _restored_credits_current():
+		return _fail("restored_credits_source_changed")
+	if not _restored_credits.settle(_connection.transport):
+		return _fail(_restored_credits.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_credits(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredCreditsWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_credits_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var route := restored_post_score_route()
+	if (
+		route.is_empty()
+		or not route.credits_required
+		or message.epoch != route.epoch
+		or message.tick != route.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("restored_credits_context_mismatch")
+		return
+	if _restored_credits == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("restored_credits_before_preparation")
+			return
+		if not prepare_restored_credits():
+			return
+	if not _restored_credits_current() or not _restored_credits.receive(packet):
+		_fail("restored_credits_source_changed" if _restored_credits.error.is_empty() else _restored_credits.error)
+		return
+	_settle_restored_credits()
 
 
 func _settle_restored_ending() -> bool:

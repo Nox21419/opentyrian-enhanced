@@ -51,6 +51,11 @@ class FastScoreOwner:
 class ScoreSession:
 	extends AutomaticSession
 	var delay_scores := false
+	var hold_post_scores := true
+
+	func _queue_restored_post_scores() -> void:
+		if not hold_post_scores:
+			super._queue_restored_post_scores()
 
 	func _process(delta: float) -> void:
 		if is_instance_valid(_restored_high_score_scene) and is_instance_valid(backend) and backend.running():

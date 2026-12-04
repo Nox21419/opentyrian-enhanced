@@ -220,6 +220,17 @@ original ranking/cancel/mutators, late guest setup, profile conflict, premature
 OPEN and guarded scene replacement with controlled ending authority and real
 ENet/files. Credits/reward/next-episode routing remains pending for this source.
 
+Restored post-score routing now has an explicit credits/no-credits ledger and
+held shared checkpoint (`network_mini_game_post_scores.gd`,
+`network_mini_game_credits_owner.gd`, `network_mini_game_credits_protocol.gd`,
+`network_mini_game_post_scores_test.gd`). The existing credits connection accepts
+an injected codec; ordinary OT2C defaults remain intact, restored controls use
+OTC2. Both original credits views, host skip and both final fades are required
+when the original wrap predicate selects credits. Current native mini-game return
+endings take the no-credits path; eligible rendering/ENet/session tests explicitly
+use a synthetic restored wrap contract. No reward/episode or native-load authority
+is granted. Reward and next-episode routing remain the next work.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

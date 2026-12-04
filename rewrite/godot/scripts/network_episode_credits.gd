@@ -12,11 +12,27 @@ static func build(
 	var ending := Ending.build(config, record, proposal, history)
 	if ending.is_empty() or not ending.presentation.has("credits") or not Config.hex_string(session, 32):
 		return {}
+	return build_from_ending(ending, session)
+
+
+## Pure composition after the caller validates its own ending provenance.
+static func build_from_ending(ending: Dictionary, session: String) -> Dictionary:
+	var body := ending.duplicate(true)
+	body.erase("digest")
+	if (
+		Data.digest(body) != ending.get("digest")
+		or not Config.hex_string(session, 32)
+		or not Config.integer(ending.get("episode"), 3, 5)
+		or not ending.get("script") is Dictionary
+		or not Ending._script_valid(ending.script, ending.episode)
+		or ending.script.jump_back_to_episode1 != true
+	):
+		return {}
 	var seed := "0" + Data.digest({"credits": ending.digest, "session": session}).left(15)
 	var script := {
 		"stop": "shop",
 		"screens": [{"directive": "]M", "text": PackedStringArray()}],
-		"episode_credits": {"ending": ending.digest, "episode": config.episode, "seed": seed}
+		"episode_credits": {"ending": ending.digest, "episode": ending.episode, "seed": seed}
 	}
 	return Data.prepare(script, ending.digest, {}, "")
 

@@ -8299,3 +8299,101 @@ or gameplay/RNG change, new artwork or phone/internet/package handover. The
 original-renderer checks do not establish independent guest-phone visuals.
 Credits/reward/next-episode ownership is the next restored route; native level
 loading remains separate. Changes after `f527b63` remain uncommitted.
+
+### Restored post-score credits routing plan before implementation (2026-12-04)
+
+Restored high scores are pushed as `4bd1c23`. The next route preserves the
+maintained credits condition: only an ending that jumps back to episode one and
+finishes episode 3, 4 or 5 displays credits. Record an explicit source-bound
+no-credits checkpoint for other endings; do not invent a credits screen for a
+normal episode transition. Keep rewards and next-episode preparation held.
+
+Extract only the pure credits descriptor composition from the ordinary validated
+ending builder, retaining its script, assets, palette, original cosmetic seed
+derivation and host skip. Add a restored post-score ledger built from the sealed
+locally rebuilt ending and exact final high-score stage. Verify stage shape,
+hash, source, rows and done state; the backend separately requires actual
+both-finish high-score agreement and published profile effects, never a stage
+hash alone. Bind the route to session/epoch/terminal tick and high-score source.
+Eligible routes retain the descriptor; ineligible routes explicitly retain none.
+
+Reuse the original credits connection and view with a distinct OTC2 fixed
+72-byte story-control domain and restored-specific owner APIs. Ordinary defaults
+remain OT2C and ordinary prerequisites. Prepare only from the owned route, bind
+the exact descriptor/context, send no remote scripts/pixels, permit only host
+advance, and require both final fades/finish receipts before the continuation
+checkpoint. A slow guest may prepare the backend on a valid first Ready after
+local high-score/effect prerequisites are complete; arrival must not create a
+scene or mark it locally Ready. Reject unaccounted/premature controls. Poll cached
+timeouts, revalidate route at prepare/receive/action/final receipt boundaries,
+and clear on stop/replacement. Add only narrow codec/owner adapter seams rather
+than forge an ordinary completion.
+
+Session routing after the shared high-score checkpoint must be deferred and
+guarded by backend/scene/source/generation/current scene. No-credits stays on its
+existing black done frame. Credits reuses the approved original scrolling view
+on both phones with host skip, local guest Back and both fades, then holds a
+separate shared post-score checkpoint. Existing high-score endpoint tests hold
+the new route explicitly. No reward roll, equipment write, new epoch/runner,
+profile reapplication or episode/level load here.
+
+Test actual native-derived restored endings for correct credits/no-credits
+selection, sealed stage/route tampering and copy/RNG isolation. Exercise eligible
+credits with a clearly labelled synthetic restored wrap context where shipped
+mini-game sources do not reach one; use real original rendering/ENet/session
+owners and controlled waits to prove late guest readiness, host-only skip, both
+fades and final receipt. Test no-credits session ownership, premature packets,
+source loss, stale callbacks and cleanup; run ordinary credits/owner/startup and
+relevant restored regressions plus formatter/lint/diff. No APK, physical phones,
+internet or naturally earned wrap is claimed.
+
+### Restored post-score credits routing evidence (2026-12-04)
+
+Implemented the sealed post-score ledger, explicit no-credits branch, separate
+OTC2 credits controls and restored original credits owner. The pure credits
+descriptor composer is shared with the ordinary builder after each caller's
+source validation; ordinary OT2C/default owner APIs retain their behavior. The
+restored ledger requires valid session/epoch/tick, the locally rebuilt ending,
+and an exact hashed done-stage snapshot with valid rows. Backend access further
+requires real high-score both-finish agreement and effect publication. A local
+stage hash alone is not permission to enter credits.
+
+Session routing is deferred and tied to backend/old scene/generation/current
+scene/source. No-credits keeps the existing black done frame. Eligible credits
+reuse original scrolling/music/assets/cosmetic seed, shared Ready, host-only
+skip and both final fades. A valid first Ready may prepare only the slower
+peer's eligible backend; no view or local Ready is created from the packet.
+Received controls and actions revalidate route ownership, timeouts remain cached
+and stop clears the scene/receipt. Both branches produce a shared held post-score
+checkpoint; no reward draw/equipment change/episode/native activation occurs.
+
+Windows/Godot 4.7.2 validation with isolated APPDATA and profile paths:
+
+- **76 executions** passed in the final restored suite before the last context-
+  bound rerun (`build/restored-credits-final-report`), including inherited
+  restored effects/high-score/source tests. Native-derived direct TIME WAR and
+  post-shop endings select no credits. A clearly synthetic restored wrap tests
+  the eligible branch; it is not claimed as a shipped mini-game route.
+- **25 executions** passed for original credits connection/view/model and startup
+  regressions (`build/restored-credits-original-fixed-report`). Original credits
+  renderer comparisons and ordinary host/guest agreement remain covered.
+- Real ENet/session tests verify no screen/profile change for no-credits; delayed
+  guest backend readiness without a view; host skip blocked until both Ready;
+  guest inability to skip; host-only final fade insufficient; matching receipts
+  after both final fades; copy isolation, context/stage/domain tampering,
+  premature/ineligible packets, changed source and stale deferred identity.
+  Profile hashes remain unchanged through both route branches. Test high-score/
+  ending authority is explicitly controlled, while flows, rendering, transports
+  and files are real.
+- **101 executions** passed on the final source with explicit context bounds and
+  native no-credits assertions (`build/restored-credits-verified-report`): the
+  restored suite plus original credits and startup regressions. Formatter/linter
+  passed for all 11 changed/new GDScript files; diff whitespace checks passed.
+
+The initial codec injection needed explicit Dictionary/PackedByteArray return
+types for Godot's dynamic Script calls; the compile errors were corrected before
+the passing runs. Listed completed reports have no errors, failures, skips or
+orphans and process exit zero; inherited execution counts overlap. No native/
+Rust/gameplay/RNG, artwork or phone/internet/package handover is involved.
+Reward agreement and next-episode planning are the next restored dependencies.
+Changes after `4bd1c23` remain uncommitted.
