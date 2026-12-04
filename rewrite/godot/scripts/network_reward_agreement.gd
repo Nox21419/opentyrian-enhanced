@@ -22,17 +22,21 @@ var _outbox: Array[Dictionary] = []
 func begin(
 	context: Dictionary, config: Dictionary, record: Dictionary, proposal: Dictionary, history: Dictionary
 ) -> bool:
+	var ending := Ending.build(config, record, proposal, history)
+	if ending.is_empty() or context.get("decision") != proposal.sequence or context.get("tick") != record.tick:
+		return _fail("invalid_reward_source")
+	return _configure(context, [config, record, proposal, history], ending.digest)
+
+
+func _configure(context: Dictionary, inputs: Array, ending: String) -> bool:
 	if not _context.is_empty() or context.size() != 5 or not Config.hex_string(context.get("session"), 32):
 		return _fail("invalid_reward_context")
 	for field in ["player", "decision", "epoch", "tick"]:
 		if not Config.integer(context.get(field), 1, 2 if field in ["player", "decision"] else 0xffffffff):
 			return _fail("invalid_reward_context")
-	var ending := Ending.build(config, record, proposal, history)
-	if ending.is_empty() or context.decision != proposal.sequence or context.tick != record.tick:
-		return _fail("invalid_reward_source")
 	_context = context.duplicate()
-	_inputs = [config.duplicate(true), record.duplicate(true), proposal.duplicate(true), history.duplicate(true)]
-	_ending = ending.digest
+	_inputs = inputs.duplicate(true)
+	_ending = ending
 	_deadline = Time.get_ticks_msec() + TIMEOUT_MS
 	return true
 
@@ -46,7 +50,7 @@ func propose(roll: int) -> bool:
 		return false
 	if not _outcome.is_empty():
 		return true if _outcome.roll == roll else _fail("conflicting_reward_choice")
-	_outcome = Model.build(_inputs[0], _inputs[1], _inputs[2], _inputs[3], roll)
+	_outcome = _build(roll)
 	if _outcome.is_empty():
 		return _fail("invalid_reward_choice")
 	_flushed = false
@@ -57,7 +61,7 @@ func propose(roll: int) -> bool:
 func receive(packet: PackedByteArray) -> bool:
 	if not poll():
 		return false
-	var message := Wire.decode(packet, 3 - _context.player)
+	var message := _decode(packet, 3 - _context.player)
 	if message.is_empty():
 		return _fail("invalid_reward_packet")
 	if message.session != _context.session or message.epoch < _context.epoch:
@@ -68,7 +72,7 @@ func receive(packet: PackedByteArray) -> bool:
 		if message[field] != _context[field]:
 			return _fail("reward_context_mismatch")
 	if message.kind == "offer" and _outcome.is_empty():
-		_outcome = Model.build(_inputs[0], _inputs[1], _inputs[2], _inputs[3], message.roll)
+		_outcome = _build(message.roll)
 		if _outcome.is_empty() or _outcome.digest != message.digest:
 			return _fail("reward_outcome_mismatch")
 		_flushed = false
@@ -97,7 +101,7 @@ func settle(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("reward_send_failed")
 	for message in _outbox:
-		if transport.send_packet(Wire.encode(message)) != OK:
+		if transport.send_packet(_encode(message)) != OK:
 			return _fail("reward_send_failed")
 		if message.kind == "offer":
 			_offer_sent = true
@@ -141,3 +145,15 @@ func _message(kind: String) -> Dictionary:
 func _fail(reason: String) -> bool:
 	error = reason
 	return false
+
+
+func _build(roll: int) -> Dictionary:
+	return Model.build(_inputs[0], _inputs[1], _inputs[2], _inputs[3], roll)
+
+
+func _decode(packet: PackedByteArray, sender: int) -> Dictionary:
+	return Wire.decode(packet, sender)
+
+
+func _encode(message: Dictionary) -> PackedByteArray:
+	return Wire.encode(message)

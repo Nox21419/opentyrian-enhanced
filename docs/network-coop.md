@@ -8397,3 +8397,105 @@ orphans and process exit zero; inherited execution counts overlap. No native/
 Rust/gameplay/RNG, artwork or phone/internet/package handover is involved.
 Reward agreement and next-episode planning are the next restored dependencies.
 Changes after `4bd1c23` remain uncommitted.
+
+### Restored reward and next-episode backend plan before implementation (2026-12-04)
+
+Conditional credits are pushed as `5a8f698`. Implement explicit, source-bound
+restored reward/next-episode agreements from the completed post-score route.
+Require real high-score agreement, published effects and, when selected, both
+credits finish receipts. This increment produces held data only: no live reward
+application, announcement/story/menu, native load/adoption, new epoch or profile
+write. No commit is authorized by the request to continue.
+
+Preserve the prior full-checkpoint restoration and reward approvals. Reward
+equipment/cash/carry come from the exact applied saved campaign, never temporary
+mini-game earnings. Extract only the approved pure reward-equipment calculation
+for shared ordinary/restored use: original one-in-six roll on wrap, exact P1
+SuperCarrot/Banana fields and P2 rear Banana field, unchanged P2 power/lives.
+Non-wrap requires roll -1 and no entropy. Models do not sample randomness; an
+explicit host backend retains at most one unbiased cryptographic roll on wrap
+using the existing rejection helper and one 64-bit next-level seed, not gameplay
+RNG or repeated polling draws. Duplicate preparation reuses those choices.
+
+Bind a restored reward to the ending, saved state/checkpoint, completed post-score
+route and credits receipt (or explicit no-credits branch). Validate sealed data,
+full raw equipment, settings/cash/carry/history and exact script inputs locally.
+Keep ordinary source validation unchanged. A separate restored next-episode
+builder reuses the native campaign parser for section one: agreed target episode,
+original initial difficulty, rewarded ship, retained explicit alive/cube inputs,
+two-player/action true and Timed Battle off. Preserve saved adjusted difficulty
+without a second cash-based adjustment; carry forward both raw equipment/cash,
+initial history and repeated flag. Reject unavailable episodes, mini-game/unknown
+entry stops or invalid settings, retain full display/music/map effects and never
+project an unaccounted entry directly into a live level request.
+
+Reuse existing offer/ACK/commit engines with narrow validated-input/build/codec
+seams and separate OTR2 (96-byte reward) / OTJ2 (104-byte seed/plan) domains,
+decision one only. Both peers independently build outcomes from local owners and
+compare digests; never decode remote equipment/scripts. Results are withheld
+until required sends complete. Revalidate sources before prepare/propose/receive/
+settle/result access; cached polls only enforce deadlines. Slow guests may
+initialize backend data on the authenticated first host offer only after their
+own post-score/credits prerequisites finish; no packet creates a scene, writer or
+runner. Failed/changed/stale/conflicting controls remain bounded and fail closed.
+
+Expose explicit backend prepare/result APIs with a complete prerequisite
+descriptor and retained seed/roll choices, clear on stop/replacement, and bound
+startup forwarding by exact magic/size. Do not automatically start these APIs
+from the session yet; later orchestration will consume their matched results and
+reuse the already approved original announcement. Test native restored sources
+and explicit synthetic wrap contexts, reward parity for all rolls, exact saved
+values/inputs, no extra difficulty/RNG changes, peer send barriers and real ENet,
+late guest data preparation, failures/timeouts/source changes and absence of
+live adoption/files. Run ordinary reward/next-plan and relevant restored/startup
+regressions, formatter/lint/diff. No APK/phone/internet or earned full journey.
+
+### Restored reward and next-episode backend evidence (2026-12-04)
+
+Implemented the preceding plan with explicit backend preparation/result APIs.
+`network_mini_game_reward.gd` rebuilds the prerequisite envelope from saved
+campaign/ending/post-score/credits owners and calls the pure shared ordinary
+equipment helper. `network_mini_game_next_episode.gd` independently invokes the
+native section-one parser, retains source and target script inputs separately,
+and preserves saved adjusted difficulty without another adjustment. Models do
+not sample randomness or apply equipment. The backend retains host-only wrap
+entropy and the agreed next seed, with no draw on non-wrap reward preparation.
+
+Separate restored agreement subclasses reuse the ordinary offer/ACK/commit
+engine through narrow configuration/build/codec seams. OTR2/OTJ2 controls are
+fixed-size and decision-one only; startup forwards only their exact sizes.
+Guest first-offer handling prepares local data only after its prerequisites.
+Repeated calls retain choices; source changes, failed entropy, deadlines and
+stop revoke results. Result access keeps local references across source checks
+because failed source validation can close and clear the backend.
+
+Validation:
+
+- **87 executions passed** in `build/restored-reward-verified-report`: 83 in the
+  restored suite (including inherited prerequisites) and four startup transport
+  regressions, with process exit zero and no errors, failures, skips or orphans.
+  Coverage includes all six wrap rolls, non-wrap rejection, unchanged GDScript
+  RNG state, source copies, missing/changed credits, native alive/death entries,
+  exact raw cash/carry/settings/script inputs, send barriers, cross-domain and
+  truncated controls, conflicting choices, timeout, entropy failure, real ENet
+  late guest preparation, retained choices and source-loss revocation after
+  agreement. No epoch or runner is allocated and no simulation advances.
+- **49 ordinary reward/next-plan regression executions passed** in
+  `build/restored-reward-original-report`, with process exit zero and no errors,
+  failures, skips or orphans, including approved reward parity and real ENet.
+- Formatter/linter passed for all 12 changed/new GDScript files. Godot used
+  absolute isolated APPDATA profiles under `build/`; no normal user profile or
+  physical device was involved. Diff whitespace checks passed.
+
+Native mini-game-return fixtures cover both supported source branches; wrap and
+completed-authority peer fixtures are explicitly controlled contracts, not an
+earned full campaign. Real native parsing, agreement engines and ENet transport
+are exercised. Initial Godot test discovery found two declaration/type issues;
+these were corrected. A later added invalidation assertion expected the outer
+plan error and a retained epoch after cleanup; the test now checks the earlier
+reward-source failure and verifies epoch preservation before invalidation.
+
+Automatic restored reward/plan orchestration into the approved original shared
+announcement is next, followed by story/shop/loading ownership. This increment
+does not open those scenes, apply the held reward, write profiles, load native
+state, or claim phone/internet/package validation. Changes remain uncommitted.

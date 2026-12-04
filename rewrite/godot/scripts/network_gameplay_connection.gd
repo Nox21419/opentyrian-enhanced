@@ -24,6 +24,17 @@ const RestoredPostScores := preload("res://scripts/network_mini_game_post_scores
 const RestoredCreditsWire := preload("res://scripts/network_mini_game_credits_protocol.gd")
 var _restored_credits: RefCounted
 var _restored_credits_route := {}
+const RestoredReward := preload("res://scripts/network_mini_game_reward.gd")
+const RestoredRewardAgreement := preload("res://scripts/network_mini_game_reward_agreement.gd")
+const RestoredRewardWire := preload("res://scripts/network_mini_game_reward_protocol.gd")
+const RestoredNext := preload("res://scripts/network_mini_game_next_episode.gd")
+const RestoredNextAgreement := preload("res://scripts/network_mini_game_next_episode_agreement.gd")
+const RestoredNextWire := preload("res://scripts/network_mini_game_next_episode_protocol.gd")
+var _restored_reward: RefCounted
+var _restored_reward_source := {}
+var _restored_next_episode: RefCounted
+var _restored_next_builder: RefCounted
+var _restored_next_source := {}
 var _restored_episode_effects: RefCounted
 var _restored_effect_handoff_source := ""
 var _restored_effect_offer_early := PackedByteArray()
@@ -483,6 +494,10 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_reward != null and not _restored_reward.poll():
+		_fail(_restored_reward.error)
+	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
+		_fail(_restored_next_episode.error)
 	if running() and _restored_credits != null and not _restored_credits.poll():
 		_fail(_restored_credits.error)
 	if running() and _restored_high_scores != null and not _restored_high_scores.flow.poll(Time.get_ticks_msec()):
@@ -2513,6 +2528,12 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredRewardWire.MAGIC.to_utf8_buffer():
+		_receive_restored_reward(packet)
+		return
+	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
+		_receive_restored_next_episode(packet)
+		return
 	if packet.slice(0, 4) == RestoredCreditsWire.MAGIC.to_utf8_buffer():
 		_receive_restored_credits(packet)
 		return
@@ -2950,6 +2971,11 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_reward = null
+	_restored_reward_source.clear()
+	_restored_next_episode = null
+	_restored_next_builder = null
+	_restored_next_source.clear()
 	_restored_credits = null
 	_restored_credits_route.clear()
 	_restored_high_scores = null
@@ -4172,6 +4198,209 @@ func _receive_restored_credits(packet: PackedByteArray) -> void:
 		_fail("restored_credits_source_changed" if _restored_credits.error.is_empty() else _restored_credits.error)
 		return
 	_settle_restored_credits()
+
+
+func restored_reward_context() -> Dictionary:
+	var route := restored_post_score_route()
+	if route.is_empty():
+		return {}
+	var credits := restored_credits_receipt() if route.credits_required else {}
+	if route.credits_required and credits.is_empty():
+		return {}
+	return RestoredReward.context(_restored_ending_plan, _mini_campaign_state, route, credits)
+
+
+func _restored_reward_entropy() -> PackedByteArray:
+	return Crypto.new().generate_random_bytes(32)
+
+
+func _restored_episode_seed() -> PackedByteArray:
+	return Crypto.new().generate_random_bytes(8)
+
+
+func prepare_restored_episode_reward() -> bool:
+	var source := restored_reward_context()
+	if source.is_empty():
+		return false
+	if _restored_reward != null:
+		return source == _restored_reward_source and _settle_restored_reward()
+	var context := _gameplay_context()
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var agreement := RestoredRewardAgreement.new()
+	if not agreement.begin_restored(context, source):
+		return _fail(agreement.error)
+	_restored_reward = agreement
+	_restored_reward_source = source.duplicate(true)
+	if context.player == 1:
+		var roll := -1
+		if source.ending.script.jump_back_to_episode1:
+			roll = Reward.roll_from_bytes(_restored_reward_entropy())
+			if roll < 0:
+				return _fail("restored_reward_entropy_failed")
+		if not agreement.propose(roll):
+			return _fail(agreement.error)
+	return _settle_restored_reward()
+
+
+func restored_episode_reward_result() -> Dictionary:
+	if not running() or _restored_reward == null:
+		return {}
+	var agreement: RefCounted = _restored_reward
+	var source := _restored_reward_source.duplicate(true)
+	var current := restored_reward_context()
+	if not running() or current != source:
+		_fail("restored_reward_source_changed")
+		return {}
+	return agreement.result()
+
+
+func _settle_restored_reward() -> bool:
+	var agreement: RefCounted = _restored_reward
+	var source := _restored_reward_source.duplicate(true)
+	var current := restored_reward_context()
+	if not running() or agreement == null or current != source:
+		return _fail("restored_reward_source_changed")
+	if not agreement.settle(_connection.transport):
+		return _fail(agreement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_reward(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredRewardWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_reward_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	if source.is_empty() or message.epoch != source.ending.epoch or message.tick != source.ending.tick:
+		_fail("restored_reward_prerequisite_missing")
+		return
+	if _restored_reward == null:
+		if message.kind != "offer" or not prepare_restored_episode_reward():
+			_fail("restored_reward_before_preparation")
+			return
+	if source != _restored_reward_source or not _restored_reward.receive(packet):
+		_fail("restored_reward_source_changed" if _restored_reward.error.is_empty() else _restored_reward.error)
+		return
+	_settle_restored_reward()
+
+
+func restored_next_episode_plan(seed: String) -> Dictionary:
+	var reward := restored_episode_reward_result()
+	var source := restored_reward_context()
+	if reward.is_empty() or source.is_empty():
+		return {}
+	var builder := RestoredNext.new(Game.data_dir)
+	var plan := builder.build(source, reward, seed)
+	return plan if restored_reward_context() == source else {}
+
+
+func prepare_restored_next_episode() -> bool:
+	var reward := restored_episode_reward_result()
+	var source := restored_reward_context()
+	if reward.is_empty() or source.is_empty():
+		return false
+	if _restored_next_episode != null:
+		return (
+			source == _restored_next_source
+			and reward.digest == _restored_next_episode.reward_digest()
+			and _settle_restored_next_episode()
+		)
+	var context := _gameplay_context()
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var builder := RestoredNext.new(Game.data_dir)
+	var agreement := RestoredNextAgreement.new()
+	if not agreement.begin_restored(context, source, reward, builder):
+		return _fail(agreement.error)
+	_restored_next_episode = agreement
+	_restored_next_builder = builder
+	_restored_next_source = source.duplicate(true)
+	if context.player == 1:
+		var bytes := _restored_episode_seed()
+		if bytes.size() != 8:
+			return _fail("restored_next_episode_entropy_failed")
+		if not agreement.propose(bytes.hex_encode()):
+			return _fail(agreement.error)
+	return _settle_restored_next_episode()
+
+
+func restored_agreed_next_episode() -> Dictionary:
+	if not running() or _restored_next_episode == null:
+		return {}
+	var agreement: RefCounted = _restored_next_episode
+	var source := _restored_next_source.duplicate(true)
+	var builder: RefCounted = _restored_next_builder
+	var reward := restored_episode_reward_result()
+	if (
+		not running()
+		or reward.is_empty()
+		or restored_reward_context() != source
+		or reward.digest != agreement.reward_digest()
+	):
+		return {}
+	var plan: Dictionary = agreement.result()
+	if not agreement.error.is_empty():
+		_fail(agreement.error)
+		return {}
+	if not plan.is_empty() and not builder.valid(plan, source, reward):
+		_fail("restored_next_episode_source_changed")
+		return {}
+	return plan
+
+
+func _settle_restored_next_episode() -> bool:
+	var agreement: RefCounted = _restored_next_episode
+	var source := _restored_next_source.duplicate(true)
+	var current := restored_reward_context()
+	if not running() or agreement == null or current != source:
+		return _fail("restored_next_episode_source_changed")
+	var reward := restored_episode_reward_result()
+	if not running() or reward.get("digest") != agreement.reward_digest():
+		return _fail("restored_next_episode_source_changed")
+	if not agreement.settle(_connection.transport):
+		return _fail(agreement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_next_episode(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredNextWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_next_episode_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	if (
+		source.is_empty()
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or restored_episode_reward_result().is_empty()
+	):
+		_fail("restored_next_episode_prerequisite_missing")
+		return
+	if _restored_next_episode == null:
+		if message.kind != "offer" or not prepare_restored_next_episode():
+			_fail("restored_next_episode_before_preparation")
+			return
+	if source != _restored_next_source or not _restored_next_episode.receive(packet):
+		_fail(
+			(
+				"restored_next_episode_source_changed"
+				if _restored_next_episode.error.is_empty()
+				else _restored_next_episode.error
+			)
+		)
+		return
+	_settle_restored_next_episode()
 
 
 func _settle_restored_ending() -> bool:

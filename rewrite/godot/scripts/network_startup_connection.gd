@@ -143,6 +143,7 @@ func _receive_packet(packet: PackedByteArray) -> void:
 						"OTE1".to_utf8_buffer(),
 						"OTE2".to_utf8_buffer(),
 						"OT2R".to_utf8_buffer(),
+						"OTR2".to_utf8_buffer(),
 						"OT2S".to_utf8_buffer(),
 						"OT2L".to_utf8_buffer(),
 						"OT2M".to_utf8_buffer(),
@@ -169,6 +170,7 @@ func _receive_packet(packet: PackedByteArray) -> void:
 				)
 			)
 			or (packet.size() == 104 and packet.slice(0, 4) == "OT2J".to_utf8_buffer())
+			or (packet.size() == 104 and packet.slice(0, 4) == "OTJ2".to_utf8_buffer())
 		)
 		and not gameplay_packet_received.get_connections().is_empty()
 	):

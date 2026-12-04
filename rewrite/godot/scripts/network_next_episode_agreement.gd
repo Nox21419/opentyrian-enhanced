@@ -28,24 +28,22 @@ func begin(
 	reward: Dictionary,
 	builder: RefCounted
 ) -> bool:
+	if builder == null or not Reward.valid(reward, config, record, proposal, history):
+		return _fail("invalid_next_episode_source")
+	if context.get("decision") != proposal.sequence or context.get("tick") != record.tick:
+		return _fail("invalid_next_episode_source")
+	return _configure(context, [config, record, proposal, history, reward], reward.digest, builder)
+
+
+func _configure(context: Dictionary, inputs: Array, reward: String, builder: RefCounted) -> bool:
 	if not _context.is_empty() or context.size() != 5 or not Config.hex_string(context.get("session"), 32):
 		return _fail("invalid_next_episode_context")
 	for field in ["player", "decision", "epoch", "tick"]:
 		if not Config.integer(context.get(field), 1, 2 if field in ["player", "decision"] else 0xffffffff):
 			return _fail("invalid_next_episode_context")
-	if builder == null or not Reward.valid(reward, config, record, proposal, history):
-		return _fail("invalid_next_episode_source")
-	if context.decision != proposal.sequence or context.tick != record.tick:
-		return _fail("invalid_next_episode_source")
 	_context = context.duplicate()
-	_inputs = [
-		config.duplicate(true),
-		record.duplicate(true),
-		proposal.duplicate(true),
-		history.duplicate(true),
-		reward.duplicate(true)
-	]
-	_reward = reward.digest
+	_inputs = inputs.duplicate(true)
+	_reward = reward
 	_builder = builder
 	_deadline = Time.get_ticks_msec() + TIMEOUT_MS
 	return true
@@ -71,7 +69,7 @@ func propose(seed: String) -> bool:
 func receive(packet: PackedByteArray) -> bool:
 	if not poll():
 		return false
-	var message := Wire.decode(packet, 3 - _context.player)
+	var message := _decode(packet, 3 - _context.player)
 	if message.is_empty():
 		return _fail("invalid_next_episode_packet")
 	if message.session != _context.session or message.epoch < _context.epoch:
@@ -111,7 +109,7 @@ func settle(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("next_episode_send_failed")
 	for message in _outbox:
-		if transport.send_packet(Wire.encode(message)) != OK:
+		if transport.send_packet(_encode(message)) != OK:
 			return _fail("next_episode_send_failed")
 		if message.kind == "offer":
 			_offer_sent = true
@@ -164,3 +162,11 @@ func _message(kind: String) -> Dictionary:
 func _fail(reason: String) -> bool:
 	error = reason
 	return false
+
+
+func _decode(packet: PackedByteArray, sender: int) -> Dictionary:
+	return Wire.decode(packet, sender)
+
+
+func _encode(message: Dictionary) -> PackedByteArray:
+	return Wire.encode(message)

@@ -229,7 +229,18 @@ OTC2. Both original credits views, host skip and both final fades are required
 when the original wrap predicate selects credits. Current native mini-game return
 endings take the no-credits path; eligible rendering/ENet/session tests explicitly
 use a synthetic restored wrap contract. No reward/episode or native-load authority
-is granted. Reward and next-episode routing remain the next work.
+is granted.
+
+Restored reward and native next-episode planning now expose explicit held backend
+APIs (`network_mini_game_reward.gd`, `network_mini_game_next_episode.gd`, their
+`_agreement.gd` / `_protocol.gd` companions and
+`network_mini_game_reward_test.gd`). OTR2/OTJ2 compare independently derived
+outcomes bound to saved campaign, ending, completed high scores and accounted
+credits. The host retains one wrap roll and one seed; saved difficulty, cash,
+carry and explicit alive/cube inputs are preserved. Ordinary reward equipment
+calculation is shared without changing its approved fields. Source loss revokes
+held results. No automatic session orchestration, announcement, live reward
+application, new epoch or native loading is granted; those remain pending.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

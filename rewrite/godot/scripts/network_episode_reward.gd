@@ -23,34 +23,21 @@ static func build(
 	var ending := Ending.build(config, record, proposal, history)
 	if ending.is_empty():
 		return {}
-	var wrap: bool = ending.script.jump_back_to_episode1
-	if (wrap and roll not in range(6)) or (not wrap and roll != -1):
-		return {}
 	var equipment := []
 	for field in ["loadout", "loadout2"]:
 		var values: Variant = record.stats.get(field)
 		if not values is PackedInt32Array or values.size() != 11:
 			return {}
 		equipment.append(values.duplicate())
-	var carry: Variant = record.stats.get("carry")
-	if not carry is PackedInt32Array or carry.size() != 7:
-		return {}
-	if (
-		not Config.integer(carry[4], 0, 1)
-		or not Config.integer(carry[5], 0, 255)
-		or not Config.integer(carry[6], 0, 255)
-	):
-		return {}
-	var won := wrap and roll == 0
-	var normalized := _equipment_configuration(config, equipment, record.stats)
-	if normalized.is_empty():
-		return {}
-	if won:
-		for i in 5:
-			equipment[0][i] = [2, 23, 1, 24, 1][i]
-		equipment[1][3] = 24
-	normalized = _equipment_configuration(config, equipment, record.stats)
-	if normalized.is_empty():
+	var values := equipment_outcome(
+		config,
+		equipment,
+		record.stats.get("carry"),
+		[Cursor.unsigned_cash(record.stats.cash), Cursor.unsigned_cash(record.stats.cash2)],
+		ending.script.jump_back_to_episode1,
+		roll
+	)
+	if values.is_empty():
 		return {}
 	var outcome := {
 		"format_version": 1,
@@ -59,26 +46,63 @@ static func build(
 		"source_configuration": record.config,
 		"source_proposal": proposal.digest,
 		"sequence": proposal.sequence,
+		"next_episode": ending.effects.next_episode
+	}
+	outcome.merge(values)
+	outcome["digest"] = Data.digest(outcome)
+	return outcome
+
+
+## Exact approved equipment rule, shared only after each caller validates source.
+static func equipment_outcome(
+	config: Dictionary, equipment: Array, carry: Variant, cash: Array, wrap: bool, roll: int
+) -> Dictionary:
+	if (wrap and roll not in range(6)) or (not wrap and roll != -1) or equipment.size() != 2:
+		return {}
+	for values in equipment:
+		if not values is PackedInt32Array or values.size() != 11:
+			return {}
+	if not carry is PackedInt32Array or carry.size() != 7 or cash.size() != 2:
+		return {}
+	if (
+		not Config.integer(carry[4], 0, 1)
+		or not Config.integer(carry[5], 0, 255)
+		or not Config.integer(carry[6], 0, 255)
+	):
+		return {}
+	for amount in cash:
+		if not Config.hex_string(amount, 16):
+			return {}
+	equipment = equipment.duplicate(true)
+	var value := _equipment_settings(config, equipment, cash)
+	if not LevelConfig.valid(value):
+		return {}
+	var won := wrap and roll == 0
+	if won:
+		for i in 5:
+			equipment[0][i] = [2, 23, 1, 24, 1][i]
+		equipment[1][3] = 24
+	value = _equipment_settings(config, equipment, cash)
+	if not LevelConfig.valid(value):
+		return {}
+	return {
 		"wrap": wrap,
 		"roll": roll,
 		"won": won,
 		"loadout": equipment[0],
 		"loadout2": equipment[1],
 		"carry": carry.duplicate(),
-		"cash": [normalized.cash1, normalized.cash2],
-		"next_episode": ending.effects.next_episode
+		"cash": cash.duplicate()
 	}
-	outcome["digest"] = Data.digest(outcome)
-	return outcome
 
 
-static func _equipment_configuration(config: Dictionary, equipment: Array, stats: Dictionary) -> Dictionary:
+static func _equipment_settings(config: Dictionary, equipment: Array, cash: Array) -> Dictionary:
 	var value := config.duplicate(true)
 	value.loadout1 = Array(equipment[0].slice(0, 10))
 	value.loadout2 = Array(equipment[1].slice(0, 10))
-	value.cash1 = Cursor.unsigned_cash(stats.cash)
-	value.cash2 = Cursor.unsigned_cash(stats.cash2)
-	return value if LevelConfig.valid(value) else {}
+	value.cash1 = cash[0]
+	value.cash2 = cash[1]
+	return value
 
 
 static func valid(
