@@ -8,6 +8,14 @@ const MiniTerminal := preload("res://scripts/network_mini_game_result.gd")
 const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
 const MiniReturn := preload("res://scripts/network_mini_game_return.gd")
 const MiniCampaign := preload("res://scripts/network_mini_game_campaign.gd")
+const RestoredShop := preload("res://scripts/network_mini_game_shop.gd")
+const RestoredShopWire := preload("res://scripts/network_mini_game_shop_protocol.gd")
+var _restored_shop_builder: RefCounted
+var _restored_shop_menu := {}
+var _restored_shop_choice := {}
+var _restored_shop_flow: RefCounted
+var _restored_shop_early := PackedByteArray()
+var _restored_shop_deadline := 0
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -446,6 +454,10 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
+		_fail(_restored_shop_flow.error)
+	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
+		_fail("restored_shop_early_timeout")
 	if running() and _mini_screens != null:
 		_mini_screens.poll(Time.get_ticks_msec())
 		if not _mini_screens.error.is_empty():
@@ -2448,6 +2460,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredShopWire.MAGIC.to_utf8_buffer():
+		_receive_restored_shop(packet)
+		return
 	if mini_game_campaign_applied() and packet.slice(0, 4) == "OT2N".to_utf8_buffer():
 		_receive_retired_campaign_input(packet)
 		return
@@ -2867,6 +2882,12 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_shop_builder = null
+	_restored_shop_menu.clear()
+	_restored_shop_choice.clear()
+	_restored_shop_flow = null
+	_restored_shop_early = PackedByteArray()
+	_restored_shop_deadline = 0
 	_mini_campaign_state.clear()
 	_mini_screens = null
 	_mini_screen_route = ""
@@ -3397,3 +3418,108 @@ func _receive_retired_campaign_input(packet: PackedByteArray) -> void:
 	elif message.kind == Wire.Kind.LEAVE:
 		_fail("remote_left")
 	# Valid old/current-epoch flight controls are retired, never applied to source.
+
+
+func prepare_restored_shop() -> bool:
+	if not mini_game_campaign_applied() or not apply_mini_game_campaign():
+		return false
+	var menu := RestoredShop.menu(_mini_campaign_state)
+	if menu.is_empty():
+		return false
+	if not _restored_shop_menu.is_empty() and _restored_shop_menu != menu:
+		return _fail("changed_restored_shop_menu")
+	var builder: RefCounted = (
+		_restored_shop_builder if _restored_shop_builder != null else RestoredShop.new(Game.data_dir)
+	)
+	var choice: Dictionary = builder.start(_mini_campaign_state, menu)
+	if choice.is_empty():
+		return _fail("unsupported_restored_shop_start")
+	if _restored_shop_flow != null:
+		return choice == _restored_shop_choice or _fail("changed_restored_shop_start")
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["decision"] = 1
+	context["tick"] = _mini_terminal.record().tick
+	var flow := EpisodeLoadAgreement.new(RestoredShopWire)
+	if not flow.begin(context, choice.digest, menu.digest):
+		return _fail(flow.error)
+	_restored_shop_menu = menu
+	_restored_shop_builder = builder
+	_restored_shop_choice = choice
+	_restored_shop_flow = flow
+	if not _restored_shop_early.is_empty():
+		var early := _restored_shop_early
+		_restored_shop_early = PackedByteArray()
+		_restored_shop_deadline = 0
+		if not flow.receive(early):
+			return _fail(flow.error)
+	return _settle_restored_shop()
+
+
+func restored_shop_menu() -> Dictionary:
+	if not running() or _restored_shop_menu.get("source") != _mini_campaign_state.get("digest"):
+		return {}
+	return _restored_shop_menu.duplicate(true)
+
+
+func propose_restored_shop_start() -> bool:
+	if not prepare_restored_shop() or not _restored_shop_flow.offer():
+		return false
+	return _settle_restored_shop()
+
+
+func restored_shop_start_checkpoint() -> Dictionary:
+	if restored_shop_menu().is_empty() or _restored_shop_flow == null:
+		return {}
+	var receipt: Dictionary = _restored_shop_flow.receipt()
+	if receipt.is_empty():
+		return {}
+	receipt.erase("next_epoch")
+	receipt.erase("digest")
+	receipt["held"] = true
+	receipt["digest"] = StoryScript.digest(receipt)
+	var checkpoint := {"choice": _restored_shop_choice.duplicate(true), "agreement": receipt, "held": true}
+	checkpoint["digest"] = StoryScript.digest(checkpoint)
+	return checkpoint
+
+
+func _settle_restored_shop() -> bool:
+	if not _restored_shop_flow.settle(_connection.transport):
+		return _fail(_restored_shop_flow.error)
+	changed.emit()
+	return true
+
+
+func _receive_restored_shop(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_shop_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _restored_shop_flow == null:
+		var owner := mini_game_return_owner()
+		if (
+			message.kind != "offer"
+			or message.epoch != _pause.epoch
+			or message.tick != _mini_terminal.record().get("tick")
+			or mini_game_screen_phase() != 3
+			or owner == null
+			or owner.descriptor().script.get("stop") != "shop"
+		):
+			_fail("restored_shop_before_return")
+			return
+		if not _restored_shop_early.is_empty() and _restored_shop_early != packet:
+			_fail("conflicting_early_restored_shop")
+			return
+		if _restored_shop_early.is_empty():
+			_restored_shop_early = packet.duplicate()
+			_restored_shop_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	if not prepare_restored_shop():
+		return
+	if not _restored_shop_flow.receive(packet):
+		_fail(_restored_shop_flow.error)
+		return
+	_settle_restored_shop()

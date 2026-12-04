@@ -3,36 +3,47 @@ extends "res://scripts/shop.gd"
 
 const Rules := preload("res://scripts/network_initial_configuration.gd")
 
+var session_driver: Node = NetworkSession
+var change_scene: Callable = Game.goto_scene
 var _menu_episode := 1
 var _phone_touch := OS.get_name() == "Android"
 var _phone_pressed := -1
 
 
 func _ready() -> void:
-	if not NetworkSession.selecting_arcade or not NetworkSession.lobby.hosting:
-		Game.goto_scene.call_deferred("res://scenes/network_lobby.tscn")
+	if not session_driver.selecting_arcade or not session_driver.lobby.hosting:
+		change_scene.call_deferred("res://scenes/network_lobby.tscn")
 		return
 	_arcade_menu = 9
-	_arcade_sel = NetworkSession.arcade_row
-	var continuation := NetworkSession.continuation_menu()
-	if NetworkSession.continuing and continuation.is_empty():
-		NetworkSession.stop()
-		Game.goto_scene.call_deferred("res://scenes/network_lobby.tscn")
+	_arcade_sel = session_driver.arcade_row
+	var restored: Dictionary = session_driver.restored_shop_menu()
+	var continuation: Dictionary = session_driver.continuation_menu()
+	if session_driver.continuing and continuation.is_empty() and restored.is_empty():
+		session_driver.stop()
+		change_scene.call_deferred("res://scenes/network_lobby.tscn")
 		return
 	var preview := {}
-	_menu_episode = NetworkSession.selected_episode
-	if not continuation.is_empty():
+	_menu_episode = session_driver.selected_episode
+	if not restored.is_empty():
+		preview = {"entry": restored.script}
+		_menu_episode = restored.episode
+	elif not continuation.is_empty():
 		preview = {"entry": continuation.script}
 		_menu_episode = continuation.get("episode", _menu_episode)
 	else:
-		preview = Rules.new(Game.data_dir).first_level(_menu_episode, NetworkSession.selected_difficulty)
+		preview = Rules.new(Game.data_dir).first_level(_menu_episode, session_driver.selected_difficulty)
 	if preview.is_empty():
-		NetworkSession.stop()
-		Game.goto_scene.call_deferred("res://scenes/network_lobby.tscn")
+		session_driver.stop()
+		change_scene.call_deferred("res://scenes/network_lobby.tscn")
 		return
 	Music.play_song(Music.shop_song(_menu_episode, int(preview.entry.section)))
 	_state = {"menu": 9, "sel": 2, "loadout": PackedInt32Array([11, 1, 1, 0, 1, 4, 2, 0, 0, 0, 0]), "cash": 0}
-	if not continuation.is_empty():
+	if not restored.is_empty():
+		_state.loadout = restored.loadout.duplicate()
+		var cash: PackedByteArray = restored.cash[0].hex_decode()
+		cash.reverse()
+		_state.cash = cash.decode_s64(0)
+	elif not continuation.is_empty():
 		_state.loadout = continuation.earned.loadout.duplicate()
 		_state.cash = continuation.earned.cash
 	vga.load_pic(VGA_SCREEN, 1, true)
@@ -55,7 +66,7 @@ func _decorate_arcade() -> void:
 			VGA_SCREEN,
 			25,
 			50 + 10 * i,
-			"%s %s" % [TyrianText.L("miscText_%d" % (40 + i)), NetworkSession.continuation_cash(i)],
+			"%s %s" % [TyrianText.L("miscText_%d" % (40 + i)), session_driver.continuation_cash(i)],
 			15,
 			0,
 			TyrianText.FULL_SHADE
@@ -80,16 +91,16 @@ func _arcade_action(action: StringName) -> void:
 
 func _arcade_function() -> void:
 	if _arcade_sel == 2:
-		if NetworkSession.continuing:
-			if not NetworkSession.start_continuation_from_arcade():
+		if session_driver.continuing:
+			if not session_driver.start_continuation_from_arcade():
 				return
 		else:
-			NetworkSession.finish_arcade_menu()
-		Game.goto_scene("res://scenes/network_lobby.tscn")
+			session_driver.finish_arcade_menu()
+		change_scene.call("res://scenes/network_lobby.tscn")
 	elif _arcade_sel == 6:
 		_quit_request()
-	elif _arcade_sel == 5 and NetworkSession.begin_options():
-		Game.goto_scene("res://scenes/network_options.tscn")
+	elif _arcade_sel == 5 and session_driver.begin_options():
+		change_scene.call("res://scenes/network_options.tscn")
 	else:
 		Sfx.play(Sfx.SPRING)
 
@@ -97,8 +108,8 @@ func _arcade_function() -> void:
 func _quit_request() -> void:
 	idle = false
 	if await quit_request_msg(TyrianText.L("miscText_28"), TyrianText.L("miscText_30")):
-		NetworkSession.stop()
-		Game.goto_scene(Game.SCENE_TITLE)
+		session_driver.stop()
+		change_scene.call(Game.SCENE_TITLE)
 	else:
 		_render()
 
@@ -145,5 +156,5 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
-	if NetworkSession.selecting_arcade:
-		NetworkSession.stop()
+	if session_driver.selecting_arcade:
+		session_driver.stop()

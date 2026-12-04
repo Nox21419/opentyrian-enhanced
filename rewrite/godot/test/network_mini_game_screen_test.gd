@@ -35,6 +35,10 @@ class FastMiniPlayer:
 		return screen
 
 
+func _new_return_session() -> Node:
+	return FlightSession.new()
+
+
 func _screen_pair(alive := true, native_terminal := false) -> Array:
 	if not alive:
 		_flight_route = [1, 40, 41]
@@ -45,7 +49,7 @@ func _screen_pair(alive := true, native_terminal := false) -> Array:
 	for i in 2:
 		assert_bool(peers[i].adopt_mini_game()).is_true()
 		assert_bool(peers[i].mark_view_ready()).is_true()
-		var driver: Node = auto_free(FlightSession.new())
+		var driver: Node = auto_free(_new_return_session())
 		add_child(driver)
 		driver.backend = peers[i]
 		driver.set("_compared", true)  # Startup already completed by the ENet fixture.

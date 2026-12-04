@@ -7581,3 +7581,136 @@ and episode-ending owners, preserving their complete script/effect lineage and
 using saved campaign values for ending scores/rewards rather than temporary
 mini-game earnings. A later flight still needs its own target preparation,
 agreed seed/diagnostic, fresh epoch and both-view entry barrier.
+
+### Restored shop ownership and Start plan before implementation (2026-12-03)
+
+Atomic saved-value application is pushed as `950e6f8`. Continue under the existing
+restoration/host-shop approval, one screen at a time. A read-only native probe
+confirmed all three death-return shops (episode 1 section 40; episode 4 sections
+39 and 44) have no story pages or script songs, but do request autosave at their
+own save_level. Alive TIME WAR instead reaches episode 4 ending section 43 with
+pages and songs [36, 7]; retain that route without opening its owner this increment.
+The temporary probe was removed; its isolated report/log remain in build/.
+
+Add an explicit restored-shop descriptor from applied campaign state. Verify
+source state hash, exact settings/loadouts/cash/carry/history and native shop
+grammar; reject nonempty pages/songs rather than silently skip them. Account for
+the shop autosave as a bound in-memory checkpoint receipt referencing the already
+applied saved state; no disk/profile writes or new checkpoint policy. Keep full
+script/cube/map metadata. The accepted restore policy already selects both saved
+players/carry; do not substitute temporary stats or fabricate ordinary completion.
+
+Reuse the existing original host-operated network Arcade menu (guest lobby wait)
+with an explicit restored-state binding, original selection/audio/navigation,
+saved equipment and exact unsigned cash. Preserve its current supported rows and
+existing Options path. Add session entry only from a live applied return checkpoint,
+and preserve scene-replacement/focus/disconnect cleanup. Ordinary startup and
+continuation paths must remain unchanged. A session-driver seam may be used to
+test the real menu against an isolated session instead of the global singleton.
+
+For Start, independently derive the original default/last-map destination using
+saved ship/initial difficulty and the return route's alive/cube/mode inputs.
+Retain the offering shop and complete destination script/effects in a separate
+restored Start descriptor. Compare it with fixed-size OT2K controls (unused domain),
+using the existing five-message engine and current epoch/final tick. Guest locally
+prepares while waiting; only host Start offers. Revalidate applied/source ownership
+before prepare/receive, reject changes, poll timeouts and clear on exit. Expose a
+held matched choice after agreement without generic next-epoch authority.
+No direct game level, ordinary continuation proposal, new seed/native preparation
+or flight activation is implied by Start agreement. Keep the guest on the lobby
+wait screen at that next owned checkpoint; subsequent loader/ending integration
+will consume it under the existing approval.
+
+### Restored shop implementation and evidence (2026-12-03)
+
+Implemented network_mini_game_shop.gd for a dedicated restored-menu/Start contract,
+without ordinary result/proposal coercion. It validates the applied saved-state
+hash, settings, full equipment/cash/carry/history and the supported native shop
+grammar. Nonempty story/music effects are rejected rather than skipped. The shop's
+autosave is represented by an in-memory ownership receipt bound to the original
+checkpoint and applied state; no disk save/profile write occurs. Default Start
+uses the original last map destination and explicit saved/return script inputs,
+retaining the complete shop and destination scripts in its held descriptor.
+
+OT2K independently compares both Start candidates. Source/state is revalidated
+before prepare/receive, and only host offers. One exact early offer may wait for
+local guest entry after the final barrier; it has a deadline and cannot cause
+state application. Conflicts, wrong roles/domains and mismatched descriptors do
+not grant a receipt. Returned Start checkpoints omit next-epoch authority; no
+native load, new seed or flight is started. Cleanup clears the menu, choice,
+agreement and early offer with the retired transaction.
+
+The session now queues a backend/scene-ID-bound local apply/route dispatch after
+the two-fade checkpoint. Supported death shops open the existing host-operated
+original network Arcade menu; guest waits in the existing lobby. The menu has an
+explicit restored binding using saved equipment and exact unsigned cash and keeps
+the existing rows, navigation, touch release, artwork/fonts/audio and Options
+path. A session-driver/scene-change seam permits real-menu tests without replacing
+the global game scene. Ordinary startup/continuation bindings remain separate.
+Matched Start moves both to an owned wait checkpoint. TIME WAR/other ending stops
+remain applied and owned for the next ending-owner integration.
+
+Restored progression is isolated from the ordinary continuation queue, with old
+generation work invalidated at entry. Backend failure while the shop is current
+queues cleanup rather than freeing the transport during its poll callback.
+Session error, scene replacement, focus and stop handling retain the existing
+cleanup policy. The integration test uses the production deferred route entry
+and backend changed-signal connection; a deliberately delayed guest scheduler
+confirms that a host Start does not force guest state application.
+
+The first exploratory runs were stopped or failed during integration: the menu
+driver seam needed an explicit Dictionary type, and an initial test incorrectly
+assumed every Start ends at a level. Native section 26 with the retained death
+flag can reach episode_end. Game.campaign_leave_shop retains that flag when it
+calls advance_campaign; the test now compares the full native result and preserves
+that branch. No code was added to revive players or force a level. These earlier
+runs are not passing evidence.
+
+The final main run passed all 86 executions (38 shop/state/route cases and 48 live/
+inherited cases), Godot exit 0 with zero errors/failures/skips/orphans
+(build/restored-shop-final-pass-report). Counts overlap inherited cases and are
+not 86 distinct earned campaign journeys. New coverage includes all three native
+return shops/default destinations, in-memory autosave binding, full-width saved
+values, unsupported effects/rehashed wrong state, copy/RNG isolation, strict
+OT2K domain/role/shape and mismatched Start rejection. The live case runs a real
+native Galaga Game Over with the previously documented controlled source/clock
+boundary, opens the real original host menu, exercises press/release on Start,
+stages an early offer for the delayed guest, reaches identical native-derived
+choices and closes through the production backend-error signal on source drift.
+It does not claim naturally earned network mini-game completion or loaded flight.
+
+Eight ordinary network Arcade/Options tests passed separately (including touch
+cancellation, Options return and cleanup), and 11 ordinary campaign-flow tests
+passed (including guest waiting, generation/focus/scene safety and credits routing).
+Both runs exited 0 without errors/failures/skips/orphans
+(build/restored-shop-menu-regression-report and build/restored-shop-flow-report).
+The restored-menu PNG (build/restored-network-shop.png) was inspected for original
+presentation. Its synthetic u64-maximum cash fixture retains the existing compact
+score-label crowding; this binding does not redesign the money layout.
+
+All ten affected/new GDScript files pass formatter/lint; git diff --check passes.
+Windows startup/idle/active shutdown probes each exit 0 without timeout
+(build/restored-shop-shutdown). No Rust/native code changed or rebuild was done.
+No exported package/APK, phones, internet or build handover is claimed. Changes
+remain uncommitted. Next: restored episode-ending ownership/presentation and
+subsequent target loading from the already agreed restored Start choice, under
+the existing approval; never treat the held choice as a running flight.
+
+Test all three native return menus and default destinations, exact high-bit saved
+cash/equipment, autosave ownership, unsupported effects/rehashed wrong state,
+copy/RNG isolation, matching real ENet Start comparison, guest inability to offer,
+duplicate controls, source changes and cleanup. Render the real original menu,
+check normal menu regressions and run relevant restored-state/screen tests,
+formatter/lint/diff and Windows shutdown probes. No package/phone/internet handover
+or completed restored flight is claimed by this screen increment.
+
+Live scheduling detail: after the original phase-three session checkpoint, queue
+a guarded deferred local apply/route entry tied to the backend and old scene IDs.
+Shop enters the approved host menu/guest wait automatically; other pending script
+stops remain owned without executing ending effects. Controlled old screen tests
+explicitly stop at their boundary; a new test will exercise the production route
+scheduler using a real native Game Over. Stage at most one exact early host OT2K
+offer after the local final barrier if a slower guest has not entered its shop;
+give it a deadline, reject conflicts, and process it only after the guest locally
+applies/derives its state. No remote offer may force application. End the test's
+held Start checkpoint before new native flight, which remains a later loader step.

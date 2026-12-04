@@ -11,6 +11,9 @@ var _flight_route := [4, 39, 40]
 class FlightSession:
 	extends "res://scripts/network_session.gd"
 
+	func _start_mini_return_route(_expected_backend: int, _expected_scene: int) -> void:
+		pass  # Controlled terminal fixtures stop at the explicitly tested checkpoint.
+
 	func _return_to_lobby(_expected_scene: int) -> void:
 		stop()  # Keep the gdUnit root; do not use the global scene manager.
 
@@ -43,6 +46,8 @@ class FlightPeer:
 		return _active_context.duplicate() if not _active_context.is_empty() else super._gameplay_context()
 
 	func _process(_delta: float) -> void:
+		if _restored_shop_flow != null and not _restored_shop_flow.poll():
+			_fail(_restored_shop_flow.error)
 		if _mini_screens != null:
 			_mini_screens.poll(Time.get_ticks_msec())
 			if not _mini_screens.error.is_empty():

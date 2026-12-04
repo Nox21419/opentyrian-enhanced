@@ -11,6 +11,10 @@ const Clock := preload("res://scripts/network_tick_clock.gd")
 const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
+const RestoredScore := preload("res://scripts/network_episode_score.gd")
+var _restored_shop_menu := {}
+var _restored_shop_choice := {}
+var _mini_return_route_queued := false
 var _episode_transition := EpisodeTransition.new()
 var _episode_transition_queued := false
 const PLAYER_SCENE := "res://scenes/network_player.tscn"
@@ -211,6 +215,9 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_restored_shop_menu.clear()
+	_restored_shop_choice.clear()
+	_mini_return_route_queued = false
 	_mini_return_checkpoint.clear()
 	_clear_episode_load()
 	_after_shop_story_queued = false
@@ -323,6 +330,13 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
+	if not _mini_return_checkpoint.is_empty():
+		if not backend.running():
+			if continuing:
+				_end_progress_checked.call_deferred("restored_shop_disconnected", _progress_generation)
+			elif is_instance_valid(_player_scene):
+				leave_player(_player_scene, "mini_game_return_changed")
+		return  # The restored route is driven separately from ordinary continuation.
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
 	if continuing:
@@ -416,8 +430,12 @@ func _process(_delta: float) -> void:
 	if not _mini_return_checkpoint.is_empty():
 		var owner: RefCounted = backend.mini_game_return_owner()
 		if owner == null or owner.descriptor() != _mini_return_checkpoint.route:
-			if is_instance_valid(_player_scene):
+			if continuing:
+				_end_progress("restored_shop_disconnected")
+			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif not _restored_shop_menu.is_empty():
+			_drive_restored_shop()
 		return
 	if continuing:
 		_queue_episode_load()
@@ -468,6 +486,16 @@ func continuation_menu() -> Dictionary:
 
 
 func start_continuation_from_arcade() -> bool:
+	if not _restored_shop_menu.is_empty():
+		if not selecting_arcade or not is_instance_valid(backend) or backend.player_for_view() != 1:
+			return false
+		if not backend.propose_restored_shop_start():
+			return false
+		selecting_arcade = false
+		_returning = true
+		_progress = Progress.CHOOSING
+		changed.emit()
+		return true
 	if continuing and _progress == Progress.EPISODE_SHOP and selecting_arcade and lobby.hosting:
 		selecting_arcade = false
 		_progress = Progress.EPISODE_CHOOSING
@@ -877,6 +905,8 @@ func _advance_episode_transition(expected_backend: int, owner: int, generation: 
 
 
 func _queue_progress() -> void:
+	if not _mini_return_checkpoint.is_empty():
+		return
 	if _progress_queued or not continuing or not is_instance_valid(backend):
 		return
 	_progress_queued = true
@@ -1210,6 +1240,8 @@ func _end_progress(reason: String) -> void:
 
 
 func continuation_cash(player: int) -> String:
+	if not _restored_shop_menu.is_empty() and player in [0, 1]:
+		return RestoredScore.decimal(_restored_shop_menu.cash[player])
 	var stats: Dictionary = _progress_candidate.get("earned", {})
 	if continuing and not _episode_menu.is_empty():
 		stats = continuation_menu().get("earned", {})
@@ -1315,6 +1347,9 @@ func continue_mini_game_player(scene: Node) -> bool:
 	_progress = Progress.NONE
 	last_player_exit = "mini_game_return_agreed"
 	changed.emit()
+	if not _mini_return_route_queued:
+		_mini_return_route_queued = true
+		_start_mini_return_route.call_deferred(backend.get_instance_id(), scene.get_instance_id())
 	return true
 
 
@@ -1338,6 +1373,8 @@ func apply_mini_game_campaign() -> bool:
 	var state: Dictionary = backend.mini_game_campaign_state()
 	if state.is_empty() or state.route != _mini_return_checkpoint.route.digest:
 		return false
+	if _mini_return_checkpoint.get("applied") == true and _mini_return_checkpoint.get("campaign") == state:
+		return true
 	_mini_return_checkpoint["campaign"] = state
 	_mini_return_checkpoint["applied"] = true
 	_mini_return_checkpoint.erase("digest")
@@ -1345,3 +1382,88 @@ func apply_mini_game_campaign() -> bool:
 	last_player_exit = "mini_game_campaign_restored"
 	changed.emit()
 	return true
+
+
+func _start_mini_return_route(expected_backend: int, expected_scene: int) -> void:
+	_mini_return_route_queued = false
+	if (
+		_stopping
+		or _leave_queued
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or not is_instance_valid(_player_scene)
+		or _player_scene.get_instance_id() != expected_scene
+	):
+		return
+	if not apply_mini_game_campaign():
+		leave_player(_player_scene, "mini_game_campaign_apply_failed")
+		return
+	var state: Dictionary = backend.mini_game_campaign_state()
+	if state.script.get("stop") == "shop":
+		if not begin_restored_shop():
+			leave_player(_player_scene, "restored_shop_entry_failed")
+	else:
+		# Full ending/level effects remain owned; their route-specific owners follow.
+		last_player_exit = "restored_campaign_route_pending"
+		changed.emit()
+
+
+func begin_restored_shop() -> bool:
+	if platform_name.call() != "Android" or mini_game_return_checkpoint().is_empty():
+		return false
+	if not apply_mini_game_campaign() or not backend.prepare_restored_shop():
+		return false
+	var menu: Dictionary = backend.restored_shop_menu()
+	if menu.is_empty():
+		return false
+	if not _restored_shop_menu.is_empty():
+		return _restored_shop_menu == menu
+	_restored_shop_menu = menu
+	_restored_shop_choice.clear()
+	_progress_generation += 1
+	_progress_queued = false
+	_progress_decision_requested = false
+	_progress_choice_requested = false
+	selected_episode = menu.episode
+	selected_difficulty = menu.settings.initial_difficulty
+	continuing = true
+	_progress = Progress.ARCADE
+	selecting_arcade = backend.player_for_view() == 1
+	arcade_row = 2
+	options_row = 2
+	last_player_exit = "restored_shop_entered"
+	_move_progress_scene(ARCADE_SCENE if selecting_arcade else LOBBY_SCENE)
+	changed.emit()
+	return continuing
+
+
+func restored_shop_menu() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_shop_menu.is_empty():
+		return {}
+	return _restored_shop_menu.duplicate(true) if backend.restored_shop_menu() == _restored_shop_menu else {}
+
+
+func restored_shop_choice_checkpoint() -> Dictionary:
+	return _restored_shop_choice.duplicate(true) if not restored_shop_menu().is_empty() else {}
+
+
+func _drive_restored_shop() -> void:
+	var current: Node = current_scene.call()
+	if (
+		current != null
+		and current.scene_file_path not in [ARCADE_SCENE, LOBBY_SCENE, "res://scenes/network_options.tscn"]
+	):
+		_end_progress("restored_shop_scene_replaced")
+		return
+	if restored_shop_menu().is_empty():
+		_end_progress("restored_shop_source_changed")
+		return
+	var choice: Dictionary = backend.restored_shop_start_checkpoint()
+	if choice.is_empty() or not _restored_shop_choice.is_empty():
+		return
+	_restored_shop_choice = choice
+	selecting_arcade = false
+	_progress = Progress.CHOOSING
+	last_player_exit = "restored_shop_start_agreed"
+	_move_progress_scene(LOBBY_SCENE)
+	changed.emit()
