@@ -8499,3 +8499,83 @@ Automatic restored reward/plan orchestration into the approved original shared
 announcement is next, followed by story/shop/loading ownership. This increment
 does not open those scenes, apply the held reward, write profiles, load native
 state, or claim phone/internet/package validation. Changes remain uncommitted.
+
+### Restored automatic transition / announcement plan before implementation (2026-12-04)
+
+Reward/next-plan backend work is pushed as `7f65985`. Connect the held restored
+post-score checkpoint to those APIs automatically, then reuse the already
+approved original palette-5 announcement on both phones, host advance, and both
+final fades. Keep the restored lineage separate; never manufacture an ordinary
+ending record or use ordinary next-episode authority. This increment stops at a
+receipt-bound held announcement checkpoint. Story/shop/load/adoption remain later
+work; no equipment/native/profile application, epoch allocation or simulation.
+
+Add a restored controller which freezes the complete prerequisite digest,
+requests reward then plan once, accepts existing guest-first results, checks
+ending/prerequisite/reward bindings on each call, and uses one bounded deadline.
+The session queues deferred work only from its completed post-score checkpoint,
+with backend/current-scene/generation identity guards and source revalidation.
+Retain the black finished owner until a matched plan exists; then open the
+original announcement once. Stop/replacement/source loss clears queued authority.
+
+Reuse the original announcement descriptor, page flow and view. Add narrow
+codec and owner-operation hooks with ordinary defaults intact; a restored owner
+uses dedicated backend methods. Use a distinct OTA2 fixed 72-byte control domain,
+decision one. A first readiness control may prepare local backend data only
+against an already agreed local restored plan. Require exact session/epoch/tick,
+local descriptor and both completed fades for a receipt; no packet opens a scene.
+Session completion records plan plus receipt and holds, rechecking their sources.
+
+Test controller ordering/duplicates/copies/deadline/source loss, premature/wrong
+controls and domain isolation, real ENet with a late guest, original host-only
+advance and both-fade barriers, deferred identity/replacement and no new runner,
+epoch or file effects. Explicit controlled ending prerequisites are not an earned
+campaign. Run restored/backend/ordinary announcement regressions and formatter,
+linter, diff checks with isolated APPDATA; no phone/internet/package handover.
+The single commit authorization was spent on `7f65985`; new work stays uncommitted.
+
+### Restored automatic transition / announcement evidence (2026-12-04)
+
+Implemented the preceding plan. The production session prioritizes its completed
+restored post-score checkpoint, schedules identity-checked deferred transition
+work, and keeps the completed original owner until reward and plan agree. The
+restored controller freezes prerequisite/ending identities, requests each stage
+once, accepts pre-existing agreed results, and enforces a single deadline and
+unchanged reward/plan. Replaced scenes close progress instead of retaining queued
+authority; stale backend/owner/generation callbacks cannot open a scene.
+
+The restored announcement owner reuses the existing original palette-5 view,
+fonts, centered episode name, prompt, navigation and fades. Narrow operation
+hooks on the ordinary owner and an injectable codec on its connection preserve
+their original defaults. Dedicated OTA2 controls bind the agreed local restored
+plan and exact session/epoch/tick/decision; first readiness can initialize backend
+data only, never a view. A guest can wait before entering its view without losing
+the host readiness. Host-only advance still requires both ready pages; a single
+final fade does not complete the route. Both finishes record a copied, revalidated
+plan/receipt checkpoint with `restored_episode_announcement_agreed`.
+
+**128 executions passed** in `build/restored-announcement-verified-report`:
+88 restored transition executions (including inherited source/reward/credits/
+return checks), 36 ordinary episode-transition executions and four startup
+regressions. Actual process exit is zero with no errors, failures, skips or
+orphans. The earlier ordinary announcement connection run also passed 22
+executions (`build/restored-announcement-fixed-report`; counts overlap).
+Tests cover ordering, retained copies/choices, timeout, altered/lost sources,
+reward/plan conflicts, wrong decision, closed backend, separate/truncated and
+premature controls, stale deferred identities, scene replacement, late guest,
+host-only input, both fades, single scene entry, exact receipts and source-loss
+revocation. Production session polling is exercised against an explicitly
+supplied completed return owner; completed ending/credits authority and synthetic
+wrap remain controlled fixtures, not an earned full-campaign claim. Agreement,
+native plan derivation, ENet, original view and ownership methods are real.
+
+Formatter/linter passed for all nine changed/new GDScript files; diff whitespace
+checks passed. Godot used an absolute isolated APPDATA profile under `build/`.
+Initial discovery caught inferred Variant types in two test declarations; explicit
+types fixed them before passing runs. No Rust/native mechanics, gameplay RNG,
+profile write, reward application, new epoch/runner or simulation advance was
+added. No phone, internet or exported-package handover was performed.
+
+The next restored dependency is receipt-gated next-episode story/shop ownership,
+then independent native preparation/load agreement/adoption. This work stops at
+the announcement checkpoint and remains uncommitted after `7f65985`.

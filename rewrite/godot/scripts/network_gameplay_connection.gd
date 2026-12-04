@@ -22,6 +22,9 @@ var _restored_high_scores: RefCounted
 var _restored_high_score_source := ""
 const RestoredPostScores := preload("res://scripts/network_mini_game_post_scores.gd")
 const RestoredCreditsWire := preload("res://scripts/network_mini_game_credits_protocol.gd")
+const RestoredAnnouncementWire := preload("res://scripts/network_mini_game_announcement_protocol.gd")
+var _restored_announcement: RefCounted
+var _restored_announcement_plan := {}
 var _restored_credits: RefCounted
 var _restored_credits_route := {}
 const RestoredReward := preload("res://scripts/network_mini_game_reward.gd")
@@ -498,6 +501,8 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _restored_announcement != null and not _restored_announcement.poll():
+		_fail(_restored_announcement.error)
 	if running() and _restored_credits != null and not _restored_credits.poll():
 		_fail(_restored_credits.error)
 	if running() and _restored_high_scores != null and not _restored_high_scores.flow.poll(Time.get_ticks_msec()):
@@ -2534,6 +2539,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == RestoredAnnouncementWire.MAGIC.to_utf8_buffer():
+		_receive_restored_announcement(packet)
+		return
 	if packet.slice(0, 4) == RestoredCreditsWire.MAGIC.to_utf8_buffer():
 		_receive_restored_credits(packet)
 		return
@@ -2976,6 +2984,8 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_restored_announcement = null
+	_restored_announcement_plan.clear()
 	_restored_credits = null
 	_restored_credits_route.clear()
 	_restored_high_scores = null
@@ -4452,3 +4462,114 @@ func _receive_restored_ending(packet: PackedByteArray) -> void:
 		_fail(_restored_ending_pages.error)
 		return
 	_settle_restored_ending()
+
+
+func restored_announcement_descriptor() -> Dictionary:
+	var plan := restored_agreed_next_episode()
+	return Announcement.build(plan) if not plan.is_empty() else {}
+
+
+func prepare_restored_announcement() -> bool:
+	var plan := restored_agreed_next_episode()
+	var source := restored_reward_context()
+	if plan.is_empty() or source.is_empty():
+		return false
+	if _restored_announcement != null:
+		return plan == _restored_announcement_plan or _fail("restored_announcement_source_changed")
+	var context := _gameplay_context()
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var owner := AnnouncementConnection.new(RestoredAnnouncementWire)
+	if not owner.begin(context, Announcement.build(plan)):
+		return _fail(owner.error)
+	_restored_announcement = owner
+	_restored_announcement_plan = plan
+	return _settle_restored_announcement()
+
+
+func _restored_announcement_current() -> bool:
+	var owner: RefCounted = _restored_announcement
+	var plan := _restored_announcement_plan.duplicate(true)
+	var current := restored_agreed_next_episode()
+	return running() and owner != null and not current.is_empty() and current == plan
+
+
+func restored_announcement_for_view() -> Dictionary:
+	return restored_announcement_descriptor() if running() else {}
+
+
+func restored_announcement_committed_page() -> int:
+	return _restored_announcement.pages.committed_page() if running() and _restored_announcement != null else 0
+
+
+func restored_announcement_complete() -> bool:
+	var owner: RefCounted = _restored_announcement
+	return _restored_announcement_current() and owner != null and owner.complete()
+
+
+func restored_announcement_receipt() -> Dictionary:
+	var owner: RefCounted = _restored_announcement
+	return owner.receipt() if restored_announcement_complete() and owner != null else {}
+
+
+func restored_announcement_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not _restored_announcement_current():
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _restored_announcement.ready(page, digest)
+		"advance":
+			accepted = _restored_announcement.advance(page, digest)
+		"finish":
+			accepted = _restored_announcement.finish(context)
+	if not _restored_announcement.error.is_empty():
+		return _fail(_restored_announcement.error)
+	return _settle_restored_announcement() if accepted else false
+
+
+func _settle_restored_announcement() -> bool:
+	if not _restored_announcement_current():
+		return _fail("restored_announcement_source_changed")
+	if not _restored_announcement.settle(_connection.transport):
+		return _fail(_restored_announcement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_announcement(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredAnnouncementWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_announcement_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	var plan := restored_agreed_next_episode()
+	if (
+		source.is_empty()
+		or plan.is_empty()
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("restored_announcement_context_mismatch")
+		return
+	if _restored_announcement == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("restored_announcement_before_preparation")
+			return
+		if not prepare_restored_announcement():
+			return
+	if not _restored_announcement_current() or not _restored_announcement.receive(packet):
+		_fail(
+			(
+				"restored_announcement_source_changed"
+				if _restored_announcement == null or _restored_announcement.error.is_empty()
+				else _restored_announcement.error
+			)
+		)
+		return
+	_settle_restored_announcement()

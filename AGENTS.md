@@ -239,8 +239,14 @@ outcomes bound to saved campaign, ending, completed high scores and accounted
 credits. The host retains one wrap roll and one seed; saved difficulty, cash,
 carry and explicit alive/cube inputs are preserved. Ordinary reward equipment
 calculation is shared without changing its approved fields. Source loss revokes
-held results. No automatic session orchestration, announcement, live reward
-application, new epoch or native loading is granted; those remain pending.
+held results. Automatic restored orchestration and the approved shared original
+announcement now use `network_mini_game_transition.gd`,
+`network_mini_game_announcement_owner.gd`, its scene and distinct OTA2 protocol;
+`network_mini_game_transition_test.gd` covers production session polling with
+controlled completed-return authority and real ENet/views. Ordinary announcement
+codec/owner defaults remain intact. Both final fades produce a separate held
+plan/receipt checkpoint; story/shop ownership, live reward application, new epoch
+and native loading remain pending. No physical-phone/internet verification.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

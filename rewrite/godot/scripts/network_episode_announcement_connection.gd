@@ -11,6 +11,11 @@ var pages: RefCounted
 var _context := {}
 var _descriptor := {}
 var _flushed := false
+var _wire: Script = Wire
+
+
+func _init(wire: Script = Wire) -> void:
+	_wire = wire
 
 
 func begin(context: Dictionary, descriptor: Dictionary) -> bool:
@@ -61,7 +66,7 @@ func finish(context: Dictionary) -> bool:
 func receive(packet: PackedByteArray) -> bool:
 	if pages == null:
 		return _fail("announcement_before_preparation")
-	var message := Wire.decode(packet, 3 - _context.player)
+	var message: Dictionary = _wire.decode(packet, 3 - _context.player)
 	if message.is_empty():
 		return _fail("invalid_announcement_packet")
 	_flushed = false
@@ -78,7 +83,7 @@ func settle(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("announcement_send_failed")
 	for message in pages.take_messages():
-		var packet := Wire.encode(message)
+		var packet: PackedByteArray = _wire.encode(message)
 		if packet.is_empty() or transport.send_packet(packet) != OK:
 			return _fail("announcement_send_failed")
 	_flushed = true
