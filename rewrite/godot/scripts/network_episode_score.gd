@@ -13,6 +13,19 @@ static func build(
 ) -> Dictionary:
 	var ending := Ending.build(config, record, proposal, history)
 	var hint := Hint.build(config, record, proposal, history, session)
+	if ending.is_empty() or hint.is_empty():
+		return {}
+	return build_from_ending(ending, hint, config.get("mutators", -1))
+
+
+## Shared original presentation only; this grants no ending-effect authority.
+static func build_from_ending(ending: Dictionary, hint: Dictionary, mutators: int) -> Dictionary:
+	if not hint.get("context") is Dictionary or not hint.context.get("session") is String:
+		return {}
+	if Hint.build_from_ending(ending, hint.context.session) != hint or not Config.integer(mutators, 0, 0x7fffffff):
+		return {}
+	if not ending.get("cash") is Array or ending.cash.size() != 2:
+		return {}
 	if ending.is_empty() or hint.is_empty() or ending.script.get("autosave", false):
 		return {}
 	if ending.script.screens.size() >= StoryData.MAX_PAGES:
@@ -20,7 +33,7 @@ static func build(
 	var script: Dictionary = ending.script.duplicate(true)
 	script.stop = "shop"  # Presentation envelope only, never a continuation.
 	script["episode_score"] = {
-		"ending": ending.digest, "hint": hint.digest, "cash": ending.cash.duplicate(), "mutators": config.mutators
+		"ending": ending.digest, "hint": hint.digest, "cash": ending.cash.duplicate(), "mutators": mutators
 	}
 	# M is context-neutral. Only the score view interprets this final marker.
 	script.screens.append({"directive": "]M", "text": hint.text.duplicate()})

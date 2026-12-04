@@ -9,6 +9,15 @@ const MiniRestore := preload("res://scripts/network_mini_game_restore.gd")
 const MiniReturn := preload("res://scripts/network_mini_game_return.gd")
 const MiniCampaign := preload("res://scripts/network_mini_game_campaign.gd")
 const RestoredShop := preload("res://scripts/network_mini_game_shop.gd")
+const RestoredEnding := preload("res://scripts/network_mini_game_ending.gd")
+const RestoredEndingWire := preload("res://scripts/network_mini_game_ending_protocol.gd")
+var _restored_ending_builder: RefCounted
+var _restored_ending_plan := {}
+var _restored_ending_descriptor := {}
+var _restored_ending_pages: RefCounted
+var _restored_ending_early := PackedByteArray()
+var _restored_ending_deadline := 0
+var _restored_ending_receipt := {}
 const RestoredShopWire := preload("res://scripts/network_mini_game_shop_protocol.gd")
 var _restored_shop_builder: RefCounted
 var _restored_shop_menu := {}
@@ -454,6 +463,10 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_ending_pages != null and not _restored_ending_pages.poll(Time.get_ticks_msec()):
+		_fail(_restored_ending_pages.error)
+	if running() and not _restored_ending_early.is_empty() and Time.get_ticks_msec() >= _restored_ending_deadline:
+		_fail("restored_ending_early_timeout")
 	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
 		_fail(_restored_shop_flow.error)
 	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
@@ -2460,6 +2473,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
+		_receive_restored_ending(packet)
+		return
 	if packet.slice(0, 4) == RestoredShopWire.MAGIC.to_utf8_buffer():
 		_receive_restored_shop(packet)
 		return
@@ -2882,6 +2898,13 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_ending_builder = null
+	_restored_ending_plan.clear()
+	_restored_ending_descriptor.clear()
+	_restored_ending_pages = null
+	_restored_ending_early = PackedByteArray()
+	_restored_ending_deadline = 0
+	_restored_ending_receipt.clear()
 	_restored_shop_builder = null
 	_restored_shop_menu.clear()
 	_restored_shop_choice.clear()
@@ -3523,3 +3546,155 @@ func _receive_restored_shop(packet: PackedByteArray) -> void:
 		_fail(_restored_shop_flow.error)
 		return
 	_settle_restored_shop()
+
+
+func prepare_restored_episode_ending_plan() -> bool:
+	if not mini_game_campaign_applied() or not apply_mini_game_campaign():
+		return false
+	var builder: RefCounted = (
+		_restored_ending_builder if _restored_ending_builder != null else RestoredEnding.new(Game.data_dir)
+	)
+	var owners: Dictionary = _mini_game.get("_owners")
+	var plan: Dictionary = builder.build(
+		_mini_campaign_state, _mini_return, owners[1], restored_shop_start_checkpoint()
+	)
+	if plan.is_empty():
+		return false
+	if not _restored_ending_plan.is_empty() and _restored_ending_plan != plan:
+		return _fail("changed_restored_ending_plan")
+	_restored_ending_builder = builder
+	_restored_ending_plan = plan
+	return true
+
+
+func _restored_ending_current() -> bool:
+	return (
+		running()
+		and not _restored_ending_plan.is_empty()
+		and _restored_ending_plan.source_campaign == _mini_campaign_state.get("digest")
+		and _restored_ending_plan.epoch == _pause.epoch
+		and (
+			_restored_ending_plan.source_choice.is_empty()
+			or _restored_ending_plan.source_choice == restored_shop_start_checkpoint().get("digest")
+		)
+	)
+
+
+func restored_episode_ending_plan() -> Dictionary:
+	return _restored_ending_plan.duplicate(true) if _restored_ending_current() else {}
+
+
+func prepare_restored_episode_ending(background: String) -> bool:
+	if not Config.hex_string(background, 64) or not prepare_restored_episode_ending_plan():
+		return false
+	var script := RestoredEnding.presentation(_restored_ending_plan)
+	var initial: Dictionary = _restored_ending_descriptor.get("context", _story_context)
+	var descriptor := StoryScript.prepare(script, _restored_ending_plan.digest, initial, background)
+	if descriptor.is_empty():
+		return _fail("invalid_restored_ending_presentation")
+	if _restored_ending_pages != null:
+		return descriptor == _restored_ending_descriptor or _fail("changed_restored_ending_presentation")
+	var plan := _restored_ending_plan
+	var flow := StoryPages.new()
+	if not flow.configure(plan.session, plan.epoch, player_for_view(), plan.tick, 1, descriptor):
+		return _fail(flow.error)
+	_restored_ending_descriptor = descriptor
+	_restored_ending_pages = flow
+	if not _restored_ending_early.is_empty():
+		var early := _restored_ending_early
+		_restored_ending_early = PackedByteArray()
+		_restored_ending_deadline = 0
+		if not flow.receive(RestoredEndingWire.decode(early, 3 - player_for_view()), Time.get_ticks_msec()):
+			return _fail(flow.error)
+	return _settle_restored_ending()
+
+
+func restored_episode_ending_for_view() -> Dictionary:
+	return _restored_ending_descriptor.duplicate(true) if _restored_ending_current() else {}
+
+
+func mark_restored_ending_ready(page: int, digest: String) -> bool:
+	if not _restored_ending_current() or _restored_ending_pages == null:
+		return false
+	if not _restored_ending_pages.ready(page, digest, Time.get_ticks_msec()):
+		return _fail(_restored_ending_pages.error)
+	return _settle_restored_ending()
+
+
+func request_restored_ending_advance(page: int, digest: String) -> bool:
+	if not _restored_ending_current() or _restored_ending_pages == null:
+		return false
+	if not _restored_ending_pages.request_advance(page, digest, Time.get_ticks_msec()):
+		return false
+	return _settle_restored_ending()
+
+
+func mark_restored_ending_finished(context: Dictionary) -> bool:
+	if _restored_ending_pages == null or not prepare_restored_episode_ending_plan():
+		return false
+	if context != StoryScript.final_context(_restored_ending_descriptor.script, _restored_ending_descriptor.context):
+		return _fail("invalid_restored_ending_context")
+	if not _restored_ending_pages.finish(context, Time.get_ticks_msec()):
+		return _fail(_restored_ending_pages.error)
+	return _settle_restored_ending()
+
+
+func restored_ending_committed_page() -> int:
+	return (
+		_restored_ending_pages.committed_page() if _restored_ending_current() and _restored_ending_pages != null else 0
+	)
+
+
+func restored_episode_ending_receipt() -> Dictionary:
+	return _restored_ending_receipt.duplicate(true) if _restored_ending_current() else {}
+
+
+func _settle_restored_ending() -> bool:
+	if not _restored_ending_pages.error.is_empty():
+		return _fail(_restored_ending_pages.error)
+	for message in _restored_ending_pages.take_messages():
+		if _connection.transport.send_packet(RestoredEndingWire.encode(message)) != OK:
+			return _fail("restored_ending_send_failed")
+	if _restored_ending_pages.complete():
+		var context: Dictionary = _restored_ending_pages.final_context()
+		var receipt := StoryScript.receipt(_restored_ending_descriptor, context)
+		if receipt.is_empty():
+			return _fail("invalid_restored_ending_receipt")
+		_restored_ending_receipt = receipt
+		_story_context = context.duplicate()
+	changed.emit()
+	return running()
+
+
+func _receive_restored_ending(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredEndingWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_ending_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if not _restored_ending_current() and not prepare_restored_episode_ending_plan():
+		_fail("restored_ending_before_source")
+		return
+	if message.epoch != _pause.epoch or message.tick != _restored_ending_plan.tick:
+		_fail("restored_ending_context_mismatch")
+		return
+	if _restored_ending_pages == null:
+		if message.kind != Wire.Kind.STORY_READY or message.sequence != (1 << 16) + 1:
+			_fail("restored_ending_before_presentation")
+			return
+		if not _restored_ending_early.is_empty() and _restored_ending_early != packet:
+			_fail("conflicting_early_restored_ending")
+			return
+		if _restored_ending_early.is_empty():
+			_restored_ending_early = packet.duplicate()
+			_restored_ending_deadline = Time.get_ticks_msec() + StoryPages.RENDER_TIMEOUT_MS
+		return
+	if message.kind == Wire.Kind.STORY_DONE and not prepare_restored_episode_ending_plan():
+		_fail("restored_ending_source_changed")
+		return
+	if not _restored_ending_pages.receive(message, Time.get_ticks_msec()):
+		_fail(_restored_ending_pages.error)
+		return
+	_settle_restored_ending()

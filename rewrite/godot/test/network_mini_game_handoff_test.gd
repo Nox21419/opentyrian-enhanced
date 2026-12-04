@@ -46,6 +46,8 @@ class FlightPeer:
 		return _active_context.duplicate() if not _active_context.is_empty() else super._gameplay_context()
 
 	func _process(_delta: float) -> void:
+		if _restored_ending_pages != null and not _restored_ending_pages.poll(Time.get_ticks_msec()):
+			_fail(_restored_ending_pages.error)
 		if _restored_shop_flow != null and not _restored_shop_flow.poll():
 			_fail(_restored_shop_flow.error)
 		if _mini_screens != null:

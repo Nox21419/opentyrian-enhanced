@@ -156,6 +156,16 @@ their full paths in the decision index below.
 
 ## Validation at the right time
 
+Restored mini-game episode endings now have a separate source-bound ledger and
+OT2Z original story/score/hint owner (`network_mini_game_ending.gd`,
+`network_mini_game_ending_protocol.gd`, `network_mini_game_ending_owner.gd`,
+`network_mini_game_ending_test.gd`, `network_mini_game_ending_connection_test.gd`).
+Direct applied TIME WAR endings and agreed restored-shop Start endings reuse
+the original both-phone host-advance presentation. Both final fades produce a
+held session checkpoint; profile effects, high scores, credits/reward/next episode
+and restored level loading remain pending. See the 2026-12-04 implementation
+evidence in `docs/network-coop.md`; physical presentation remains unverified.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

@@ -7714,3 +7714,102 @@ offer after the local final barrier if a slower guest has not entered its shop;
 give it a deadline, reject conflicts, and process it only after the guest locally
 applies/derives its state. No remote offer may force application. End the test's
 held Start checkpoint before new native flight, which remains a later loader step.
+
+### Restored episode-ending owner plan before implementation (2026-12-04)
+
+Restored shop/Start is pushed as `c1a500c`. Under the existing both-phone original
+ending/host-advance and live-restoration approvals, implement the next ending
+screen flow with its own source contract. Do not fabricate an ordinary completed
+level or relax its validators. A restored ending plan must reconstruct the exact
+applied state from the local return/checkpoint owners, then accept either its
+direct native episode_end script (alive TIME WAR) or the independently derived
+and OT2K-agreed restored Start script. Validate both receipt hashes/context/parents
+and native script, preserve pages/music/hint blocks and use saved campaign cash,
+settings/history/carry rather than temporary mini-game earnings.
+
+Share only pure ending-hint/score composition with the ordinary ending path.
+Refactor its existing public builders through validated owned-ending helpers
+without changing ordinary output. Reuse original block selection, source-bound
+cosmetic choice, money conversion, fonts/art/palette/music/fades and host-only
+page advance. The new plan's effects ledger remains unapplied: no Completed names,
+achievement, high-score write, credits/reward/next-episode adoption is authorized
+by displaying or finishing this screen. Later owners must consume its receipt.
+
+Add a separate OT2Z fixed story-control domain over the existing StoryPages
+engine, current epoch and actual mini-game terminal tick. Bind its descriptor to
+the complete restored ending plan and a locally rendered canonical black entry
+frame; no peer-provided script, object or pixels are decoded. Stage one bounded
+early first-page Ready while the slower local view finishes its entry fade; it
+cannot create or execute a route. Cached immutable source identity is checked
+for UI controls, and full content/source/route is revalidated at preparation and
+both-finish receipt boundaries. Poll page/finish/early timeouts and reject conflicts.
+
+Add a dedicated owner subclass of the existing ending score/story owner with
+explicit restored bind/readiness/advance/finish APIs. A small descriptor getter
+seam in the shared story owner preserves its ordinary behavior. Session dispatch
+enters the owner after applied direct ending, or after restored Start agreement,
+with backend/generation/source checks and deferred scene replacement. Preserve
+the approved original screen on both phones, host advance, guest exit, final fades
+and both-finish checkpoint. Isolate this path from ordinary continuation and
+episode finalization; release on focus, replacement, error/disconnect and stop.
+
+Test direct and post-shop ending lineage, forged/rehashed receipts and wrong
+native scripts, saved full-width cash versus temporary earnings, copy/RNG/effect
+isolation, ordinary hint/score parity, separate wire roles/kinds/context, early
+readiness, host-only page advance, mismatches and both final fades. Exercise the
+real owner/session over ENet with controlled source/terminal boundaries labelled
+honestly, inspect the original score/hint capture, rerun ordinary story/ending
+and campaign/menu regressions, formatter/lint/diff and shutdown probes. Record
+the held finish and remaining profile/episode/level loading work explicitly.
+
+### Restored episode-ending implementation evidence (2026-12-04)
+
+Implemented the plan above after pushing `c1a500c`. The restored ending ledger
+reconstructs the applied saved campaign and accepts either the direct native
+TIME WAR ending or the exact locally derived, OT2K-agreed restored Start ending.
+It retains full scripts, music accounting, saved unsigned cash/settings/history
+and unapplied effects. Ordinary completion validators remain intact; only pure
+hint/score composition is shared, behind validated ending descriptors.
+
+The dedicated original ending owner uses OT2Z (72-byte story controls), local
+black-frame identity, bounded early Ready, host-only page advance and both final
+fades. Backend preparation and completion revalidate source/content; page controls
+use cached immutable identity. Repeat preparation retains the initial story
+context, including after final context adoption. Session dispatch is guarded by
+backend, generation and source identity and records a separate held restored
+ending checkpoint. It does not enter ordinary completion/profile scheduling.
+
+Validation on Windows with Godot 4.7.2 and isolated APPDATA:
+
+- Full ending/mini-game suites: **87 executions**, zero errors, failures, skips
+  or orphans (`build/restored-ending-full-report`). Inherited executions overlap
+  earlier coverage; these are not 87 distinct campaign journeys.
+- Ordinary hint/score/owner, Arcade/Options and campaign-flow regressions:
+  **55 executions**, all passed (`build/restored-ending-regression-report`).
+- Final restored-ending unit suite after removing the capture-only experiment:
+  **38 executions**, all passed (`build/restored-ending-final-unit-report`).
+- Score-view/original story-page coverage was also run in a **55-execution**
+  rendering run (`build/restored-ending-view-report`); this included a temporary
+  capture-only test removed from the final suite because it did not assert pixels.
+- The real ENet restored-ending case uses the documented controlled native
+  Game Over/source boundary. It traverses the actual host shop/Start and ending
+  owners, delays guest entry, rejects guest page advance, holds guest final fade,
+  verifies matching receipts and repeat preparation, then exercises guest Back.
+  Direct living TIME WAR ending lineage is unit-tested, not a full live journey.
+- Formatter/linter and diff whitespace checks passed. Windows startup, idle and
+  active shutdown probes passed (`build/restored-ending-shutdown`).
+
+Visual evidence is limited: the live capture
+`build/restored-episode-score-hint.png` uses a shared single-process VGA and its
+host/guest prompts overlap. A host final-page-only capture showed original score
+and hint text, but an experimental guest capture was incomplete and is not visual
+proof. Removed that capture-only test rather than count it as fidelity validation;
+the existing original-renderer comparisons still pass. Independent guest/phone
+presentation remains to be checked. No APK, physical-phone, internet, naturally
+earned campaign journey or completed restored flight is claimed.
+
+Next work is consuming this held ending in owned completion/profile/high-score
+and later episode flow, and separately loading a restored Start level destination.
+No profile writes, Completed-name effects, achievements, credits/reward rolls,
+new epoch or native flight occur in this increment. Changes after `c1a500c` remain
+uncommitted until a new explicit commit instruction.

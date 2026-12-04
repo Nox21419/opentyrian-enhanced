@@ -4,6 +4,7 @@ extends RefCounted
 const Ending := preload("res://scripts/network_episode_end.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const Wire := preload("res://scripts/network_protocol.gd")
+const Config := preload("res://scripts/network_configuration.gd")
 
 
 static func context(session: String) -> Dictionary:
@@ -18,6 +19,22 @@ static func build(
 	config: Dictionary, record: Dictionary, proposal: Dictionary, history: Dictionary, session: String
 ) -> Dictionary:
 	var ending := Ending.build(config, record, proposal, history)
+	return build_from_ending(ending, session)
+
+
+## Pure presentation helper for an independently owned, sealed ending ledger.
+static func build_from_ending(ending: Dictionary, session: String) -> Dictionary:
+	var body := ending.duplicate(true)
+	var digest: Variant = body.get("digest")
+	body.erase("digest")
+	if (
+		not Config.hex_string(digest, 64)
+		or StoryData.digest(body) != digest
+		or not ending.get("script") is Dictionary
+		or not Config.integer(ending.get("episode"), 1, 5)
+		or not Ending._script_valid(ending.script, ending.episode)
+	):
+		return {}
 	var owned_context := context(session)
 	if ending.is_empty() or owned_context.is_empty():
 		return {}

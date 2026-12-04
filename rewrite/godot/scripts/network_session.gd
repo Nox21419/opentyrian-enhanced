@@ -15,6 +15,11 @@ const RestoredScore := preload("res://scripts/network_episode_score.gd")
 var _restored_shop_menu := {}
 var _restored_shop_choice := {}
 var _mini_return_route_queued := false
+const RESTORED_ENDING_SCENE := "res://scenes/network_mini_game_ending_owner.tscn"
+var _restored_ending_scene: Node
+var _restored_ending_source := ""
+var _restored_ending_checkpoint := {}
+var _restored_ending_queued := false
 var _episode_transition := EpisodeTransition.new()
 var _episode_transition_queued := false
 const PLAYER_SCENE := "res://scenes/network_player.tscn"
@@ -55,6 +60,8 @@ enum Progress {
 	EPISODE_WAIT,
 	AFTER_SHOP_STORY,
 	EPISODE_LOADING,
+	RESTORED_ENDING,
+	RESTORED_ENDING_WAIT,
 }
 
 var lobby := Lobby.new()
@@ -215,6 +222,10 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_release_restored_ending()
+	_restored_ending_checkpoint.clear()
+	_restored_ending_source = ""
+	_restored_ending_queued = false
 	_restored_shop_menu.clear()
 	_restored_shop_choice.clear()
 	_mini_return_route_queued = false
@@ -434,6 +445,8 @@ func _process(_delta: float) -> void:
 				_end_progress("restored_shop_disconnected")
 			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif is_instance_valid(_restored_ending_scene):
+			_drive_restored_ending()
 		elif not _restored_shop_menu.is_empty():
 			_drive_restored_shop()
 		return
@@ -1402,6 +1415,9 @@ func _start_mini_return_route(expected_backend: int, expected_scene: int) -> voi
 	if state.script.get("stop") == "shop":
 		if not begin_restored_shop():
 			leave_player(_player_scene, "restored_shop_entry_failed")
+	elif state.script.get("stop") == "episode_end":
+		if not begin_restored_episode_ending():
+			_end_progress("restored_ending_entry_failed")
 	else:
 		# Full ending/level effects remain owned; their route-specific owners follow.
 		last_player_exit = "restored_campaign_route_pending"
@@ -1467,3 +1483,120 @@ func _drive_restored_shop() -> void:
 	last_player_exit = "restored_shop_start_agreed"
 	_move_progress_scene(LOBBY_SCENE)
 	changed.emit()
+	if choice.choice.get("kind") == "episode_end" and not _restored_ending_queued:
+		_restored_ending_queued = true
+		_open_restored_ending.call_deferred(backend.get_instance_id(), _progress_generation, choice.digest)
+
+
+func _open_restored_ending(expected_backend: int, generation: int, choice: String) -> void:
+	_restored_ending_queued = false
+	if (
+		_stopping
+		or generation != _progress_generation
+		or not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or restored_shop_choice_checkpoint().get("digest") != choice
+	):
+		return
+	if not begin_restored_episode_ending():
+		_end_progress("restored_ending_entry_failed")
+
+
+func begin_restored_episode_ending() -> bool:
+	if platform_name.call() != "Android" or mini_game_return_checkpoint().is_empty():
+		return false
+	if not apply_mini_game_campaign() or not backend.prepare_restored_episode_ending_plan():
+		return false
+	var plan: Dictionary = backend.restored_episode_ending_plan()
+	if plan.is_empty():
+		return false
+	if is_instance_valid(_restored_ending_scene):
+		return _restored_ending_source == plan.digest
+	_detach_progress_player()
+	continuing = true
+	_progress_generation += 1
+	_progress = Progress.RESTORED_ENDING
+	_restored_ending_source = plan.digest
+	_restored_ending_checkpoint.clear()
+	var current: Node = current_scene.call()
+	if current != null and current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	var scene: Node = scene_change.call(RESTORED_ENDING_SCENE, _prepare_restored_ending_owner)
+	if scene == null:
+		_release_restored_ending()
+		return false
+	last_player_exit = "restored_episode_ending_entered"
+	changed.emit()
+	return true
+
+
+func _prepare_restored_ending_owner(scene: Node) -> bool:
+	if not scene.bind(backend, 1):
+		return false
+	_restored_ending_scene = scene
+	scene.completed.connect(_restored_ending_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_restored_ending_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _restored_ending_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_restored_ending_scene)
+		or _restored_ending_scene.get_instance_id() != owner
+		or not is_instance_valid(backend)
+	):
+		return
+	var receipt: Dictionary = backend.restored_episode_ending_receipt()
+	if receipt.is_empty() or receipt.source != _restored_ending_source:
+		_restored_ending_failed("restored_ending_receipt_missing", owner, generation)
+		return
+	var checkpoint := {
+		"plan": backend.restored_episode_ending_plan(),
+		"receipt": receipt,
+		"campaign": backend.mini_game_campaign_state().digest,
+		"held": true,
+		"effects_applied": false
+	}
+	checkpoint["digest"] = StoryData.digest(checkpoint)
+	_restored_ending_checkpoint = checkpoint
+	_progress = Progress.RESTORED_ENDING_WAIT
+	last_player_exit = "restored_episode_ending_agreed"
+	changed.emit()
+
+
+func _restored_ending_failed(reason: String, owner: int, generation: int) -> void:
+	_end_restored_ending.call_deferred(reason, owner, generation)
+
+
+func _end_restored_ending(reason: String, owner: int, generation: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_restored_ending_scene)
+		and _restored_ending_scene.get_instance_id() == owner
+	):
+		_end_progress(reason)
+
+
+func _drive_restored_ending() -> void:
+	if current_scene.call() != _restored_ending_scene:
+		_end_progress("restored_ending_scene_replaced")
+	elif backend.restored_episode_ending_plan().get("digest") != _restored_ending_source:
+		_end_progress("restored_ending_source_changed")
+
+
+func restored_episode_ending_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_ending_checkpoint.is_empty():
+		return {}
+	return (
+		_restored_ending_checkpoint.duplicate(true)
+		if backend.restored_episode_ending_receipt() == _restored_ending_checkpoint.receipt
+		else {}
+	)
+
+
+func _release_restored_ending() -> void:
+	if is_instance_valid(_restored_ending_scene):
+		_restored_ending_scene.release()
+	_restored_ending_scene = null

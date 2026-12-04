@@ -64,7 +64,7 @@ func _run() -> void:
 	if not _prepare_presentation(background):
 		_abort("story_preparation_failed")
 		return
-	var descriptor: Dictionary = _connection.story_for_view(_decision)
+	var descriptor: Dictionary = _descriptor_for_view()
 	if descriptor.get("source") != _expected_source or not _bind_descriptor(descriptor, _role):
 		_abort("story_binding_failed")
 		return
@@ -78,6 +78,10 @@ func _ready_page(page: int, digest: String) -> void:
 		_abort("story_ready_failed")
 	else:
 		_sync()
+
+
+func _descriptor_for_view() -> Dictionary:
+	return _connection.story_for_view(_decision)
 
 
 func _request_page(page: int, digest: String) -> void:

@@ -11,6 +11,7 @@ class AutoShopSession:
 	var test_current: Node
 	var delayed := false
 	var pending_route := []
+	var hold_ending_checkpoint := true
 
 	func _prepare_player(scene: Node) -> bool:
 		if not super._prepare_player(scene):
@@ -32,6 +33,10 @@ class AutoShopSession:
 		delayed = false
 		if not pending_route.is_empty():
 			super._start_mini_return_route(pending_route[0], pending_route[1])
+
+	func _open_restored_ending(expected_backend: int, generation: int, choice: String) -> void:
+		if not hold_ending_checkpoint:
+			super._open_restored_ending(expected_backend, generation, choice)
 
 	func _return_to_lobby(_expected_scene: int) -> void:
 		stop()
