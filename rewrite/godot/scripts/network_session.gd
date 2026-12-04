@@ -35,6 +35,10 @@ var _restored_entry_checkpoint := {}
 var _restored_episode_shop_menu := {}
 var _restored_episode_shop_choice := {}
 var _restored_episode_shop_queued := false
+const RESTORED_AFTER_STORY_SCENE := "res://scenes/network_mini_game_after_shop_story_owner.tscn"
+var _restored_after_shop_queued := false
+var _restored_after_shop_scene: Node
+var _restored_after_shop_checkpoint := {}
 var _restored_high_score_scene: Node
 var _restored_high_score_queued := false
 var _restored_high_score_checkpoint := {}
@@ -252,6 +256,11 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	if is_instance_valid(_restored_after_shop_scene):
+		_restored_after_shop_scene.release()
+	_restored_after_shop_scene = null
+	_restored_after_shop_queued = false
+	_restored_after_shop_checkpoint.clear()
 	_restored_episode_shop_menu.clear()
 	_restored_episode_shop_choice.clear()
 	_restored_episode_shop_queued = false
@@ -502,6 +511,8 @@ func _process(_delta: float) -> void:
 				_end_progress("restored_shop_disconnected")
 			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif is_instance_valid(_restored_after_shop_scene):
+			_drive_restored_after_shop_story()
 		elif not _restored_episode_shop_menu.is_empty():
 			_drive_restored_episode_shop()
 		elif is_instance_valid(_restored_entry_story_scene):
@@ -2278,6 +2289,8 @@ func _drive_restored_episode_shop() -> void:
 	if not _restored_episode_shop_choice.is_empty():
 		if choice != _restored_episode_shop_choice:
 			_end_progress("restored_episode_shop_choice_changed")
+		else:
+			_queue_restored_after_shop()
 		return
 	_restored_episode_shop_choice = choice.duplicate(true)
 	selecting_arcade = false
@@ -2286,6 +2299,7 @@ func _drive_restored_episode_shop() -> void:
 	last_player_exit = "restored_episode_shop_start_agreed"
 	_move_progress_scene(LOBBY_SCENE)
 	changed.emit()
+	_queue_restored_after_shop()
 
 
 func restored_episode_shop_choice_checkpoint() -> Dictionary:
@@ -2296,3 +2310,112 @@ func restored_episode_shop_choice_checkpoint() -> Dictionary:
 		if backend.restored_episode_shop_start_result() == _restored_episode_shop_choice
 		else {}
 	)
+
+
+func _queue_restored_after_shop() -> void:
+	if (
+		_restored_after_shop_queued
+		or is_instance_valid(_restored_after_shop_scene)
+		or not _restored_after_shop_checkpoint.is_empty()
+		or platform_name.call() != "Android"
+		or _restored_episode_shop_choice.is_empty()
+		or not is_instance_valid(backend)
+	):
+		return
+	var current: Node = current_scene.call()
+	if current == null or current.scene_file_path != LOBBY_SCENE:
+		return
+	_restored_after_shop_queued = true
+	_open_restored_after_shop.call_deferred(backend.get_instance_id(), current.get_instance_id(), _progress_generation)
+
+
+func _open_restored_after_shop(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_after_shop_queued = false
+	if (
+		_stopping
+		or not continuing
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or is_instance_valid(_restored_after_shop_scene)
+		or not _restored_after_shop_checkpoint.is_empty()
+	):
+		return
+	var current: Node = current_scene.call()
+	if current == null or current.get_instance_id() != owner or current.scene_file_path != LOBBY_SCENE:
+		_end_progress("restored_after_shop_scene_replaced")
+		return
+	if restored_episode_shop_choice_checkpoint().is_empty():
+		_end_progress("restored_after_shop_choice_changed")
+		return
+	var route: Dictionary = backend.restored_episode_after_shop()
+	if route.is_empty():
+		_end_progress("restored_after_shop_source_changed")
+		return
+	if route.stage != "story":
+		_hold_restored_after_shop(route)
+		return
+	current.set("_handoff", true)
+	_progress_generation += 1
+	if scene_change.call(RESTORED_AFTER_STORY_SCENE, _prepare_restored_after_shop_owner) == null:
+		_end_progress("restored_after_shop_story_scene_failed")
+
+
+func _prepare_restored_after_shop_owner(scene: Node) -> bool:
+	if not scene.bind(backend, 1):
+		return false
+	_restored_after_shop_scene = scene
+	scene.completed.connect(_restored_after_shop_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_restored_after_shop_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _restored_after_shop_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_restored_after_shop_scene)
+		or _restored_after_shop_scene.get_instance_id() != owner
+		or current_scene.call() != _restored_after_shop_scene
+	):
+		return
+	var route: Dictionary = backend.restored_episode_after_shop()
+	if not backend.restored_after_shop_story_complete() or route.is_empty() or route.stage not in ["level", "blocked"]:
+		_end_progress("restored_after_shop_story_receipt_missing")
+		return
+	_hold_restored_after_shop(route)
+
+
+func _hold_restored_after_shop(route: Dictionary) -> void:
+	_restored_after_shop_checkpoint = {"route": route.duplicate(true), "held": true}
+	_restored_after_shop_checkpoint["digest"] = StoryData.digest(_restored_after_shop_checkpoint)
+	last_player_exit = "restored_episode_after_shop_agreed"
+	changed.emit()
+
+
+func _restored_after_shop_failed(reason: String, owner: int, generation: int) -> void:
+	_end_restored_after_shop.call_deferred(reason, owner, generation)
+
+
+func _end_restored_after_shop(reason: String, owner: int, generation: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_restored_after_shop_scene)
+		and _restored_after_shop_scene.get_instance_id() == owner
+	):
+		_end_progress(reason)
+
+
+func _drive_restored_after_shop_story() -> void:
+	if current_scene.call() != _restored_after_shop_scene:
+		_end_progress("restored_after_shop_story_scene_replaced")
+	elif backend.restored_episode_after_shop().is_empty():
+		_end_progress("restored_after_shop_story_source_changed")
+
+
+func restored_after_shop_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_after_shop_checkpoint.is_empty():
+		return {}
+	var owned := _restored_after_shop_checkpoint.duplicate(true)
+	return owned if backend.restored_episode_after_shop() == owned.route else {}

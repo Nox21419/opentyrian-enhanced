@@ -260,8 +260,16 @@ codec/default unchanged. Android session entry opens the existing host Arcade
 menu/Options and guest lobby, preserves exact rewarded equipment/cash/music and
 holds matched Start data (`network_mini_game_episode_shop_test.gd`). The older
 restored-return choice accessor cannot expose its choice during this new shop.
-Post-shop story, live reward application, new epoch and native loading remain
-pending. No physical-phone/internet verification.
+Restored post-shop ownership now uses `network_mini_game_episode_after_shop.gd`
+and the original story view through `network_mini_game_after_shop_story_owner.gd`,
+its scene and distinct OTT2 controls. The matched Start and completed entry ledger
+remain independent prerequisites; initial cosmetic context comes from the entry
+receipt. Android polling waits for both final fades and seals a held destination
+with no loader request; unsupported effects stay blocked. Real matched Start,
+native destination parsing, ENet/views and controlled prior completion/script
+contracts are tested in `network_mini_game_after_shop_story_test.gd`. Independent
+target native preparation/load agreement/adoption, live reward application and
+new epoch remain pending. No physical-phone/internet verification.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

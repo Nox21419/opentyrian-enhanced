@@ -8794,3 +8794,107 @@ application, epoch/runner adoption, phone/internet or exported-package handover
 was added. Next is receipt-gated post-shop story ownership, followed by independent
 native preparation/load agreement/adoption. New work remains uncommitted after
 `e692641`.
+
+### Restored post-shop story plan before implementation (2026-12-04)
+
+Restored shop/Start is pushed as `0667521`. Add a separate receipt-gated restored
+post-shop ledger and reuse the already approved original shared story screens,
+host advance, both final fades. This increment stops at held destination data;
+independent target native preparation/load/adoption remains subsequent work. No
+new screen design, gameplay rule, reward application, ordinary result identity,
+loader request, profile write, epoch allocation or simulation advance.
+
+Derive from the independently agreed restored Start and its exact completed entry
+ledger. Validate seals/domains and source entry/plan/prerequisite/campaign/reward,
+settings/equipment/cash/carry/history/script-input linkage. Preserve the complete
+destination script and all source/target data. Use original story/music accounting;
+block unsupported ending/title/eof/nested shop, mini-game, autosave and unaccounted
+map/music effects. Direct supported levels hold with an empty request; pending
+screens require their exact both-finish receipt before holding the level route.
+
+Reuse the existing entry-story owner-operation hooks and injected page-connection
+codec with a distinct OTT2 fixed 72-byte domain, decision one. Backend methods
+revalidate the current Start and entry owners, freeze initial context/background,
+and retain only one exact first-page readiness packet before the guest prepares
+its own cleared original background. Use the existing bounded render timeout,
+idempotent exact duplicates, conflicting/background/context/source failure and
+page-ready/host-advance/both-finish barriers. Derive initial cosmetic context from
+the completed entry-story receipt if present, otherwise the retained prior
+context; do not overwrite earlier ownership context. Keep final context in the
+new receipt for its later consumer. Packets never create scenes or fill missing
+local prerequisites. Stop clears receipts and pending controls.
+
+Android session polling queues matched Start only from its owned waiting lobby,
+checks backend/scene/generation identity and opens the original shared story once
+when needed. Both final fades seal a copied revalidated held destination; without
+screens seal the direct/blocked route without a new scene. Source/scene loss,
+stale callbacks or missing receipts cannot activate or complete a destination.
+Retain source shop/Start checkpoints for independent later loading validation.
+
+Test native destination preservation plus explicit synthetic multi-page story
+contracts with real page agreement/ENet/original view, staggered guest readiness,
+host-only advance, both fades, inherited cosmetic context, no-story and blocked
+routes, wrong source/domain/context/background, early duplicates/conflicts/
+timeouts and deferred scene identity. Run restored and ordinary post-shop/story
+and startup regressions, formatter/linter/diff under isolated APPDATA. Label
+controlled completion authority honestly; no earned full campaign, physical
+phone/internet or exported-package claim. The commit authorization was spent on
+`0667521`; new work remains uncommitted.
+
+### Restored post-shop story evidence (2026-12-04)
+
+Implemented the preceding scope. `network_mini_game_episode_after_shop.gd` binds
+its held destination to the sealed restored Start and completed entry ledger,
+checking their domains/source links, settings/carry/history, raw equipment/cash
+and chosen script inputs. The backend independently revalidates Start against
+its current native candidate and original entry receipts. Full destination and
+lineage data survive the ledger; `request` remains empty even for a supported
+level. Original story/music accounting is reused. Autosave, mini-game, unaccounted
+map/music, nested shops and unsupported ending/title/eof stops remain blocked;
+this ledger does not silently discard those effects or authorize a loader.
+
+The restored post-shop owner reuses the existing generic entry-story operation
+hooks and original story renderer. Its backend uses the existing injectable page
+connection with separate OTT2 fixed-size controls, decision-one context checks,
+a single bounded early first-page readiness packet, duplicate/conflict handling
+and exact locally prepared background/context. No additional ordinary view or
+connection changes were necessary. Initial cosmetic context comes from the
+completed entry-story receipt when present; prior story ownership is unchanged,
+and the new final context remains in its receipt for the later consumer.
+
+Android polling queues only an owned matched Start in the waiting lobby, validates
+backend/current-scene/generation identity and opens the approved original shared
+story once. Host advance requires both ready peers, and both final fades precede
+`restored_episode_after_shop_agreed`. No-story destinations seal directly without
+another scene. Session and backend accessors return copied, currently revalidated
+held data; stop, changed prerequisites, early control conflicts/timeouts and scene
+replacement cannot produce or retain destination authority. Source shop/Start
+checkpoints remain available for later independent loading validation.
+
+**149 executions passed** in `build/restored-post-shop-final-report`: 108 restored
+post-shop executions (including inherited restored shop/entry/announcement/return
+coverage), 37 ordinary post-shop/entry regressions and four startup regressions.
+Actual process exit is zero with no errors, failures, skips or orphans. Tests
+cover real matched Start agreement and ENet, retained native destinations, explicit
+multi-page script fixtures, inherited warning context, late guest readiness,
+host-only advance, automatic context pages, both fades, no-story/blocked routes,
+rehashed source changes, separate/truncated controls, early duplicate/conflict/
+timeout/background/source failures, missing matched Start and stale/replaced
+scene callbacks. The ordinary receipt-gated native load-manifest regression also
+passes. No new epoch or simulation runner is allocated and no simulation advances.
+
+Eligible prior episode completion/plan authority and added post-shop story pages
+are controlled contracts, not an earned full campaign. Default native destination
+parsing, actual Start agreement, page connection, original presentation and
+production session polling are exercised. The earlier shop test now accepts the
+new post-shop held state after a no-story destination; its previous Start-only
+expectation was the sole failing assertion in the first run. No production
+behavior was changed to accommodate that expectation.
+
+Formatter/linter passed for all eight changed/new GDScript files. Resource paths
+and diff whitespace checks passed. Godot used an absolute isolated APPDATA profile
+under `build/`. No Rust/native mechanics, gameplay RNG, profile/autosave write,
+live reward application, epoch/runner adoption, phone/internet or exported-package
+handover was added. Next is source-bound target preparation and load agreement,
+then atomic native adoption through the original player entry/readiness barrier.
+New work remains uncommitted after `0667521`.

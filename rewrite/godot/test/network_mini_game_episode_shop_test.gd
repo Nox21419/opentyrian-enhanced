@@ -212,7 +212,12 @@ func test_restored_episode_shop_original_host_menu_options_and_start_preserve_ex
 	)
 	for driver in drivers:
 		assert_str(driver.test_current.scene_file_path).is_equal(driver.LOBBY_SCENE)
-		assert_str(driver.last_player_exit).is_equal("restored_episode_shop_start_agreed")
+		(
+			assert_bool(
+				driver.last_player_exit in ["restored_episode_shop_start_agreed", "restored_episode_after_shop_agreed"]
+			)
+			. is_true()
+		)
 	await _clear_entry_drivers(drivers)
 
 

@@ -26,6 +26,13 @@ const RestoredAnnouncementWire := preload("res://scripts/network_mini_game_annou
 const RestoredEpisodeShop := preload("res://scripts/network_mini_game_episode_shop.gd")
 const RestoredEpisodeShopWire := preload("res://scripts/network_mini_game_episode_shop_protocol.gd")
 var _restored_episode_shop: RefCounted
+const RestoredAfterShop := preload("res://scripts/network_mini_game_episode_after_shop.gd")
+const RestoredAfterStoryWire := preload("res://scripts/network_mini_game_after_shop_story_protocol.gd")
+var _restored_after_shop_story: RefCounted
+var _restored_after_shop_story_initial := {}
+var _restored_after_shop_story_background := ""
+var _restored_after_shop_story_entry := ""
+var _restored_after_shop_story_early := {}
 const RestoredEntry := preload("res://scripts/network_mini_game_episode_entry.gd")
 const RestoredEntryStoryWire := preload("res://scripts/network_mini_game_entry_story_protocol.gd")
 var _restored_entry_story: RefCounted
@@ -511,6 +518,14 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _restored_after_shop_story != null and not _restored_after_shop_story.poll():
+		_fail(_restored_after_shop_story.error)
+	if (
+		running()
+		and not _restored_after_shop_story_early.is_empty()
+		and Time.get_ticks_msec() >= _restored_after_shop_story_early.time + StoryPages.RENDER_TIMEOUT_MS
+	):
+		_fail("restored_after_shop_story_timeout")
 	if running() and _restored_episode_shop != null and not _restored_episode_shop.poll():
 		_fail(_restored_episode_shop.error)
 	if running() and _restored_entry_story != null and not _restored_entry_story.poll():
@@ -2559,6 +2574,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == RestoredAfterStoryWire.MAGIC.to_utf8_buffer():
+		_receive_restored_after_shop_story(packet)
+		return
 	if packet.slice(0, 4) == RestoredEpisodeShopWire.MAGIC.to_utf8_buffer():
 		_receive_restored_episode_shop(packet)
 		return
@@ -3010,6 +3028,11 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_restored_after_shop_story = null
+	_restored_after_shop_story_initial.clear()
+	_restored_after_shop_story_background = ""
+	_restored_after_shop_story_entry = ""
+	_restored_after_shop_story_early.clear()
 	_restored_episode_shop = null
 	_restored_entry_story = null
 	_restored_entry_story_initial.clear()
@@ -4870,3 +4893,165 @@ func _receive_restored_episode_shop(packet: PackedByteArray) -> void:
 		_fail(owner.error)
 		return
 	_settle_restored_episode_shop()
+
+
+func _restored_post_shop_context(entry: Dictionary) -> Dictionary:
+	return entry.get("story_receipt", {}).get("context", story_context()).duplicate(true)
+
+
+func restored_episode_after_shop() -> Dictionary:
+	var choice := restored_episode_shop_start_result()
+	var entry := restored_episode_entry()
+	if choice.is_empty() or entry.is_empty():
+		return {}
+	var initial := _restored_post_shop_context(entry)
+	var background := ""
+	var receipt := {}
+	if _restored_after_shop_story != null:
+		if not _restored_after_shop_story_current():
+			return {}
+		initial = _restored_after_shop_story_initial.duplicate()
+		background = _restored_after_shop_story_background
+		receipt = _restored_after_shop_story.receipt()
+	var route := RestoredAfterShop.derive(choice, entry, receipt, initial, background)
+	return route if restored_episode_shop_start_result() == choice and restored_episode_entry() == entry else {}
+
+
+func prepare_restored_after_shop_story(background: String) -> bool:
+	if not Config.hex_string(background, 64):
+		return false
+	if _restored_after_shop_story != null:
+		return (
+			_restored_after_shop_story_current()
+			and (
+				background == _restored_after_shop_story_background
+				or _fail("changed_restored_after_shop_story_background")
+			)
+		)
+	var choice := restored_episode_shop_start_result()
+	var entry := restored_episode_entry()
+	if choice.is_empty() or entry.is_empty():
+		return false
+	var initial := _restored_post_shop_context(entry)
+	var route := RestoredAfterShop.derive(choice, entry, {}, initial, background)
+	if route.get("stage") != "story":
+		return false
+	var context := _gameplay_context()
+	var source := restored_reward_context()
+	if source.is_empty():
+		return false
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var owner := EntryStory.new(RestoredAfterStoryWire)
+	if not owner.begin(context, route.story):
+		return _fail(owner.error)
+	_restored_after_shop_story = owner
+	_restored_after_shop_story_initial = initial.duplicate()
+	_restored_after_shop_story_background = background
+	_restored_after_shop_story_entry = entry.digest
+	if not _restored_after_shop_story_early.is_empty():
+		var early := _restored_after_shop_story_early.duplicate(true)
+		_restored_after_shop_story_early.clear()
+		if Time.get_ticks_msec() >= early.time + StoryPages.RENDER_TIMEOUT_MS or not owner.receive(early.packet):
+			return _fail("restored_after_shop_story_timeout" if owner.error.is_empty() else owner.error)
+	return _settle_restored_after_shop_story()
+
+
+func _restored_after_shop_story_current() -> bool:
+	if not running() or _restored_after_shop_story == null:
+		return false
+	var owner: RefCounted = _restored_after_shop_story
+	var choice := restored_episode_shop_start_result()
+	var entry := restored_episode_entry()
+	if choice.is_empty() or entry.is_empty() or entry.digest != _restored_after_shop_story_entry:
+		return false
+	return (
+		_restored_after_shop_story == owner
+		and (
+			owner.descriptor()
+			== StoryScript.prepare(
+				choice.script, choice.digest, _restored_after_shop_story_initial, _restored_after_shop_story_background
+			)
+		)
+	)
+
+
+func restored_after_shop_story_for_view() -> Dictionary:
+	return _restored_after_shop_story.descriptor() if _restored_after_shop_story_current() else {}
+
+
+func restored_after_shop_story_complete() -> bool:
+	return _restored_after_shop_story_current() and _restored_after_shop_story.complete()
+
+
+func restored_after_shop_story_receipt() -> Dictionary:
+	return _restored_after_shop_story.receipt() if restored_after_shop_story_complete() else {}
+
+
+func restored_after_shop_story_committed_page() -> int:
+	return _restored_after_shop_story.pages.committed_page() if _restored_after_shop_story_current() else 0
+
+
+func restored_after_shop_story_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not _restored_after_shop_story_current():
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _restored_after_shop_story.ready(page, digest)
+		"advance":
+			accepted = _restored_after_shop_story.advance(page, digest)
+		"finish":
+			accepted = _restored_after_shop_story.finish(context)
+	if not _restored_after_shop_story.error.is_empty():
+		return _fail(_restored_after_shop_story.error)
+	return _settle_restored_after_shop_story() if accepted else false
+
+
+func _settle_restored_after_shop_story() -> bool:
+	if not _restored_after_shop_story.settle(_connection.transport):
+		return _fail(_restored_after_shop_story.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_after_shop_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredAfterStoryWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_after_shop_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	if (
+		source.is_empty()
+		or (message.sequence >> 16) != 1
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or restored_episode_entry().is_empty()
+		or restored_episode_shop_start_result().is_empty()
+	):
+		_fail("restored_after_shop_story_context_mismatch")
+		return
+	if _restored_after_shop_story == null:
+		if (
+			restored_episode_after_shop().get("stage") != "story"
+			or message.kind != Wire.Kind.STORY_READY
+			or (message.sequence & 0xffff) != 1
+		):
+			_fail("restored_after_shop_story_before_preparation")
+			return
+		if _restored_after_shop_story_early.is_empty():
+			_restored_after_shop_story_early = {"packet": packet.duplicate(), "time": Time.get_ticks_msec()}
+		elif _restored_after_shop_story_early.packet != packet:
+			_fail("conflicting_early_restored_after_shop_story")
+		elif Time.get_ticks_msec() >= _restored_after_shop_story_early.time + StoryPages.RENDER_TIMEOUT_MS:
+			_fail("restored_after_shop_story_timeout")
+		return
+	var owner: RefCounted = _restored_after_shop_story
+	if not _restored_after_shop_story_current() or not owner.receive(packet):
+		_fail("restored_after_shop_story_source_changed" if owner.error.is_empty() else owner.error)
+		return
+	_settle_restored_after_shop_story()
