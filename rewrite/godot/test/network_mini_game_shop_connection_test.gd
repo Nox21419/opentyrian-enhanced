@@ -12,6 +12,11 @@ class AutoShopSession:
 	var delayed := false
 	var pending_route := []
 	var hold_ending_checkpoint := true
+	var hold_effect_checkpoint := true
+
+	func _queue_restored_effect_handoff() -> void:
+		if not hold_effect_checkpoint:
+			super._queue_restored_effect_handoff()
 
 	func _prepare_player(scene: Node) -> bool:
 		if not super._prepare_player(scene):

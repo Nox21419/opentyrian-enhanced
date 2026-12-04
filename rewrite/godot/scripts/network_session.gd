@@ -16,6 +16,10 @@ var _restored_shop_menu := {}
 var _restored_shop_choice := {}
 var _mini_return_route_queued := false
 const RESTORED_ENDING_SCENE := "res://scenes/network_mini_game_ending_owner.tscn"
+const RestoredEffectHandoff := preload("res://scripts/network_mini_game_effect_handoff.gd")
+var _restored_effect_handoff: RefCounted
+var _restored_effect_queued := false
+var _restored_effect_checkpoint := {}
 var _restored_ending_scene: Node
 var _restored_ending_source := ""
 var _restored_ending_checkpoint := {}
@@ -62,6 +66,7 @@ enum Progress {
 	EPISODE_LOADING,
 	RESTORED_ENDING,
 	RESTORED_ENDING_WAIT,
+	RESTORED_EFFECTS_WAIT,
 }
 
 var lobby := Lobby.new()
@@ -222,6 +227,9 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_restored_effect_handoff = null
+	_restored_effect_queued = false
+	_restored_effect_checkpoint.clear()
 	_release_restored_ending()
 	_restored_ending_checkpoint.clear()
 	_restored_ending_source = ""
@@ -1513,12 +1521,16 @@ func begin_restored_episode_ending() -> bool:
 		return false
 	if is_instance_valid(_restored_ending_scene):
 		return _restored_ending_source == plan.digest
+	if not backend.enable_restored_episode_effect_handoff(plan.digest):
+		return false
 	_detach_progress_player()
 	continuing = true
 	_progress_generation += 1
 	_progress = Progress.RESTORED_ENDING
 	_restored_ending_source = plan.digest
 	_restored_ending_checkpoint.clear()
+	_restored_effect_handoff = null
+	_restored_effect_checkpoint.clear()
 	var current: Node = current_scene.call()
 	if current != null and current.scene_file_path == LOBBY_SCENE:
 		current.set("_handoff", true)
@@ -1584,6 +1596,60 @@ func _drive_restored_ending() -> void:
 		_end_progress("restored_ending_scene_replaced")
 	elif backend.restored_episode_ending_plan().get("digest") != _restored_ending_source:
 		_end_progress("restored_ending_source_changed")
+	else:
+		_queue_restored_effect_handoff()
+
+
+func _queue_restored_effect_handoff() -> void:
+	if _restored_effect_queued or _restored_ending_checkpoint.is_empty() or not _restored_effect_checkpoint.is_empty():
+		return
+	_restored_effect_queued = true
+	_advance_restored_effect_handoff.call_deferred(
+		backend.get_instance_id(),
+		_restored_ending_scene.get_instance_id(),
+		_progress_generation,
+		_restored_ending_source
+	)
+
+
+func _advance_restored_effect_handoff(expected_backend: int, owner: int, generation: int, source: String) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_effect_queued = false
+	if (
+		_stopping
+		or not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or not is_instance_valid(_restored_ending_scene)
+		or _restored_ending_scene.get_instance_id() != owner
+		or current_scene.call() != _restored_ending_scene
+		or source != _restored_ending_source
+		or restored_episode_ending_checkpoint().is_empty()
+	):
+		return
+	if _restored_effect_handoff == null:
+		_restored_effect_handoff = RestoredEffectHandoff.new()
+	if not _restored_effect_handoff.advance(backend, source, Time.get_ticks_msec()):
+		if not _restored_effect_handoff.error.is_empty():
+			_end_progress(_restored_effect_handoff.error)
+		return
+	_restored_effect_checkpoint = _restored_effect_handoff.checkpoint()
+	_progress = Progress.RESTORED_EFFECTS_WAIT
+	last_player_exit = "restored_episode_effects_published"
+	changed.emit()
+
+
+func restored_episode_effect_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_effect_checkpoint.is_empty():
+		return {}
+	if (
+		restored_episode_ending_checkpoint().is_empty()
+		or not backend.restored_episode_effects_published()
+		or backend.restored_episode_effect_receipt() != _restored_effect_checkpoint.profile
+	):
+		return {}
+	return _restored_effect_checkpoint.duplicate(true)
 
 
 func restored_episode_ending_checkpoint() -> Dictionary:

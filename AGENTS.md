@@ -197,6 +197,16 @@ Real isolated profile/cache and ENet tests use controlled run descriptors, not
 earned campaign history. Automatic preparation/handoff, high scores and later
 episode routes remain pending; no visible banner is played by these APIs.
 
+Automatic restored-ending effects are coordinated by
+`network_mini_game_effect_handoff.gd` and deferred session dispatch; see
+`network_mini_game_effect_handoff_test.gd`. The owned original ending arms bounded
+OT2O-offer/OTE2-Ready buffering after its local final fade; packets cannot prepare
+a comparison or writer. Both shared ending fades, complete observation, matched
+inputs and profile ACKs precede one-time publication and a separate local held
+effect checkpoint. Source/scene/backend/generation, timeout and focus cleanup
+are tested with controlled ending contracts and real ENet/files. High-score
+routing remains pending; the approved black ending frame stays on screen.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

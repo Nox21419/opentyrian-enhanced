@@ -8084,3 +8084,106 @@ Automatic slow-peer preparation and the ending-to-effects/high-score handoff
 remain the next owner work. A local commit before peer failure can remain on
 disk; no distributed rollback is claimed. Normal player files and APK/physical
 phones/internet were not used. Changes after `89969e3` remain uncommitted.
+
+### Automatic restored-ending effect handoff plan before implementation (2026-12-04)
+
+Explicit effects are pushed as `8d448d9`. Connect the existing held original
+ending to comparison, reconciled profile execution and one-time publication.
+Keep the already approved black frame after both ending fades; no new screen,
+banner playback or high-score entry in this increment. A separate coordinator
+must bind backend identity, exact ending/descriptor and a fixed deadline, request
+comparison preparation once, let only the host offer, wait for the held receipt,
+prepare effects once, wait for both profile receipts/ACKs, publish once and expose
+a separate local held checkpoint. Do not rewrite the shared ending receipt with
+asymmetric local profile data, and do not claim distributed rollback.
+
+Session dispatch must be deferred and guarded by backend ID, original ending
+scene ID, progression generation, current scene and source. Arm only the owned
+restored ending for automatic buffering. Queue after its existing both-finish
+checkpoint and drive until publication; stop on error/focus/disconnect/replacement,
+clear coordinator/queues/checkpoint on stop and keep original guest Back. Missing
+observed history must fail without guessing context or writing a profile.
+
+For asynchronous setup, allow at most one identical initial OT2O host offer
+before guest comparison preparation, only in the armed original ending after
+its local final fade and exact session/epoch/terminal tick checks. Retain no peer
+objects; enforce a non-refreshing deadline, reject conflicts/other kinds, and
+consume only when the session explicitly prepares its own verified descriptor.
+Similarly buffer at most one OTE2 Ready from the other role after a complete local
+OT2O receipt and exact descriptor/context validation, until explicit local writer
+preparation. Incoming packets must never create the flow/writer. Unarmed explicit
+APIs retain their current rejection behavior. Poll cached deadlines, clear on
+stop, and drain through the existing validated handlers at preparation boundaries.
+
+Test coordinator order/exactly-once requests and publication, missing/changed
+source, timeout/replacement/callback errors and copy isolation. Exercise real
+ENet comparison/profile flow through the coordinator and production deferred
+session scheduler using controlled complete descriptors and isolated real profile
+files; delay each local setup to force both early buffers. Verify no writes
+before both explicit preparations/Ready, asymmetric final receipts, duplicate and
+conflicting early traffic, bounded expiry and cleanup. Existing manipulated
+native ending fixtures must hold their previous endpoint explicitly; their
+missing observed history still cannot become effect authority. Run ordinary
+transition/executor/observer/startup regressions, relevant ending checks,
+formatter/lint/diff. No mechanics/native/RNG change, high-score route, APK or
+physical/internet validation is claimed.
+
+### Automatic restored-ending effect handoff evidence (2026-12-04)
+
+Implemented `network_mini_game_effect_handoff.gd` and the session's deferred
+ending-effect dispatch. The coordinator binds exact backend/ending/descriptor,
+orders comparison preparation and host offer once, waits for the held comparison,
+prepares effects once and waits for profile completion before publishing once.
+Its fixed 90-second deadline and source/profile/publication checks fail closed.
+A separate local effect checkpoint includes the peer comparison, local profile
+receipt and applied/published state; the existing shared ending receipt remains
+unchanged. The original black frame and Back behavior are retained; no high-score
+screen, banner playback or flight is entered.
+
+The original session ending entry explicitly arms buffering. OT2O offer buffering
+requires the exact current ending/session/epoch/tick, guest role and completed
+local final fade. OTE2 Ready additionally requires the full verified descriptor
+and completed input comparison. Each buffer retains at most one exact packet,
+duplicates do not refresh its 30-second deadline, and conflicting/expired or
+wrong-stage traffic fails. Only later explicit local preparation consumes the
+buffer; arrival never prepares observation, comparison or a writer. Unarmed
+explicit API behavior remains unchanged. Preparation checks expiry even if no
+process poll happened first; stop/failure clears both buffers.
+
+Deferred session work checks backend ID, original scene ID, progression generation,
+current scene, source and held ending checkpoint. Stop clears coordinator, queued
+work and local checkpoint. The mini-game return branch now drives the handoff
+after both ending fades. Missing observation fails without inventing an award
+context. Existing endpoint tests explicitly hold automatic effects because their
+manipulated source terminal does not supply complete episode observation.
+
+Windows/Godot 4.7.2 validation, isolated APPDATA and profile paths:
+
+- **128 executions** passed in the first handoff/ordinary-transition/ordinary-
+  executor run (`build/restored-handoff-unit-report`). This includes inherited
+  source/comparison/profile cases and the real ordinary session transition.
+- **71 executions** passed in the final handoff/native-observer/startup run
+  (`build/restored-handoff-final-report`). New coverage includes fixed request/
+  publication order, guest-only preparation without host offer, timeout, missing/
+  changed/backend-replaced inputs, dependency failures and checkpoint isolation.
+  Production deferred dispatch over real ENet forces a slow guest's early offer
+  and early Ready; neither profile exists before the guest explicitly prepares.
+  Real files, profile receipts and one-time publication then complete. Duplicate
+  early controls preserve deadlines; offer/Ready conflicts, expiry, missing local
+  final fade, focus loss, stale backend/scene/generation/source callbacks and
+  missing observation fail without early writes. Test ending/history authority
+  is explicitly controlled, not a naturally earned restored campaign.
+- **1 targeted original ending/ENet regression** passed with the manipulated
+  source fixture explicitly holding automatic effects at its prior endpoint
+  (`build/restored-handoff-ending-report`). It still checks both fades, receipt
+  agreement, missing-history refusal and guest Back; inherited cases were
+  excluded from this targeted run, not skipped.
+- Formatter/linter passed for all five changed/new GDScript files; diff
+  whitespace checks passed.
+
+All listed reports have zero errors, failures, skips and orphans and process
+exit zero; inherited execution counts overlap. No Rust/native/simulation/RNG or
+visible screen change. The next owner is restored high-score routing, followed
+by credits/reward/episode continuation; restored level loading is separate.
+The prior independent guest/physical presentation limit remains. Changes after
+`8d448d9` are uncommitted.

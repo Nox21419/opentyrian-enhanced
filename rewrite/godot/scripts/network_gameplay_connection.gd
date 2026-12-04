@@ -17,6 +17,11 @@ const RestoredEffectAgreement := preload("res://scripts/network_mini_game_effect
 const RestoredEffectExecutor := preload("res://scripts/network_mini_game_effect_executor.gd")
 const RestoredEffectReceiptWire := preload("res://scripts/network_mini_game_effect_receipt_wire.gd")
 var _restored_episode_effects: RefCounted
+var _restored_effect_handoff_source := ""
+var _restored_effect_offer_early := PackedByteArray()
+var _restored_effect_offer_deadline := 0
+var _restored_effect_ready_early := PackedByteArray()
+var _restored_effect_ready_deadline := 0
 var _restored_effect_agreement: RefCounted
 var _restored_ending_builder: RefCounted
 var _restored_ending_plan := {}
@@ -470,6 +475,7 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	_poll_restored_effect_handoff()
 	if running() and _restored_episode_effects != null and not _restored_episode_effects.poll():
 		_fail(_restored_episode_effects.error)
 	if running() and _restored_effect_agreement != null and not _restored_effect_agreement.poll():
@@ -2915,6 +2921,11 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_effect_handoff_source = ""
+	_restored_effect_offer_early = PackedByteArray()
+	_restored_effect_offer_deadline = 0
+	_restored_effect_ready_early = PackedByteArray()
+	_restored_effect_ready_deadline = 0
 	_restored_episode_effects = null
 	_restored_effect_agreement = null
 	_restored_ending_builder = null
@@ -3708,6 +3719,9 @@ func restored_episode_effect_descriptor() -> Dictionary:
 
 ## Both local ending fades and verified retained observation are prerequisites.
 func prepare_restored_episode_effect_comparison() -> bool:
+	_poll_restored_effect_handoff()
+	if not running():
+		return false
 	var descriptor := restored_episode_effect_descriptor()
 	if descriptor.is_empty():
 		return _fail("changed_restored_effect_inputs") if _restored_effect_agreement != null else false
@@ -3721,6 +3735,12 @@ func prepare_restored_episode_effect_comparison() -> bool:
 	if not agreement.begin(context, descriptor):
 		return _fail(agreement.error)
 	_restored_effect_agreement = agreement
+	if not _restored_effect_offer_early.is_empty():
+		var packet := _restored_effect_offer_early
+		_restored_effect_offer_early = PackedByteArray()
+		_restored_effect_offer_deadline = 0
+		_receive_restored_effect_comparison(packet)
+		return running()
 	return true
 
 
@@ -3757,6 +3777,10 @@ func _receive_restored_effect_comparison(packet: PackedByteArray) -> void:
 	if message.session != context.session or message.epoch < _pause.epoch:
 		return
 	if _restored_effect_agreement == null:
+		if _can_stage_restored_effect_control() and context.player == 2 and message.kind == "offer":
+			if not _stage_restored_effect_control(packet, false):
+				_fail("conflicting_early_restored_effect_offer")
+			return
 		_fail("restored_effect_comparison_before_preparation")
 		return
 	if not _restored_effect_agreement.matches(restored_episode_effect_descriptor()):
@@ -3770,6 +3794,9 @@ func _receive_restored_effect_comparison(packet: PackedByteArray) -> void:
 
 ## Explicit persistence entry. A completed input comparison is mandatory.
 func prepare_restored_episode_effects() -> bool:
+	_poll_restored_effect_handoff()
+	if not running():
+		return false
 	var descriptor := restored_episode_effect_descriptor()
 	if descriptor.is_empty() or restored_episode_effect_comparison_receipt().is_empty():
 		return false
@@ -3778,6 +3805,12 @@ func prepare_restored_episode_effects() -> bool:
 		if not executor.begin(self, descriptor, _restored_episode_profile_path()):
 			return _fail(executor.error)
 		_restored_episode_effects = executor
+		if not _restored_effect_ready_early.is_empty():
+			var packet := _restored_effect_ready_early
+			_restored_effect_ready_early = PackedByteArray()
+			_restored_effect_ready_deadline = 0
+			_receive_restored_episode_effects(packet)
+			return running()
 	return _settle_restored_episode_effects()
 
 
@@ -3826,12 +3859,76 @@ func _receive_restored_episode_effects(packet: PackedByteArray) -> void:
 	if message.session != context.session or message.epoch < _pause.epoch:
 		return
 	if _restored_episode_effects == null:
+		if _can_stage_restored_effect_control() and message.kind == "ready":
+			var descriptor := restored_episode_effect_descriptor()
+			if (
+				descriptor.is_empty()
+				or restored_episode_effect_comparison_receipt().is_empty()
+				or message.descriptor != descriptor.digest
+			):
+				_fail("early_restored_effect_ready_mismatch")
+			elif not _stage_restored_effect_control(packet, true):
+				_fail("conflicting_early_restored_effect_ready")
+			return
 		_fail("restored_episode_effects_before_preparation")
 		return
 	if not _restored_episode_effects.receive(message):
 		_fail(_restored_episode_effects.error)
 		return
 	_settle_restored_episode_effects()
+
+
+## Session opt-in before rendering. Buffering never constructs a flow or writer.
+func enable_restored_episode_effect_handoff(source: String) -> bool:
+	if not prepare_restored_episode_ending_plan() or source != _restored_ending_plan.digest:
+		return false
+	if not _restored_effect_handoff_source.is_empty() and _restored_effect_handoff_source != source:
+		return false
+	_restored_effect_handoff_source = source
+	return true
+
+
+func _can_stage_restored_effect_control() -> bool:
+	return (
+		_restored_ending_current()
+		and _restored_effect_handoff_source == _restored_ending_plan.digest
+		and _restored_ending_pages != null
+		and not _restored_ending_pages.get("_local_done").is_empty()
+	)
+
+
+func _stage_restored_effect_control(packet: PackedByteArray, ready: bool) -> bool:
+	var sender := 3 - player_for_view()
+	var message: Dictionary = (
+		RestoredEffectReceiptWire.decode(packet, sender) if ready else RestoredEffectWire.decode(packet, sender)
+	)
+	if message.is_empty():
+		return false
+	for field in ["session", "epoch", "tick"]:
+		if message[field] != _restored_ending_plan[field]:
+			return false
+	if ready:
+		if not _restored_effect_ready_early.is_empty():
+			return _restored_effect_ready_early == packet
+		_restored_effect_ready_early = packet.duplicate()
+		_restored_effect_ready_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+	else:
+		if not _restored_effect_offer_early.is_empty():
+			return _restored_effect_offer_early == packet
+		_restored_effect_offer_early = packet.duplicate()
+		_restored_effect_offer_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+	return true
+
+
+func _poll_restored_effect_handoff() -> void:
+	if not running():
+		return
+	var now := Time.get_ticks_msec()
+	if (
+		(not _restored_effect_offer_early.is_empty() and now >= _restored_effect_offer_deadline)
+		or (not _restored_effect_ready_early.is_empty() and now >= _restored_effect_ready_deadline)
+	):
+		_fail("early_restored_effect_control_timeout")
 
 
 func _settle_restored_ending() -> bool:
