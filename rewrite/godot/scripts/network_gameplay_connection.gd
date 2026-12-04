@@ -12,6 +12,9 @@ const RestoredShop := preload("res://scripts/network_mini_game_shop.gd")
 const RestoredEnding := preload("res://scripts/network_mini_game_ending.gd")
 const RestoredEndingWire := preload("res://scripts/network_mini_game_ending_protocol.gd")
 const RestoredEffects := preload("res://scripts/network_mini_game_effects.gd")
+const RestoredEffectWire := preload("res://scripts/network_mini_game_effect_protocol.gd")
+const RestoredEffectAgreement := preload("res://scripts/network_mini_game_effect_agreement.gd")
+var _restored_effect_agreement: RefCounted
 var _restored_ending_builder: RefCounted
 var _restored_ending_plan := {}
 var _restored_ending_descriptor := {}
@@ -464,6 +467,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_effect_agreement != null and not _restored_effect_agreement.poll():
+		_fail(_restored_effect_agreement.error)
 	if running() and _restored_ending_pages != null and not _restored_ending_pages.poll(Time.get_ticks_msec()):
 		_fail(_restored_ending_pages.error)
 	if running() and not _restored_ending_early.is_empty() and Time.get_ticks_msec() >= _restored_ending_deadline:
@@ -2474,6 +2479,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredEffectWire.MAGIC.to_utf8_buffer():
+		_receive_restored_effect_comparison(packet)
+		return
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
@@ -2899,6 +2907,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_effect_agreement = null
 	_restored_ending_builder = null
 	_restored_ending_plan.clear()
 	_restored_ending_descriptor.clear()
@@ -3686,6 +3695,68 @@ func restored_episode_effect_descriptor() -> Dictionary:
 		_level_result.record(),
 		run
 	)
+
+
+## Both local ending fades and verified retained observation are prerequisites.
+func prepare_restored_episode_effect_comparison() -> bool:
+	var descriptor := restored_episode_effect_descriptor()
+	if descriptor.is_empty():
+		return _fail("changed_restored_effect_inputs") if _restored_effect_agreement != null else false
+	if _restored_effect_agreement != null:
+		return _restored_effect_agreement.matches(descriptor) or _fail("changed_restored_effect_inputs")
+	var context := _gameplay_context()
+	context.epoch = descriptor.epoch
+	context.tick = descriptor.tick
+	context["decision"] = 1
+	var agreement := RestoredEffectAgreement.new()
+	if not agreement.begin(context, descriptor):
+		return _fail(agreement.error)
+	_restored_effect_agreement = agreement
+	return true
+
+
+func propose_restored_episode_effect_comparison() -> bool:
+	if not prepare_restored_episode_effect_comparison() or not _restored_effect_agreement.offer():
+		return false
+	return _settle_restored_effect_comparison()
+
+
+func restored_episode_effect_comparison_receipt() -> Dictionary:
+	if not running() or _restored_effect_agreement == null:
+		return {}
+	if not _restored_effect_agreement.matches(restored_episode_effect_descriptor()):
+		_fail("changed_restored_effect_inputs")
+		return {}
+	return _restored_effect_agreement.receipt()
+
+
+func _settle_restored_effect_comparison() -> bool:
+	if not _restored_effect_agreement.matches(restored_episode_effect_descriptor()):
+		return _fail("changed_restored_effect_inputs")
+	if not _restored_effect_agreement.settle(_connection.transport):
+		return _fail(_restored_effect_agreement.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_effect_comparison(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredEffectWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_effect_comparison_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _restored_effect_agreement == null:
+		_fail("restored_effect_comparison_before_preparation")
+		return
+	if not _restored_effect_agreement.matches(restored_episode_effect_descriptor()):
+		_fail("changed_restored_effect_inputs")
+		return
+	if not _restored_effect_agreement.receive(packet):
+		_fail(_restored_effect_agreement.error)
+		return
+	_settle_restored_effect_comparison()
 
 
 func _settle_restored_ending() -> bool:

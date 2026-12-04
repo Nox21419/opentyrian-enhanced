@@ -7903,3 +7903,89 @@ peer comparison of these inputs, followed by reconciled per-peer effect executio
 and one-time publication before the approved original high-score flow. The
 restored ending remains held meanwhile; its previously recorded guest visual
 verification limit is unchanged.
+
+### Restored completion peer-comparison plan before implementation (2026-12-04)
+
+Completion inputs are pushed as `038f397`. Add a distinct fixed 96-byte OT2O
+domain (unused in the current scripts) for comparing independently rebuilt
+restored-effect descriptors. Reuse the existing five-message digest comparison
+state machine, with host offer and guest Ready, commit/ACK/release, strict sender,
+reserved bytes, session/epoch/terminal tick/decision, descriptor digest and final
+presentation-receipt digest. Never decode peer objects, run fields or profile data.
+
+Wrap that flow in a restored-effect-specific owner. Validate the full local
+descriptor and context at begin, retain an isolated copy, and return a separately
+typed held receipt only after all required sends. Remove the generic loader's
+next_epoch field: this comparison cannot allocate an epoch or activate a runner.
+Duplicates must be idempotent; conflicting/stale/future controls, failed sends
+and timeouts follow existing bounded comparison semantics.
+
+Add explicit gameplay-backend prepare/propose/receipt APIs. Each peer must
+explicitly prepare after its own both-finish ending receipt; incoming traffic
+must not prepare an observer, apply a route or open a screen. No early-offer
+staging is added in this increment: the later automatic effect owner must
+coordinate local preparation before offering (or separately implement a bounded
+early-message handoff). Recompute the local descriptor at preparation, message
+receive, settle and receipt access, reject/revoke changed ownership/history, poll
+only the cached timeout each frame, clear on stop/replacement, and dispatch OT2O
+before retired-input handling. Startup forwarding stays fixed-size/magic bounded.
+
+Test both locally derived descriptors and matching held receipts, full send
+barriers, guest-offer refusal, duplicate/idempotent controls, wrong context/domain/
+roles/reserved bytes, source/receipt/run mismatches, timeouts and send failures.
+Exercise production packet routing over real ENet with explicitly controlled
+descriptor fixtures (not claimed as complete observed campaign journeys), absent
+preparation, changed local descriptor and stop/disconnect revocation. Extend the
+existing real ending negative to require comparison preparation to fail when
+observation is incomplete. Run relevant ordinary comparisons, effect/observer and
+ending regressions, formatter/lint/diff checks with isolated APPDATA. This step
+does not apply profiles, publish banners/metadata, enter high scores, change
+presentation/gameplay, load native state or release the held ending.
+
+### Restored completion peer-comparison implementation (2026-12-04)
+
+Implemented the separate OT2O protocol and restored-specific comparison owner.
+The fixed 96-byte codec accepts only role-correct offer/Ready/commit/ACK/release,
+decision one, bounded context and two digests, with exact length/domain/reserved
+checks. It reuses the existing five-message comparison engine. A matching receipt
+is explicitly `restored_episode_effect_comparison`, held, bound to the complete
+descriptor and final presentation receipt, and contains no `next_epoch`.
+
+Explicit backend prepare/propose/receipt hooks require locally verified inputs;
+they never derive history or prepare in response to a packet. They revalidate
+the descriptor before receive/settle/receipt, cache only timeout polling between
+those boundaries, and permanently revoke the transaction if evidence changes or
+disappears. Stop/replacement clears it. OT2O is dispatched before retired input
+and startup forwards only exactly 96-byte controls. Automatic preparation and
+early-offer scheduling remain future owner work, as planned.
+
+Windows/Godot 4.7.2 validation, isolated APPDATA per process:
+
+- **49 executions** passed in the final comparison suite, including inherited
+  descriptor/ending/source cases (`build/restored-comparison-final-report`).
+  New cases cover every-send barriers, matching held receipts/copy isolation,
+  duplicate controls, guest offer refusal, codec/domain/context/run mismatch,
+  stale/foreign input, timeout and failed send. Three real ENet cases verify
+  startup/gameplay forwarding, explicit preparation, mid-handshake input changes,
+  completed-receipt revocation and stop/disconnect behavior. Their descriptors
+  and RUNNING authority are explicit controlled fixtures, not earned history.
+- **42 executions** passed for ordinary episode-load agreement, startup
+  connections, episode-effect executor and real-native observer regressions
+  (`build/restored-comparison-regression-report`).
+- An earlier **68-execution** run also passed the comparison and ordinary effect
+  suites before adding the final completed-receipt revocation case
+  (`build/restored-comparison-unit-report`). Counts overlap inherited cases.
+- **1 targeted original ending/ENet case** passed with comparison preparation
+  explicitly refused before valid observed history exists
+  (`build/restored-comparison-ending-report`). Its deliberately incomplete source
+  fixture stays ineligible after both fades; the comparison cannot manufacture
+  that history. Previously covered inherited cases were excluded, not skipped.
+- Formatter/linter passed for all six changed/new GDScript files; diff whitespace
+  checks passed.
+
+All above reports have zero errors, failures, skips or orphans and process exit
+zero. No Rust/native changes, profile writes, metadata/banner publication or
+frontend changes occur. The ending remains held; the next dependency is
+reconciled per-peer profile execution and receipt/publication ownership before
+high scores. No build, phone/internet or completed restored campaign is claimed.
+Changes after `038f397` remain uncommitted.

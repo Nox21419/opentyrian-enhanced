@@ -176,6 +176,16 @@ ENet gate are source-tested. Separate peer comparison, profile application and
 subsequent high-score/episode routing remain pending; no writer or new screen
 is entered by these accessors.
 
+Explicit restored completion-input peer comparison uses fixed digest-only OT2O
+controls (`network_mini_game_effect_protocol.gd`,
+`network_mini_game_effect_agreement.gd`,
+`network_mini_game_effect_agreement_test.gd`). Both peers must prepare locally;
+matching receipts stay held without next-epoch/profile/scene authority. Backend
+receive/settle/receipt boundaries revalidate the descriptor and revoke changed
+inputs; startup forwarding is size-bounded. Real ENet routing is tested with
+controlled descriptors, not an earned full campaign. Automatic preparation,
+profile effects and high-score routing remain pending.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the
