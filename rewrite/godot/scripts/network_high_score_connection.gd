@@ -48,7 +48,7 @@ func settle(transport: Node) -> bool:
 		if not flow.persisted(transaction.digest, Time.get_ticks_msec()):
 			return _fail(flow.error)
 	for message in flow.take_messages():
-		var packet := Wire.encode(message)
+		var packet := _encode_message(message)
 		if packet.is_empty() or transport.send_packet(packet) != OK:
 			return _fail("high_score_send_failed")
 	return true
@@ -57,3 +57,7 @@ func settle(transport: Node) -> bool:
 func _fail(reason: String) -> bool:
 	error = reason
 	return false
+
+
+func _encode_message(message: Dictionary) -> PackedByteArray:
+	return Wire.encode(message)

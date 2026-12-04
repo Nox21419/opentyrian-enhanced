@@ -96,7 +96,7 @@ func _sync(generation: int) -> void:
 		if not _finish_effects():
 			return
 		_scores_started = true
-		if not _connection.prepare_high_scores(_decision):
+		if not _prepare_scores():
 			_abort("high_score_preparation_failed")
 			return
 	if is_instance_valid(_view):
@@ -140,6 +140,10 @@ func _sync(generation: int) -> void:
 
 func _make_view(phase: String) -> Node:
 	return NameView.new() if phase == "name" else TableView.new()
+
+
+func _prepare_scores() -> bool:
+	return _connection.prepare_high_scores(_decision)
 
 
 func _view_completed(stage: Dictionary, identity: int, serial: int, generation: int) -> void:

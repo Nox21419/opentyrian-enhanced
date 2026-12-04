@@ -24,16 +24,39 @@ func begin(config: Dictionary, record: Dictionary, proposal: Dictionary, history
 	var ending := Ending.build(config, record, proposal, history)
 	if ending.is_empty():
 		return _fail("invalid_high_score_source")
-	source = ending.digest
-	table = 11 + (history.initial_episode - 1) * 2
-	difficulty = config.difficulty
-	mutators = config.mutators
+	return _begin_values(
+		ending.digest,
+		11 + (history.initial_episode - 1) * 2,
+		config.difficulty,
+		config.mutators,
+		[record.stats.cash, record.stats.cash2],
+		ending.effects.high_score_check,
+		rows
+	)
+
+
+## Pure shared original rule initialization; caller validates its source contract.
+func _begin_values(
+	owned_source: String,
+	owned_table: int,
+	owned_difficulty: int,
+	owned_mutators: int,
+	cash: Array,
+	eligible: bool,
+	rows: Array
+) -> bool:
+	if not source.is_empty() or not valid_rows(rows):
+		return _fail("invalid_high_score_table")
+	source = owned_source
+	table = owned_table
+	difficulty = owned_difficulty
+	mutators = owned_mutators
 	_rows = rows.duplicate(true)
 	Scores.sort_high_scores([_rows])
-	if ending.effects.high_score_check:
-		_players = [1, 0] if record.stats.cash < record.stats.cash2 else [0, 1]
+	if eligible:
+		_players = [1, 0] if cash[0] < cash[1] else [0, 1]
 		var mult := Scores.mutator_multiplier(mutators)
-		_scores = [Scores.apply_multiplier(record.stats.cash, mult), Scores.apply_multiplier(record.stats.cash2, mult)]
+		_scores = [Scores.apply_multiplier(cash[0], mult), Scores.apply_multiplier(cash[1], mult)]
 	_seek()
 	return true
 

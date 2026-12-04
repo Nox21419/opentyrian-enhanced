@@ -8187,3 +8187,115 @@ visible screen change. The next owner is restored high-score routing, followed
 by credits/reward/episode continuation; restored level loading is separate.
 The prior independent guest/physical presentation limit remains. Changes after
 `8d448d9` are uncommitted.
+
+### Restored high-score routing plan before implementation (2026-12-04)
+
+Automatic effects are pushed as `f527b63`. Reuse the already approved original
+name/table views on both phones, host enters both names and advances tables,
+host saves only its own high-score file, and both final fades precede a held
+post-score checkpoint. Preserve the approved black-frame wait after ending
+effects. No new layout, controls, credits/reward or next-episode route here.
+
+Separate restored qualification from ordinary completion validation. Extract
+only the pure shared model initialization from validated source/table/difficulty/
+mutators/two cash bit patterns/eligibility. Original begin must still validate an
+ordinary ending; a restored subclass validates the sealed rebuilt ending plan,
+saved settings/history/cash and original high-score eligibility. Convert saved
+hex cash back to the exact signed native bit pattern before the existing ranking
+and multiplier logic, matching ordinary record.stats.cash/cash2 behavior; do not
+introduce unsigned ranking rules. Keep original tie ordering, strict qualification,
+cancel shift, mutator marking and table selection from initial episode.
+
+Add narrow flow/connection initialization and encode seams so the restored path
+can retain its own plan instead of fabricating config/result/proposal inputs.
+Use separate bounded OTH2 stage controls (same primitive payload validation as
+OT2H, decision one only), original host profile writer and guest no-writer rule.
+Recheck current ending/effect publication before prepare, receive, actions and
+persistence; ordinary APIs retain their own source contract. Original detached
+views use the backend's selected owned high-score flow; a dedicated restored
+owner binds its restored source and overrides only effect/score preparation.
+
+When a slower guest receives authenticated host OPEN after its profiles finish
+but before its deferred scene starts, permit idempotent publication of that
+already-owned local effect bundle and prepare only the high-score backend. Do
+not create a view or mark it Ready from a packet. Both original view Ready gates
+still precede host commits. Reject other premature controls and changed sources.
+Poll existing stage deadlines, clear on stop/replacement and bound startup routing
+to OTH2's existing maximum size. Preserve profile conflicts and no duplicate saves.
+
+Session dispatch after the local effect checkpoint must be deferred and guarded
+by backend/source/ending-scene/generation/current scene. Release the ending owner
+only at the guarded original high-score replacement, track its new owner and
+both-finish checkpoint separately from ordinary episode progression, and preserve
+focus/disconnect/Back cleanup. Existing endpoint tests explicitly hold this new
+route at their prior boundary. Source/profile failure must not open the screen.
+
+Test pure original-rule equivalence including high-bit cash, eligibility, rows,
+ties/mutators/cancel; separate wire/context/host-only writes; real ENet names,
+tables, slow guest preparation and both final fades using real original owners
+with clearly controlled ending authority and isolated files. Include changed
+effects/source, duplicate controls, profile conflict, stale deferred work and
+cleanup; ordinary model/flow/connection/owner and startup regressions, lint/diff.
+Do not claim earned full restored campaign, APK or two-phone/internet proof.
+
+### Restored high-score routing implementation evidence (2026-12-04)
+
+Implemented dedicated restored qualification, flow, connection and original
+screen owner, with separate OTH2 controls and a guarded deferred session route
+after effect publication. The original name/table renderers and host-only score
+writer are reused. Shared pure initialization and narrow flow/encode/prepare
+seams retain ordinary validation defaults; no ordinary result is fabricated.
+Restored inputs bind the rebuilt sealed plan, saved settings/cash/history and
+eligibility. Context must match its session/epoch/terminal tick and decision one.
+
+Saved hex cash is reversed into native byte order and decoded as signed 64-bit
+bits before the unchanged player ordering, multiplier/zero clamp, tie/strict
+qualification, cancel shift and mutator-name rules. The initial hex_to_int
+implementation failed high-bit tests because Godot rejects out-of-range positive
+signed parsing; the bit decode fixes this without changing ordinary arithmetic.
+The parity fixture now uses matching difficulty, so its saved rows compare too.
+
+Backend preparation, receive, input actions and persistence revalidate current
+effect publication and ending ownership. UI snapshots check cached source identity
+without hashing content every render frame; snapshots grant no write authority.
+A slower guest may publish only its already-completed owned effect bundle and
+prepare its backend on authenticated initial OPEN, while view creation and Ready
+remain local. Only the host binds a profile. Both names, tables and final fades
+are coordinated through the existing stage barriers. Failures and scene cleanup
+are deferred/guarded by backend, owner and progression identity. The resulting
+shared high-score checkpoint stays held, separate from ordinary episode routing.
+
+Windows/Godot 4.7.2 checks, isolated APPDATA/profile/score files:
+
+- **52 executions** passed for ordinary high-score model/flow/owner and startup
+  connection regressions (`build/restored-scores-pure-report`).
+- **78 executions** passed for restored high scores plus original name/table
+  view checks (`build/restored-scores-complete-report`), including inherited
+  mini-game/effect/source coverage. The production restored scene owner and
+  deferred session scheduler use real original views and real ENet/files with
+  clearly controlled ending/history contracts. Host name submission waits for
+  the delayed guest view before writing; guest submit is refused, guest has no
+  writer/file, both names save to the host's correct table, and the last guest
+  table fade blocks both final checkpoints. The test initially watched the
+  first table fade; it now deliberately holds the second table's final fade.
+  Pure comparison covers high-bit/positive/tied cash, mutators, cancel and
+  duplicate submissions against ordinary rules. Rehashed eligibility, wire/
+  context mismatch, pre-effect OPEN, changed source and external profile conflict
+  cannot authorize a score write.
+- **70 executions** passed in the final restored suite after adding deferred
+  backend/owner/generation/current-scene replacement negatives
+  (`build/restored-scores-verified-report`). Counts overlap the earlier run.
+- **1 targeted live ordinary connection regression** passed on the final source
+  (`build/restored-scores-ordinary-report`): host names/persistence still wait
+  for the guest and preserve other tables. Other inherited tests were excluded,
+  not skipped; this is distinct from the earlier stopped broad run.
+- Formatter/linter passed for all 14 changed/new GDScript files and diff
+  whitespace checks passed.
+
+Listed completed reports have zero errors, failures, skips and orphans and exit
+zero. An earlier broad ordinary connection run was stopped while correcting the
+new high-bit conversion; it is not counted as a completed suite. No Rust/native
+or gameplay/RNG change, new artwork or phone/internet/package handover. The
+original-renderer checks do not establish independent guest-phone visuals.
+Credits/reward/next-episode ownership is the next restored route; native level
+loading remains separate. Changes after `f527b63` remain uncommitted.

@@ -207,6 +207,19 @@ effect checkpoint. Source/scene/backend/generation, timeout and focus cleanup
 are tested with controlled ending contracts and real ENet/files. High-score
 routing remains pending; the approved black ending frame stays on screen.
 
+Restored high scores now have separate source/model/flow/connection/owner routing
+and bounded OTH2 controls (`network_mini_game_high_scores.gd`,
+`network_mini_game_high_score_flow.gd`,
+`network_mini_game_high_score_connection.gd`,
+`network_mini_game_high_score_wire.gd`,
+`network_mini_game_high_score_owner.gd`, `network_mini_game_high_score_test.gd`).
+After published effects the session opens original shared name/table views; host
+enters both names and saves locally, guest never creates a score writer. Both
+final fades lead to a separate held checkpoint. Tests cover signed cash bits,
+original ranking/cancel/mutators, late guest setup, profile conflict, premature
+OPEN and guarded scene replacement with controlled ending authority and real
+ENet/files. Credits/reward/next-episode routing remains pending for this source.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

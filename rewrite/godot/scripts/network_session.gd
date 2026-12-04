@@ -17,6 +17,10 @@ var _restored_shop_choice := {}
 var _mini_return_route_queued := false
 const RESTORED_ENDING_SCENE := "res://scenes/network_mini_game_ending_owner.tscn"
 const RestoredEffectHandoff := preload("res://scripts/network_mini_game_effect_handoff.gd")
+const RESTORED_HIGH_SCORE_SCENE := "res://scenes/network_mini_game_high_score_owner.tscn"
+var _restored_high_score_scene: Node
+var _restored_high_score_queued := false
+var _restored_high_score_checkpoint := {}
 var _restored_effect_handoff: RefCounted
 var _restored_effect_queued := false
 var _restored_effect_checkpoint := {}
@@ -67,6 +71,8 @@ enum Progress {
 	RESTORED_ENDING,
 	RESTORED_ENDING_WAIT,
 	RESTORED_EFFECTS_WAIT,
+	RESTORED_HIGH_SCORES,
+	RESTORED_HIGH_SCORES_WAIT,
 }
 
 var lobby := Lobby.new()
@@ -227,6 +233,11 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	if is_instance_valid(_restored_high_score_scene):
+		_restored_high_score_scene.release()
+	_restored_high_score_scene = null
+	_restored_high_score_queued = false
+	_restored_high_score_checkpoint.clear()
 	_restored_effect_handoff = null
 	_restored_effect_queued = false
 	_restored_effect_checkpoint.clear()
@@ -453,6 +464,8 @@ func _process(_delta: float) -> void:
 				_end_progress("restored_shop_disconnected")
 			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif is_instance_valid(_restored_high_score_scene):
+			_drive_restored_high_scores()
 		elif is_instance_valid(_restored_ending_scene):
 			_drive_restored_ending()
 		elif not _restored_shop_menu.is_empty():
@@ -1598,6 +1611,7 @@ func _drive_restored_ending() -> void:
 		_end_progress("restored_ending_source_changed")
 	else:
 		_queue_restored_effect_handoff()
+		_queue_restored_high_scores()
 
 
 func _queue_restored_effect_handoff() -> void:
@@ -1650,6 +1664,103 @@ func restored_episode_effect_checkpoint() -> Dictionary:
 	):
 		return {}
 	return _restored_effect_checkpoint.duplicate(true)
+
+
+func _queue_restored_high_scores() -> void:
+	if (
+		_restored_high_score_queued
+		or is_instance_valid(_restored_high_score_scene)
+		or _restored_effect_checkpoint.is_empty()
+	):
+		return
+	_restored_high_score_queued = true
+	_open_restored_high_scores.call_deferred(
+		backend.get_instance_id(), _restored_ending_scene.get_instance_id(), _progress_generation
+	)
+
+
+func _open_restored_high_scores(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_high_score_queued = false
+	if (
+		_stopping
+		or not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or not is_instance_valid(_restored_ending_scene)
+		or _restored_ending_scene.get_instance_id() != owner
+		or current_scene.call() != _restored_ending_scene
+		or restored_episode_effect_checkpoint().is_empty()
+	):
+		return
+	_release_restored_ending()
+	_progress_generation += 1
+	_progress = Progress.RESTORED_HIGH_SCORES
+	if scene_change.call(RESTORED_HIGH_SCORE_SCENE, _prepare_restored_high_score_owner) == null:
+		_end_progress("restored_high_score_scene_failed")
+
+
+func _prepare_restored_high_score_owner(scene: Node) -> bool:
+	if not scene.bind(backend, 1):
+		return false
+	_restored_high_score_scene = scene
+	scene.completed.connect(_restored_high_scores_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_restored_high_score_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _restored_high_scores_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_restored_high_score_scene)
+		or _restored_high_score_scene.get_instance_id() != owner
+	):
+		return
+	if not backend.high_scores_complete():
+		_restored_high_score_failed("restored_high_score_receipt_missing", owner, generation)
+		return
+	var checkpoint := {"ending": _restored_ending_source, "stage": backend.high_scores_for_view(), "held": true}
+	checkpoint["digest"] = StoryData.digest(checkpoint)
+	_restored_high_score_checkpoint = checkpoint
+	_progress = Progress.RESTORED_HIGH_SCORES_WAIT
+	last_player_exit = "restored_episode_high_scores_agreed"
+	changed.emit()
+
+
+func _restored_high_score_failed(reason: String, owner: int, generation: int) -> void:
+	_end_restored_high_scores.call_deferred(reason, owner, generation)
+
+
+func _end_restored_high_scores(reason: String, owner: int, generation: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_restored_high_score_scene)
+		and _restored_high_score_scene.get_instance_id() == owner
+	):
+		_end_progress(reason)
+
+
+func _drive_restored_high_scores() -> void:
+	if current_scene.call() != _restored_high_score_scene:
+		_end_progress("restored_high_score_scene_replaced")
+	elif backend.restored_episode_ending_plan().get("digest") != _restored_ending_source:
+		_end_progress("restored_high_score_source_changed")
+
+
+func restored_episode_high_score_checkpoint() -> Dictionary:
+	if (
+		not is_instance_valid(backend)
+		or not backend.running()
+		or not backend.high_scores_complete()
+		or _restored_high_score_checkpoint.is_empty()
+	):
+		return {}
+	return (
+		_restored_high_score_checkpoint.duplicate(true)
+		if backend.high_scores_for_view() == _restored_high_score_checkpoint.stage
+		else {}
+	)
 
 
 func restored_episode_ending_checkpoint() -> Dictionary:

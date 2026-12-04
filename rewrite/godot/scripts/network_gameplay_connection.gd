@@ -16,6 +16,10 @@ const RestoredEffectWire := preload("res://scripts/network_mini_game_effect_prot
 const RestoredEffectAgreement := preload("res://scripts/network_mini_game_effect_agreement.gd")
 const RestoredEffectExecutor := preload("res://scripts/network_mini_game_effect_executor.gd")
 const RestoredEffectReceiptWire := preload("res://scripts/network_mini_game_effect_receipt_wire.gd")
+const RestoredHighScoreConnection := preload("res://scripts/network_mini_game_high_score_connection.gd")
+const RestoredHighScoreWire := preload("res://scripts/network_mini_game_high_score_wire.gd")
+var _restored_high_scores: RefCounted
+var _restored_high_score_source := ""
 var _restored_episode_effects: RefCounted
 var _restored_effect_handoff_source := ""
 var _restored_effect_offer_early := PackedByteArray()
@@ -475,6 +479,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_high_scores != null and not _restored_high_scores.flow.poll(Time.get_ticks_msec()):
+		_fail(_restored_high_scores.flow.error)
 	_poll_restored_effect_handoff()
 	if running() and _restored_episode_effects != null and not _restored_episode_effects.poll():
 		_fail(_restored_episode_effects.error)
@@ -759,14 +765,25 @@ func prepare_high_scores(sequence: int) -> bool:
 
 
 func high_scores_for_view() -> Dictionary:
+	if _restored_high_scores != null:
+		# Presentation snapshot only; actions/receive/persistence revalidate fully.
+		return (
+			_restored_high_scores.flow.snapshot()
+			if running() and _restored_ending_current() and _restored_high_score_source == _restored_ending_plan.digest
+			else {}
+		)
 	return _high_scores.flow.snapshot() if running() and _high_scores.flow != null else {}
 
 
 func high_scores_complete() -> bool:
+	if _restored_high_scores != null:
+		return _restored_high_score_context() and _restored_high_scores.flow.complete()
 	return running() and _high_scores.flow != null and _high_scores.flow.complete()
 
 
 func high_score_action(action: String, serial: int, name := "", cancel := false) -> bool:
+	if _restored_high_scores != null:
+		return _restored_high_score_action(action, serial, name, cancel)
 	if (
 		_high_scores.flow == null
 		or _high_scores.flow.snapshot().is_empty()
@@ -2490,6 +2507,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredHighScoreWire.MAGIC.to_utf8_buffer():
+		_receive_restored_high_scores(packet)
+		return
 	if packet.slice(0, 4) == RestoredEffectReceiptWire.MAGIC.to_utf8_buffer():
 		_receive_restored_episode_effects(packet)
 		return
@@ -2921,6 +2941,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_high_scores = null
+	_restored_high_score_source = ""
 	_restored_effect_handoff_source = ""
 	_restored_effect_offer_early = PackedByteArray()
 	_restored_effect_offer_deadline = 0
@@ -3929,6 +3951,106 @@ func _poll_restored_effect_handoff() -> void:
 		or (not _restored_effect_ready_early.is_empty() and now >= _restored_effect_ready_deadline)
 	):
 		_fail("early_restored_effect_control_timeout")
+
+
+func _restored_high_score_context() -> bool:
+	return (
+		running()
+		and restored_episode_effects_published()
+		and prepare_restored_episode_ending_plan()
+		and (_restored_high_score_source.is_empty() or _restored_high_score_source == _restored_ending_plan.digest)
+	)
+
+
+func _restored_high_score_path() -> String:
+	return preload("res://scripts/high_scores.gd").SCORES_PATH
+
+
+func prepare_restored_high_scores() -> bool:
+	if not _restored_high_score_context():
+		return false
+	var context := _gameplay_context()
+	context.epoch = _restored_ending_plan.epoch
+	context["tick"] = _restored_ending_plan.tick
+	context["decision"] = 1
+	if _restored_high_scores == null:
+		_restored_high_scores = RestoredHighScoreConnection.new()
+	if not _restored_high_scores.begin_restored(context, _restored_ending_plan, _restored_high_score_path()):
+		return _fail(_restored_high_scores.error)
+	_restored_high_score_source = _restored_ending_plan.digest
+	return _settle_restored_high_scores()
+
+
+func _settle_restored_high_scores() -> bool:
+	if not _restored_high_score_context():
+		return _fail("restored_high_score_source_changed")
+	if not _restored_high_scores.settle(_connection.transport):
+		return _fail(_restored_high_scores.error)
+	changed.emit()
+	return running()
+
+
+func _restored_high_score_action(action: String, serial: int, name: String, cancel: bool) -> bool:
+	if not _restored_high_score_context():
+		return false
+	var flow: RefCounted = _restored_high_scores.flow
+	var stage: Dictionary = flow.snapshot()
+	if stage.is_empty() or serial != stage.serial:
+		return false
+	var now := Time.get_ticks_msec()
+	var accepted := false
+	match action:
+		"ready":
+			accepted = flow.ready(serial, now)
+		"edit":
+			accepted = flow.edit(name)
+		"submit":
+			accepted = flow.submit(name, cancel, now)
+		"advance":
+			accepted = flow.advance(serial, now)
+		"finish":
+			accepted = flow.finish(now)
+	if not flow.error.is_empty():
+		return _fail(flow.error)
+	return _settle_restored_high_scores() if accepted else false
+
+
+func _receive_restored_high_scores(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredHighScoreWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_high_score_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if (
+		context.player == 2
+		and message.kind == "open"
+		and message.serial == 1
+		and not restored_episode_effects_published()
+		and restored_episode_effects_complete()
+	):
+		var receipt := restored_episode_effect_receipt()
+		if not publish_restored_episode_effects(receipt.get("descriptor", "")):
+			_fail("restored_high_score_effect_publication_failed")
+			return
+	if (
+		not _restored_high_score_context()
+		or message.epoch != _restored_ending_plan.epoch
+		or message.tick != _restored_ending_plan.tick
+	):
+		_fail("restored_high_score_context_mismatch")
+		return
+	if _restored_high_scores == null:
+		if message.kind != "open" or context.player != 2 or message.serial != 1:
+			_fail("restored_high_score_before_preparation")
+			return
+		if not prepare_restored_high_scores():
+			return
+	if not _restored_high_scores.receive(message):
+		_fail(_restored_high_scores.error)
+		return
+	_settle_restored_high_scores()
 
 
 func _settle_restored_ending() -> bool:

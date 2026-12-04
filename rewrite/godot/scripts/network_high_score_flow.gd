@@ -36,6 +36,10 @@ func configure(
 	rows: Array,
 	now: int
 ) -> bool:
+	return _configure(context, [config, record, proposal, history], rows, now)
+
+
+func _configure(context: Dictionary, inputs: Array, rows: Array, now: int) -> bool:
 	if (
 		not _context.is_empty()
 		or context.size() != 5
@@ -47,7 +51,7 @@ func configure(
 	):
 		return _fail("invalid_high_score_context")
 	_context = context.duplicate()
-	_inputs = [config.duplicate(true), record.duplicate(true), proposal.duplicate(true), history.duplicate(true)]
+	_inputs = inputs.duplicate(true)
 	_deadline = now + RENDER_MS
 	if context.player == 1:
 		if not _begin_rows(rows, now):
@@ -147,7 +151,7 @@ func complete() -> bool:
 
 
 func receive(message: Dictionary, now: int) -> bool:
-	if not poll(now) or not Wire.valid(message) or _context.is_empty() or message.player != 3 - _context.player:
+	if not poll(now) or not _message_valid(message) or _context.is_empty() or message.player != 3 - _context.player:
 		return _fail("invalid_high_score_message")
 	if message.session != _context.session or message.epoch < _context.epoch:
 		return true
@@ -279,3 +283,7 @@ func _fail(reason: String) -> bool:
 	error = reason
 	_outbox.clear()
 	return false
+
+
+func _message_valid(message: Dictionary) -> bool:
+	return Wire.valid(message)

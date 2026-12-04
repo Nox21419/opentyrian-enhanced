@@ -68,6 +68,11 @@ class AutomaticSession:
 	var test_current: Node
 	var hold_handoff := false
 	var hold_effects := false
+	var hold_high_scores := true
+
+	func _queue_restored_high_scores() -> void:
+		if not hold_high_scores:
+			super._queue_restored_high_scores()
 
 	func _process(_delta: float) -> void:
 		if continuing and is_instance_valid(backend) and backend.running():
