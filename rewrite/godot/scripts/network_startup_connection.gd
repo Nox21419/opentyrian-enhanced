@@ -140,6 +140,7 @@ func _receive_packet(packet: PackedByteArray) -> void:
 					packet.slice(0, 4)
 					in [
 						"OTE1".to_utf8_buffer(),
+						"OTE2".to_utf8_buffer(),
 						"OT2R".to_utf8_buffer(),
 						"OT2S".to_utf8_buffer(),
 						"OT2L".to_utf8_buffer(),

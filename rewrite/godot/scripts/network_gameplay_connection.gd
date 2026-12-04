@@ -14,6 +14,9 @@ const RestoredEndingWire := preload("res://scripts/network_mini_game_ending_prot
 const RestoredEffects := preload("res://scripts/network_mini_game_effects.gd")
 const RestoredEffectWire := preload("res://scripts/network_mini_game_effect_protocol.gd")
 const RestoredEffectAgreement := preload("res://scripts/network_mini_game_effect_agreement.gd")
+const RestoredEffectExecutor := preload("res://scripts/network_mini_game_effect_executor.gd")
+const RestoredEffectReceiptWire := preload("res://scripts/network_mini_game_effect_receipt_wire.gd")
+var _restored_episode_effects: RefCounted
 var _restored_effect_agreement: RefCounted
 var _restored_ending_builder: RefCounted
 var _restored_ending_plan := {}
@@ -467,6 +470,8 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	if running() and _restored_episode_effects != null and not _restored_episode_effects.poll():
+		_fail(_restored_episode_effects.error)
 	if running() and _restored_effect_agreement != null and not _restored_effect_agreement.poll():
 		_fail(_restored_effect_agreement.error)
 	if running() and _restored_ending_pages != null and not _restored_ending_pages.poll(Time.get_ticks_msec()):
@@ -2479,6 +2484,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if not running():
 		_fail("input_before_start")
 		return
+	if packet.slice(0, 4) == RestoredEffectReceiptWire.MAGIC.to_utf8_buffer():
+		_receive_restored_episode_effects(packet)
+		return
 	if packet.slice(0, 4) == RestoredEffectWire.MAGIC.to_utf8_buffer():
 		_receive_restored_effect_comparison(packet)
 		return
@@ -2907,6 +2915,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_restored_episode_effects = null
 	_restored_effect_agreement = null
 	_restored_ending_builder = null
 	_restored_ending_plan.clear()
@@ -3757,6 +3766,72 @@ func _receive_restored_effect_comparison(packet: PackedByteArray) -> void:
 		_fail(_restored_effect_agreement.error)
 		return
 	_settle_restored_effect_comparison()
+
+
+## Explicit persistence entry. A completed input comparison is mandatory.
+func prepare_restored_episode_effects() -> bool:
+	var descriptor := restored_episode_effect_descriptor()
+	if descriptor.is_empty() or restored_episode_effect_comparison_receipt().is_empty():
+		return false
+	if _restored_episode_effects == null:
+		var executor := RestoredEffectExecutor.new()
+		if not executor.begin(self, descriptor, _restored_episode_profile_path()):
+			return _fail(executor.error)
+		_restored_episode_effects = executor
+	return _settle_restored_episode_effects()
+
+
+func _restored_episode_profile_path() -> String:
+	return Game.ach_dat_path()
+
+
+func restored_episode_effects_complete() -> bool:
+	return running() and _restored_episode_effects != null and _restored_episode_effects.complete()
+
+
+func restored_episode_effect_receipt() -> Dictionary:
+	return _restored_episode_effects.receipt() if restored_episode_effects_complete() else {}
+
+
+func claim_restored_episode_banners(source: String) -> PackedInt32Array:
+	return (
+		_restored_episode_effects.claim_banners(source) if restored_episode_effects_complete() else PackedInt32Array()
+	)
+
+
+func publish_restored_episode_effects(source: String) -> bool:
+	return restored_episode_effects_complete() and _restored_episode_effects.publish(source, _apply_episode_metadata)
+
+
+func restored_episode_effects_published() -> bool:
+	return running() and _restored_episode_effects != null and _restored_episode_effects.published()
+
+
+func _settle_restored_episode_effects() -> bool:
+	var executor: RefCounted = _restored_episode_effects
+	if executor == null:
+		return false
+	if not executor.settle(_connection.transport):
+		return _fail(executor.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_episode_effects(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredEffectReceiptWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_episode_effect_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _restored_episode_effects == null:
+		_fail("restored_episode_effects_before_preparation")
+		return
+	if not _restored_episode_effects.receive(message):
+		_fail(_restored_episode_effects.error)
+		return
+	_settle_restored_episode_effects()
 
 
 func _settle_restored_ending() -> bool:

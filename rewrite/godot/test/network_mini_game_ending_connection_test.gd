@@ -142,6 +142,8 @@ func test_restored_original_ending_agrees_saved_scores_waits_for_guest_entry_and
 		assert_dict(peers[i].restored_episode_effect_descriptor()).is_empty()
 		assert_bool(peers[i].prepare_restored_episode_effect_comparison()).is_false()
 		assert_dict(peers[i].restored_episode_effect_comparison_receipt()).is_empty()
+		assert_bool(peers[i].prepare_restored_episode_effects()).is_false()
+		assert_dict(peers[i].restored_episode_effect_receipt()).is_empty()
 	# Copy isolation and original guest Back cleanup at the held finish.
 	checkpoint.plan.cash[0] = "0000000000000000"
 	assert_dict(drivers[0].restored_episode_ending_checkpoint()).is_equal(

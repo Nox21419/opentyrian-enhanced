@@ -7989,3 +7989,98 @@ frontend changes occur. The ending remains held; the next dependency is
 reconciled per-peer profile execution and receipt/publication ownership before
 high scores. No build, phone/internet or completed restored campaign is claimed.
 Changes after `038f397` remain uncommitted.
+
+### Restored profile-effect execution plan before implementation (2026-12-04)
+
+Input comparison is pushed as `89969e3`. Add explicit backend-owned restored
+profile execution only after the current OT2O held comparison matches the exact
+locally verified descriptor. Reuse the maintained reconciled native profile
+transaction and existing receipt/application/publication logic with narrow
+virtual validation/flow/codec/owner seams. Ordinary defaults must retain their
+strict ordinary descriptor and OTE1 behavior. A restored subclass validates its
+own descriptor/comparison and uses a separate OTE2 fixed 96-byte Ready/applied/ACK
+domain; do not manufacture an ordinary result or reinterpret the mini-game tick
+as observed campaign history. No Rust/gameplay changes.
+
+Require both peers' explicit preparation and Ready before writing each peer's
+local profile. Revalidate current descriptor and held comparison at begin,
+receive and immediately before commit, then verify the committed profile before
+receipt/banner access. Preserve existing conflict/corrupt-file/cache-origin and
+generation guards, unsaved local progress and unrelated profile bytes. Peer
+profile contents and unlocked IDs may differ: transmit only descriptor/receipt
+digests, require both applied receipts and ACKs and successful outgoing sends,
+and do not expose completion on write/send failure. A local atomic write can
+precede peer failure; it is not a distributed rollback. Duplicate controls must
+not repeat writes or banner claims. Replaying a later transaction against already
+unlocked awards must preserve bytes and produce no duplicate newly unlocked IDs.
+
+Add backend prepare/complete/receipt/claim/publish/published APIs scoped to the
+restored owner, separate packet dispatch/startup forwarding, cached timeout
+polling and stop/replacement cleanup. Publication uses the existing session-owned
+Completed metadata and indexed pending-banner bundle after both profiles agree;
+do not play visible banners or open high scores here. Callback rejection retains
+the owned bundle for retry without consuming it twice. Incoming OTE2 controls
+must not initialize a writer when local preparation/comparison is absent.
+Automatic slow-peer preparation/handoff remains a later orchestration step.
+
+Test real isolated profile writes and asymmetric receipts over ENet with controlled
+descriptor fixtures; initial Ready and final ACK/send barriers; idempotence and
+one-time publication; source/comparison loss before commit and after completion;
+corrupt/changed profile, write/send failures and unsaved-cache reconciliation;
+codec/domain/context rejection, ordinary executor/flow regressions and incomplete
+real-ending history rejection. Isolate all test paths/APPDATA and reset test cache
+ownership; do not touch normal player files. Run format/lint/diff and relevant
+native-profile/observer suites. No frontend, high-score/credits/reward/episode
+entry or restored level loading is part of this increment.
+
+### Restored profile-effect execution evidence (2026-12-04)
+
+Implemented explicit restored profile execution with separate OTE2 Ready/applied/
+ACK controls and full restored descriptor/OT2O comparison ownership. Narrow
+virtual descriptor/message/flow/encode seams reuse the ordinary receipt barrier
+and reconciled writer; ordinary defaults still validate only their original
+descriptor/channel. The restored executor captures the exact held comparison,
+rechecks source/comparison at receive and immediately before commit, verifies
+the resulting disk receipt, and exposes per-peer completion only after both
+applied receipts, ACKs and outgoing sends. Stop/replacement releases its owner.
+
+Backend APIs now prepare, inspect completion/receipt, claim banners and publish
+Completed metadata plus session-owned indexed pending notifications exactly once.
+Publication rejection retains the original owned bundle for retry. The APIs do
+not play banners or enter high scores; ordinary notification playback remains
+held until later original-screen/flight ownership. Packet arrival cannot prepare
+a writer, and missing input comparison or incomplete observed history blocks
+entry. The default profile path is the existing Game.ach_dat_path; tests override
+only that path with absolute isolated targets.
+
+Validation on Windows/Godot 4.7.2 with isolated APPDATA:
+
+- **99 executions** passed across restored executor/comparison/input/ending
+  cases, ordinary executor/receipt cases and native profile reconciliation
+  (`build/restored-profile-unit-report`). This includes real files and real ENet,
+  corrupted/changed files, write failure, failed sends before/after commit,
+  pre-commit ownership loss, no writes before both Ready, unsaved local unlocks/
+  counters surviving the ordinary save path and callback retry/one-time claims.
+- **65 executions** passed in the final restored executor, real-native observer
+  and startup-connection run (`build/restored-profile-final-report`). Added
+  rehashed wrong comparison and post-completion comparison-loss negatives. The
+  real ENet profile test seeds only the guest's profile: source hashes/newly
+  unlocked IDs differ, both receipts agree at the barrier, and replay preserves
+  the guest's bytes with no duplicate unlocks. It checks original Completed names,
+  unchanged Game.ach_pending, session notification ownership and stop revocation.
+  Run history/RUNNING authority are controlled descriptor fixtures; actual
+  transports, comparison receipts, profile writes and cache behavior are real.
+- **1 targeted original ending/ENet case** passed with restored profile
+  preparation explicitly refused for its incomplete observed-history fixture,
+  even after both final fades (`build/restored-profile-ending-report`). Previously
+  covered inherited cases were excluded from this targeted run, not skipped.
+- Formatter/linter passed for all nine changed/new GDScript files, and diff
+  whitespace checks passed.
+
+All listed cases had zero errors, failures, skips or orphans and processes exited
+zero. Counts overlap inherited coverage; they are not unique earned journeys.
+No native/Rust code, simulation/RNG behavior or visible frontend changed.
+Automatic slow-peer preparation and the ending-to-effects/high-score handoff
+remain the next owner work. A local commit before peer failure can remain on
+disk; no distributed rollback is claimed. Normal player files and APK/physical
+phones/internet were not used. Changes after `89969e3` remain uncommitted.

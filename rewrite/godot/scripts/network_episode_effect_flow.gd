@@ -18,7 +18,7 @@ var _outbox: Array[Dictionary] = []
 
 
 func configure(descriptor: Dictionary, player: int, now: int) -> bool:
-	if not _descriptor.is_empty() or not Model.valid(descriptor) or player not in [1, 2] or now < 0:
+	if not _descriptor.is_empty() or not _descriptor_valid(descriptor) or player not in [1, 2] or now < 0:
 		return _fail("invalid_episode_effect_context")
 	_descriptor = descriptor.duplicate(true)
 	_player = player
@@ -47,7 +47,7 @@ func applied(receipt: Dictionary, now: int) -> bool:
 func receive(message: Dictionary, now: int) -> bool:
 	if not poll(now):
 		return false
-	if not Wire.valid(message) or message.player != 3 - _player:
+	if not _message_valid(message) or message.player != 3 - _player:
 		return _fail("invalid_episode_effect_sender")
 	for field in ["session", "epoch", "tick", "decision"]:
 		if message[field] != _descriptor[field]:
@@ -127,3 +127,11 @@ func _valid_receipt(receipt: Dictionary) -> bool:
 func _fail(reason: String) -> bool:
 	error = reason
 	return false
+
+
+func _descriptor_valid(descriptor: Dictionary) -> bool:
+	return Model.valid(descriptor)
+
+
+func _message_valid(message: Dictionary) -> bool:
+	return Wire.valid(message)

@@ -186,6 +186,17 @@ inputs; startup forwarding is size-bounded. Real ENet routing is tested with
 controlled descriptors, not an earned full campaign. Automatic preparation,
 profile effects and high-score routing remain pending.
 
+Explicit restored profile effects now reuse the reconciled native writer through
+the ordinary executor/flow's narrow validation/codec seams, with OTE2 receipts
+and a restored comparison/owner contract (`network_mini_game_effect_executor.gd`,
+`network_mini_game_effect_receipts.gd`,
+`network_mini_game_effect_receipt_wire.gd`,
+`network_mini_game_effect_executor_test.gd`). Both Ready signals precede local
+atomic writes; applied receipts/ACKs precede one-time metadata/banner publication.
+Real isolated profile/cache and ENet tests use controlled run descriptors, not
+earned campaign history. Automatic preparation/handoff, high scores and later
+episode routes remain pending; no visible banner is played by these APIs.
+
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
 parity, UI regressions, mod checks, locale checks or robustness tests from the

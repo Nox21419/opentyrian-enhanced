@@ -22,7 +22,7 @@ func begin(connection: Node, descriptor: Dictionary, path: String) -> bool:
 	if (
 		_owner != null
 		or not is_instance_valid(connection)
-		or not Model.valid(descriptor)
+		or not _descriptor_valid(descriptor)
 		or not path.is_absolute_path()
 	):
 		return _fail("invalid_episode_effect_owner")
@@ -32,7 +32,7 @@ func begin(connection: Node, descriptor: Dictionary, path: String) -> bool:
 	_path = path
 	if not _live():
 		return _fail("changed_episode_effect_owner")
-	flow = Flow.new()
+	flow = _create_flow()
 	return flow.configure(_descriptor, _player, Time.get_ticks_msec()) or _fail(flow.error)
 
 
@@ -138,7 +138,7 @@ func _send(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("episode_effect_send_failed")
 	for message in flow.take_messages():
-		if transport.send_packet(Wire.encode(message)) != OK:
+		if transport.send_packet(_encode_message(message)) != OK:
 			return _fail("episode_effect_send_failed")
 	return true
 
@@ -146,3 +146,15 @@ func _send(transport: Node) -> bool:
 func _fail(reason: String) -> bool:
 	error = reason
 	return false
+
+
+func _descriptor_valid(descriptor: Dictionary) -> bool:
+	return Model.valid(descriptor)
+
+
+func _create_flow() -> RefCounted:
+	return Flow.new()
+
+
+func _encode_message(message: Dictionary) -> PackedByteArray:
+	return Wire.encode(message)
