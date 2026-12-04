@@ -6,6 +6,8 @@ const Config := preload("res://scripts/network_configuration.gd")
 const Data := preload("res://scripts/network_story_script.gd")
 const TIMEOUT_MS := 30000
 var error := ""
+var _wire: Script = Wire
+
 var _context := {}
 var _choice := {}
 var _deadline := 0
@@ -16,6 +18,10 @@ var _ack_sent := false
 var _committed := false
 var _flushed := false
 var _outbox: Array[Dictionary] = []
+
+
+func _init(wire: Script = Wire) -> void:
+	_wire = wire
 
 
 func begin(context: Dictionary, choice: Dictionary) -> bool:
@@ -61,7 +67,7 @@ func propose() -> bool:
 func receive(packet: PackedByteArray) -> bool:
 	if not poll():
 		return false
-	var message := Wire.decode(packet, 3 - _context.player)
+	var message: Dictionary = _wire.decode(packet, 3 - _context.player)
 	if message.is_empty():
 		return _fail("invalid_episode_shop_packet")
 	if message.session != _context.session or message.epoch < _context.epoch:
@@ -97,7 +103,7 @@ func settle(transport: Node) -> bool:
 	if not is_instance_valid(transport):
 		return _fail("episode_shop_send_failed")
 	for message in _outbox:
-		var packet := Wire.encode(message)
+		var packet: PackedByteArray = _wire.encode(message)
 		if packet.is_empty() or transport.send_packet(packet) != OK:
 			return _fail("episode_shop_send_failed")
 		if message.kind == "offer":

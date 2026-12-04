@@ -32,6 +32,9 @@ const RESTORED_ENTRY_STORY_SCENE := "res://scenes/network_mini_game_entry_story_
 var _restored_entry_queued := false
 var _restored_entry_story_scene: Node
 var _restored_entry_checkpoint := {}
+var _restored_episode_shop_menu := {}
+var _restored_episode_shop_choice := {}
+var _restored_episode_shop_queued := false
 var _restored_high_score_scene: Node
 var _restored_high_score_queued := false
 var _restored_high_score_checkpoint := {}
@@ -249,6 +252,9 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	_restored_episode_shop_menu.clear()
+	_restored_episode_shop_choice.clear()
+	_restored_episode_shop_queued = false
 	if is_instance_valid(_restored_entry_story_scene):
 		_restored_entry_story_scene.release()
 	_restored_entry_story_scene = null
@@ -496,6 +502,8 @@ func _process(_delta: float) -> void:
 				_end_progress("restored_shop_disconnected")
 			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif not _restored_episode_shop_menu.is_empty():
+			_drive_restored_episode_shop()
 		elif is_instance_valid(_restored_entry_story_scene):
 			_drive_restored_entry_story()
 		elif is_instance_valid(_restored_announcement_scene):
@@ -560,6 +568,22 @@ func continuation_menu() -> Dictionary:
 
 
 func start_continuation_from_arcade() -> bool:
+	if not _restored_episode_shop_menu.is_empty():
+		if (
+			not continuing
+			or not selecting_arcade
+			or not is_instance_valid(backend)
+			or backend.player_for_view() != 1
+			or restored_shop_menu().is_empty()
+		):
+			return false
+		if not backend.propose_restored_episode_shop_start():
+			return false
+		selecting_arcade = false
+		_returning = true
+		_progress = Progress.CHOOSING
+		changed.emit()
+		return true
 	if not _restored_shop_menu.is_empty():
 		if not selecting_arcade or not is_instance_valid(backend) or backend.player_for_view() != 1:
 			return false
@@ -1314,6 +1338,8 @@ func _end_progress(reason: String) -> void:
 
 
 func continuation_cash(player: int) -> String:
+	if not _restored_episode_shop_menu.is_empty() and player in [0, 1]:
+		return RestoredScore.decimal(_restored_episode_shop_menu.cash[player])
 	if not _restored_shop_menu.is_empty() and player in [0, 1]:
 		return RestoredScore.decimal(_restored_shop_menu.cash[player])
 	var stats: Dictionary = _progress_candidate.get("earned", {})
@@ -1515,12 +1541,24 @@ func begin_restored_shop() -> bool:
 
 
 func restored_shop_menu() -> Dictionary:
+	if not _restored_episode_shop_menu.is_empty():
+		return (
+			_restored_episode_shop_menu.duplicate(true)
+			if (
+				is_instance_valid(backend)
+				and backend.running()
+				and backend.restored_episode_shop_menu() == _restored_episode_shop_menu
+			)
+			else {}
+		)
 	if not is_instance_valid(backend) or not backend.running() or _restored_shop_menu.is_empty():
 		return {}
 	return _restored_shop_menu.duplicate(true) if backend.restored_shop_menu() == _restored_shop_menu else {}
 
 
 func restored_shop_choice_checkpoint() -> Dictionary:
+	if not _restored_episode_shop_menu.is_empty():
+		return {}
 	return _restored_shop_choice.duplicate(true) if not restored_shop_menu().is_empty() else {}
 
 
@@ -2030,6 +2068,8 @@ func _drive_restored_announcement() -> void:
 		_end_progress("restored_announcement_scene_replaced")
 	elif backend.restored_agreed_next_episode() != _restored_transition.plan():
 		_end_progress("restored_announcement_source_changed")
+	elif not _restored_entry_checkpoint.is_empty():
+		_queue_restored_episode_shop()
 	elif not _restored_announcement_checkpoint.is_empty():
 		_queue_restored_entry()
 
@@ -2146,6 +2186,8 @@ func _drive_restored_entry_story() -> void:
 		_end_progress("restored_entry_story_scene_replaced")
 	elif backend.restored_episode_entry().is_empty():
 		_end_progress("restored_entry_story_source_changed")
+	elif not _restored_entry_checkpoint.is_empty():
+		_queue_restored_episode_shop()
 
 
 func restored_entry_checkpoint() -> Dictionary:
@@ -2153,3 +2195,104 @@ func restored_entry_checkpoint() -> Dictionary:
 		return {}
 	var owned := _restored_entry_checkpoint.duplicate(true)
 	return owned if backend.restored_episode_entry() == owned.route else {}
+
+
+func _queue_restored_episode_shop() -> void:
+	if (
+		_restored_episode_shop_queued
+		or not _restored_episode_shop_menu.is_empty()
+		or platform_name.call() != "Android"
+		or _restored_entry_checkpoint.get("route", {}).get("stage") != "shop"
+		or not is_instance_valid(backend)
+	):
+		return
+	if backend.restored_episode_shop_menu().is_empty():
+		return
+	var owner: Node = (
+		_restored_entry_story_scene if is_instance_valid(_restored_entry_story_scene) else _restored_announcement_scene
+	)
+	if not is_instance_valid(owner):
+		return
+	_restored_episode_shop_queued = true
+	_open_restored_episode_shop.call_deferred(backend.get_instance_id(), owner.get_instance_id(), _progress_generation)
+
+
+func _open_restored_episode_shop(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_episode_shop_queued = false
+	var held: Node = (
+		_restored_entry_story_scene if is_instance_valid(_restored_entry_story_scene) else _restored_announcement_scene
+	)
+	if (
+		_stopping
+		or not continuing
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or not is_instance_valid(held)
+		or held.get_instance_id() != owner
+		or not _restored_episode_shop_menu.is_empty()
+	):
+		return
+	if current_scene.call() != held:
+		_end_progress("restored_episode_shop_scene_replaced")
+		return
+	if restored_entry_checkpoint().get("route", {}).get("stage") != "shop":
+		_end_progress("restored_episode_shop_entry_changed")
+		return
+	var menu: Dictionary = backend.restored_episode_shop_menu()
+	if menu.is_empty():
+		_end_progress("restored_episode_shop_source_changed")
+		return
+	held.release()
+	_restored_entry_story_scene = null
+	_restored_announcement_scene = null
+	_restored_episode_shop_menu = menu.duplicate(true)
+	_progress_generation += 1
+	selected_episode = menu.episode
+	selected_difficulty = menu.settings.initial_difficulty
+	_progress = Progress.ARCADE
+	selecting_arcade = backend.player_for_view() == 1
+	arcade_row = 2
+	options_row = 2
+	last_player_exit = "restored_episode_shop_entered"
+	_move_progress_scene(ARCADE_SCENE if selecting_arcade else LOBBY_SCENE)
+	changed.emit()
+
+
+func _drive_restored_episode_shop() -> void:
+	var current: Node = current_scene.call()
+	if (
+		current == null
+		or current.scene_file_path not in [ARCADE_SCENE, LOBBY_SCENE, "res://scenes/network_options.tscn"]
+	):
+		_end_progress("restored_episode_shop_scene_replaced")
+		return
+	if restored_shop_menu().is_empty():
+		_end_progress("restored_episode_shop_source_changed")
+		return
+	var choice: Dictionary = backend.restored_episode_shop_start_result()
+	if choice.is_empty():
+		return
+	if not _restored_episode_shop_choice.is_empty():
+		if choice != _restored_episode_shop_choice:
+			_end_progress("restored_episode_shop_choice_changed")
+		return
+	_restored_episode_shop_choice = choice.duplicate(true)
+	selecting_arcade = false
+	selecting_options = false
+	_progress = Progress.CHOOSING
+	last_player_exit = "restored_episode_shop_start_agreed"
+	_move_progress_scene(LOBBY_SCENE)
+	changed.emit()
+
+
+func restored_episode_shop_choice_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_episode_shop_choice.is_empty():
+		return {}
+	return (
+		_restored_episode_shop_choice.duplicate(true)
+		if backend.restored_episode_shop_start_result() == _restored_episode_shop_choice
+		else {}
+	)

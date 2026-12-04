@@ -8681,3 +8681,116 @@ exported-package handover was performed. Next is the original host-operated
 next-episode shop/guest wait and source-bound Start agreement, followed by
 post-shop story and native load/adoption. New changes remain uncommitted after
 `8c04734`.
+
+### Restored next-episode shop / Start plan before implementation (2026-12-04)
+
+Entry/story ownership is pushed as `e692641`. Add the next dependency using the
+already approved original host-operated Arcade menu, original Options and guest
+waiting lobby. Consume the completed restored entry checkpoint only when its
+stage is shop. Keep existing layout/navigation/disabled rows; adapt the existing
+owned menu data path rather than create a second UI. Show the agreed target
+episode's original shop music, rewarded raw equipment and both exact cash values.
+Do not mutate Game, equipment, profiles, autosaves or native simulation.
+
+Create a restored next-episode shop model with no ordinary result identity.
+Bind menu/Start to the complete local restored prerequisite/reward/plan and exact
+entry-story receipt ledger; verify saved settings/carry/history/script inputs.
+Native default Start uses the last map target, otherwise shop section plus one,
+with agreed target episode, initial difficulty, rewarded ship and retained
+explicit alive/cube inputs, two-player/action true and timed zero. Preserve the
+complete destination script (including post-shop screens/effects), target inputs,
+seed/equipment/cash/history/carry. Reject unsupported mini-game activation; retain
+supported level/shop/ending/title/eof destinations as held data, never a loader
+request or authority to advance native simulation. No extra difficulty or RNG.
+
+Reuse the ordinary source/digest-only shop offer/ACK/commit engine through a narrow
+codec injection retaining its default behavior. Separate OTS2 controls are fixed
+96 bytes and decision one only. Backend prepare is explicit; only host UI Start
+proposes. An authenticated first offer may prepare a slower guest's local
+candidate after its own entry receipts complete. Validate local candidate and
+context before every receive/result; duplicates are idempotent, deadlines and
+send failure fail closed, and source changes revoke held results. No packets
+open scenes or manufacture missing receipts. Reset on stop/replacement.
+
+Android session polling queues the current held entry owner with backend/scene/
+generation guards, opens the host's existing menu or guest lobby once, routes
+existing Options and Start through this new source, and holds the matched choice
+in the lobby. Preserve older restored-return and ordinary campaign menu paths.
+Keep the post-shop story/native preparation/load/adoption for subsequent work.
+
+Test native default routing and retained explicit inputs (including death), map
+and no-map targets, menu cash/equipment/music, original Options/Start navigation,
+source/receipt/domain/context tampering, peer send barriers, slow guest, timeout,
+source loss and stale/replaced deferred scenes. Use controlled eligible sources
+where a full run is not earned, real ENet/menu/native parser, isolated APPDATA,
+relevant restored/ordinary shop and startup regressions, formatter/linter/diff.
+No phone/internet/package handover; no native gameplay policy changes. Commit
+authorization was spent on `e692641`; this increment remains uncommitted.
+
+### Restored next-episode shop / Start evidence (2026-12-04)
+
+Implemented the preceding scope. `network_mini_game_episode_shop.gd` derives a
+menu only from the validated restored reward/prerequisite and a completed shop
+entry ledger. It checks exact source/ending/campaign identities, saved settings
+with only the agreed episode/seed/reward changes, history, carry and explicit
+script inputs. The original entry/music/story-receipt validators are reused.
+The complete raw equipment and cash strings are copied into the existing menu
+data path; no live equipment or Game/profile mutation occurs.
+
+Default Start invokes the native campaign parser with the last map target or
+section plus one, retaining exact alive/death and cube inputs, initial difficulty,
+rewarded ship, two-player/action and timed-zero policy. The held choice preserves
+the complete entry and destination scripts, explicit target inputs, settings,
+equipment/cash/carry/history and lineage. No ordinary result identity or loader
+request is created; unsupported mini-game activation is refused. The target may
+retain pending screens/effects for its subsequent owner.
+
+The existing ordinary shop agreement now accepts an injected codec while keeping
+OT2S as its default. Restored OTS2 is fixed 96 bytes and decision one only. Host
+Start alone proposes; a slower guest can initialize its independent local
+candidate from a valid first offer only after its own completed entry receipts.
+Local candidate/context checks precede receiving or exposing results; send
+barriers, timeout and stop/source-loss failure remain enforced. Duplicate host
+intent reuses the candidate and never samples a seed or changes difficulty.
+
+Android session polling queues current entry ownership with backend/scene/
+generation guards, then opens the already approved host-operated original Arcade
+menu or guest waiting lobby once. The existing Options route and original
+target-episode shop music are retained. Original menu fonts/art/navigation and
+disabled rows are unchanged. Matched Start results hold both peers in the lobby
+with `restored_episode_shop_start_agreed`; the old restored-return choice accessor
+returns empty while this new shop is active. Backend packets never open a scene.
+
+**147 executions passed** in `build/restored-episode-shop-complete-report`: 102
+restored shop executions (including inherited entry/announcement/return coverage),
+36 ordinary shop-agreement executions, five original Arcade/menu/Options
+regressions and four startup regressions. Actual process exit is zero with no
+errors, failures, skips or orphans. Coverage includes distinct map/no-map native
+targets, both native alive/death input cases, exact raw cash/equipment/carry/
+settings/history, original menu music/navigation/Start, real ENet with a delayed
+guest, send barriers/domain/truncation/mismatched digests, send failure, timeout,
+rehashed source changes, missing local receipts, stop/source loss, stale deferred
+identity and replaced-scene cleanup. No epoch or simulation runner is allocated
+and no simulation advances.
+
+Eligible completed entry/plan/reward authority and shop-script contracts are
+explicit fixtures; native default parsing, backend/ENet agreement, production
+session polling and original menu are real. The local-driver menu test uses
+placeholder Options/lobby scenes; the separate original menu regression exercises
+the real Options/lobby flow. This is not an earned full-campaign or phone claim.
+
+Formatter/linter passed for all seven changed/new GDScript files; diff whitespace
+checks passed. Godot used absolute isolated APPDATA profiles under `build/`.
+Initial discovery needed an explicit Dictionary return and a test score-helper
+constant. A test model name collided with an inherited ordinary model constant;
+its distinct name now selects the restored builder. The dummy UI lobby's polling
+was disabled because the backend owns the real ENet connection. Later assertions
+were corrected to compare the distinct map target and expect the safe lobby
+transition after scene replacement. No gameplay behavior was changed to satisfy
+these fixture corrections.
+
+No Rust/native mechanics, gameplay RNG, profile/autosave write, live reward
+application, epoch/runner adoption, phone/internet or exported-package handover
+was added. Next is receipt-gated post-shop story ownership, followed by independent
+native preparation/load agreement/adoption. New work remains uncommitted after
+`e692641`.

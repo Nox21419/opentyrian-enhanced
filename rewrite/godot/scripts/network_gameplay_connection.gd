@@ -23,6 +23,9 @@ var _restored_high_score_source := ""
 const RestoredPostScores := preload("res://scripts/network_mini_game_post_scores.gd")
 const RestoredCreditsWire := preload("res://scripts/network_mini_game_credits_protocol.gd")
 const RestoredAnnouncementWire := preload("res://scripts/network_mini_game_announcement_protocol.gd")
+const RestoredEpisodeShop := preload("res://scripts/network_mini_game_episode_shop.gd")
+const RestoredEpisodeShopWire := preload("res://scripts/network_mini_game_episode_shop_protocol.gd")
+var _restored_episode_shop: RefCounted
 const RestoredEntry := preload("res://scripts/network_mini_game_episode_entry.gd")
 const RestoredEntryStoryWire := preload("res://scripts/network_mini_game_entry_story_protocol.gd")
 var _restored_entry_story: RefCounted
@@ -508,6 +511,8 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _restored_episode_shop != null and not _restored_episode_shop.poll():
+		_fail(_restored_episode_shop.error)
 	if running() and _restored_entry_story != null and not _restored_entry_story.poll():
 		_fail(_restored_entry_story.error)
 	if (
@@ -2554,6 +2559,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == RestoredEpisodeShopWire.MAGIC.to_utf8_buffer():
+		_receive_restored_episode_shop(packet)
+		return
 	if packet.slice(0, 4) == RestoredEntryStoryWire.MAGIC.to_utf8_buffer():
 		_receive_restored_entry_story(packet)
 		return
@@ -3002,6 +3010,7 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_restored_episode_shop = null
 	_restored_entry_story = null
 	_restored_entry_story_initial.clear()
 	_restored_entry_story_background = ""
@@ -4751,3 +4760,113 @@ func _receive_restored_entry_story(packet: PackedByteArray) -> void:
 		_fail("restored_entry_story_source_changed" if owner.error.is_empty() else owner.error)
 		return
 	_settle_restored_entry_story()
+
+
+func restored_episode_shop_menu() -> Dictionary:
+	var source := restored_reward_context()
+	var reward := restored_episode_reward_result()
+	var plan := restored_agreed_next_episode()
+	var route := restored_episode_entry()
+	if source.is_empty() or reward.is_empty() or plan.is_empty() or route.is_empty():
+		return {}
+	return RestoredEpisodeShop.menu(source, reward, plan, route)
+
+
+func restored_episode_shop_preview() -> Dictionary:
+	var source := restored_reward_context()
+	var reward := restored_episode_reward_result()
+	var plan := restored_agreed_next_episode()
+	var route := restored_episode_entry()
+	var menu := restored_episode_shop_menu()
+	if menu.is_empty():
+		return {}
+	var choice: Dictionary = _restored_episode_shop_builder().start(source, reward, plan, route, menu)
+	return choice if restored_episode_shop_menu() == menu else {}
+
+
+func _restored_episode_shop_builder() -> RefCounted:
+	return RestoredEpisodeShop.new(_preparation.get("_data_dir"))
+
+
+func prepare_restored_episode_shop_start() -> bool:
+	var choice := restored_episode_shop_preview()
+	if choice.is_empty():
+		return false
+	if _restored_episode_shop != null:
+		return _restored_episode_shop.candidate_digest() == choice.digest and _settle_restored_episode_shop()
+	var source := restored_reward_context()
+	if source.is_empty():
+		return false
+	var context := _gameplay_context()
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var owner := EpisodeShopAgreement.new(RestoredEpisodeShopWire)
+	if not owner.begin(context, choice):
+		return _fail(owner.error)
+	_restored_episode_shop = owner
+	return _settle_restored_episode_shop()
+
+
+func propose_restored_episode_shop_start() -> bool:
+	if not running() or player_for_view() != 1 or not prepare_restored_episode_shop_start():
+		return false
+	if not _restored_episode_shop.propose():
+		return _fail(_restored_episode_shop.error)
+	return _settle_restored_episode_shop()
+
+
+func restored_episode_shop_start_result() -> Dictionary:
+	var owner: RefCounted = _restored_episode_shop
+	if not running() or owner == null:
+		return {}
+	var choice := restored_episode_shop_preview()
+	if not running():
+		return {}
+	if choice.is_empty() or choice.digest != owner.candidate_digest():
+		_fail("restored_episode_shop_source_changed")
+		return {}
+	return owner.result()
+
+
+func _settle_restored_episode_shop() -> bool:
+	var owner: RefCounted = _restored_episode_shop
+	var choice := restored_episode_shop_preview()
+	if not running() or owner == null or choice.is_empty() or choice.digest != owner.candidate_digest():
+		return _fail("restored_episode_shop_source_changed")
+	if not owner.settle(_connection.transport):
+		return _fail(owner.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_episode_shop(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredEpisodeShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_episode_shop_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	var choice := restored_episode_shop_preview()
+	if (
+		source.is_empty()
+		or choice.is_empty()
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or message.decision != 1
+		or message.entry != choice.source_entry
+		or message.digest != choice.digest
+	):
+		_fail("restored_episode_shop_context_mismatch")
+		return
+	if _restored_episode_shop == null:
+		if message.kind != "offer" or not prepare_restored_episode_shop_start():
+			_fail("restored_episode_shop_before_preparation")
+			return
+	var owner: RefCounted = _restored_episode_shop
+	if not owner.receive(packet):
+		_fail(owner.error)
+		return
+	_settle_restored_episode_shop()

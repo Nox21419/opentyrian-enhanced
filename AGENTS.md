@@ -253,9 +253,15 @@ polling routes the completed announcement into that story and waits for both
 final fades before holding shop/direct-level data; unsupported effects remain
 blocked and no loader request is issued. Native plans plus controlled completed
 announcement/script fixtures, real ENet/views and stale-source/early-readiness
-checks are in `network_mini_game_episode_entry_test.gd`. Live next-episode shop
-Start, reward application, new epoch and native loading remain pending. No
-physical-phone/internet verification.
+checks are in `network_mini_game_episode_entry_test.gd`. Restored next-episode
+shop data/native default Start now use `network_mini_game_episode_shop.gd` and
+distinct OTS2 controls, with the existing ordinary shop agreement's injectable
+codec/default unchanged. Android session entry opens the existing host Arcade
+menu/Options and guest lobby, preserves exact rewarded equipment/cash/music and
+holds matched Start data (`network_mini_game_episode_shop_test.gd`). The older
+restored-return choice accessor cannot expose its choice during this new shop.
+Post-shop story, live reward application, new epoch and native loading remain
+pending. No physical-phone/internet verification.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
