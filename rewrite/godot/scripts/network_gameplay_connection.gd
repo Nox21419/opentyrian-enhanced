@@ -23,6 +23,13 @@ var _restored_high_score_source := ""
 const RestoredPostScores := preload("res://scripts/network_mini_game_post_scores.gd")
 const RestoredCreditsWire := preload("res://scripts/network_mini_game_credits_protocol.gd")
 const RestoredAnnouncementWire := preload("res://scripts/network_mini_game_announcement_protocol.gd")
+const RestoredEntry := preload("res://scripts/network_mini_game_episode_entry.gd")
+const RestoredEntryStoryWire := preload("res://scripts/network_mini_game_entry_story_protocol.gd")
+var _restored_entry_story: RefCounted
+var _restored_entry_story_initial := {}
+var _restored_entry_story_background := ""
+var _restored_entry_story_announcement := ""
+var _restored_entry_story_early := {}
 var _restored_announcement: RefCounted
 var _restored_announcement_plan := {}
 var _restored_credits: RefCounted
@@ -501,6 +508,14 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _restored_entry_story != null and not _restored_entry_story.poll():
+		_fail(_restored_entry_story.error)
+	if (
+		running()
+		and not _restored_entry_story_early.is_empty()
+		and Time.get_ticks_msec() >= _restored_entry_story_early.time + StoryPages.RENDER_TIMEOUT_MS
+	):
+		_fail("restored_entry_story_timeout")
 	if running() and _restored_announcement != null and not _restored_announcement.poll():
 		_fail(_restored_announcement.error)
 	if running() and _restored_credits != null and not _restored_credits.poll():
@@ -2539,6 +2554,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == RestoredEntryStoryWire.MAGIC.to_utf8_buffer():
+		_receive_restored_entry_story(packet)
+		return
 	if packet.slice(0, 4) == RestoredAnnouncementWire.MAGIC.to_utf8_buffer():
 		_receive_restored_announcement(packet)
 		return
@@ -2984,6 +3002,11 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_restored_entry_story = null
+	_restored_entry_story_initial.clear()
+	_restored_entry_story_background = ""
+	_restored_entry_story_announcement = ""
+	_restored_entry_story_early.clear()
 	_restored_announcement = null
 	_restored_announcement_plan.clear()
 	_restored_credits = null
@@ -4573,3 +4596,158 @@ func _receive_restored_announcement(packet: PackedByteArray) -> void:
 		)
 		return
 	_settle_restored_announcement()
+
+
+## Held restored entry ledger; no ordinary result identity or native load request.
+func restored_episode_entry() -> Dictionary:
+	var plan := restored_agreed_next_episode()
+	var announcement := restored_announcement_receipt()
+	if plan.is_empty() or announcement.is_empty():
+		return {}
+	var initial := story_context()
+	var background := ""
+	var receipt := {}
+	if _restored_entry_story != null:
+		if not _restored_entry_story_current():
+			return {}
+		initial = _restored_entry_story_initial.duplicate()
+		background = _restored_entry_story_background
+		receipt = _restored_entry_story.receipt()
+	var route := RestoredEntry.derive(plan, announcement, receipt, initial, background)
+	return route if restored_agreed_next_episode() == plan and restored_announcement_receipt() == announcement else {}
+
+
+func prepare_restored_entry_story(background: String) -> bool:
+	if not Config.hex_string(background, 64):
+		return false
+	if _restored_entry_story != null:
+		return (
+			_restored_entry_story_current()
+			and (background == _restored_entry_story_background or _fail("changed_restored_entry_story_background"))
+		)
+	var plan := restored_agreed_next_episode()
+	var announcement := restored_announcement_receipt()
+	if plan.is_empty() or announcement.is_empty():
+		return false
+	var initial := story_context()
+	var route := RestoredEntry.derive(plan, announcement, {}, initial, background)
+	if route.get("stage") != "story":
+		return false
+	var context := _gameplay_context()
+	var source := restored_reward_context()
+	if source.is_empty():
+		return false
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var owner := EntryStory.new(RestoredEntryStoryWire)
+	if not owner.begin(context, route.story):
+		return _fail(owner.error)
+	_restored_entry_story = owner
+	_restored_entry_story_initial = initial.duplicate()
+	_restored_entry_story_background = background
+	_restored_entry_story_announcement = announcement.digest
+	if not _restored_entry_story_early.is_empty():
+		var early := _restored_entry_story_early.duplicate(true)
+		_restored_entry_story_early.clear()
+		if Time.get_ticks_msec() >= early.time + StoryPages.RENDER_TIMEOUT_MS or not owner.receive(early.packet):
+			return _fail("restored_entry_story_timeout" if owner.error.is_empty() else owner.error)
+	return _settle_restored_entry_story()
+
+
+func _restored_entry_story_current() -> bool:
+	if not running() or _restored_entry_story == null:
+		return false
+	var owner: RefCounted = _restored_entry_story
+	var plan := restored_agreed_next_episode()
+	var announcement := restored_announcement_receipt()
+	if plan.is_empty() or announcement.is_empty() or announcement.digest != _restored_entry_story_announcement:
+		return false
+	return (
+		_restored_entry_story == owner
+		and (
+			owner.descriptor()
+			== StoryScript.prepare(
+				plan.entry, plan.digest, _restored_entry_story_initial, _restored_entry_story_background
+			)
+		)
+	)
+
+
+func restored_entry_story_for_view() -> Dictionary:
+	return _restored_entry_story.descriptor() if _restored_entry_story_current() else {}
+
+
+func restored_entry_story_complete() -> bool:
+	return _restored_entry_story_current() and _restored_entry_story.complete()
+
+
+func restored_entry_story_receipt() -> Dictionary:
+	return _restored_entry_story.receipt() if restored_entry_story_complete() else {}
+
+
+func restored_entry_story_committed_page() -> int:
+	return _restored_entry_story.pages.committed_page() if _restored_entry_story_current() else 0
+
+
+func restored_entry_story_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not _restored_entry_story_current():
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _restored_entry_story.ready(page, digest)
+		"advance":
+			accepted = _restored_entry_story.advance(page, digest)
+		"finish":
+			accepted = _restored_entry_story.finish(context)
+	if not _restored_entry_story.error.is_empty():
+		return _fail(_restored_entry_story.error)
+	return _settle_restored_entry_story() if accepted else false
+
+
+func _settle_restored_entry_story() -> bool:
+	if not _restored_entry_story.settle(_connection.transport):
+		return _fail(_restored_entry_story.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_entry_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredEntryStoryWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_entry_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	if (
+		source.is_empty()
+		or (message.sequence >> 16) != 1
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or restored_announcement_receipt().is_empty()
+	):
+		_fail("restored_entry_story_context_mismatch")
+		return
+	if _restored_entry_story == null:
+		if (
+			restored_episode_entry().get("stage") != "story"
+			or message.kind != Wire.Kind.STORY_READY
+			or (message.sequence & 0xffff) != 1
+		):
+			_fail("restored_entry_story_before_preparation")
+			return
+		if _restored_entry_story_early.is_empty():
+			_restored_entry_story_early = {"packet": packet.duplicate(), "time": Time.get_ticks_msec()}
+		elif _restored_entry_story_early.packet != packet:
+			_fail("conflicting_early_restored_entry_story")
+		elif Time.get_ticks_msec() >= _restored_entry_story_early.time + StoryPages.RENDER_TIMEOUT_MS:
+			_fail("restored_entry_story_timeout")
+		return
+	var owner: RefCounted = _restored_entry_story
+	if not _restored_entry_story_current() or not owner.receive(packet):
+		_fail("restored_entry_story_source_changed" if owner.error.is_empty() else owner.error)
+		return
+	_settle_restored_entry_story()

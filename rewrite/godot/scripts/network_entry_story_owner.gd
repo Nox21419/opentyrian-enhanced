@@ -17,7 +17,7 @@ func bind(connection: Node, decision: int) -> bool:
 		return false
 	if not is_instance_valid(connection) or not connection.running():
 		return false
-	var proposal: Dictionary = connection.next_episode_entry(decision)
+	var proposal: Dictionary = _owned_route(connection, decision)
 	if not _accept_proposal(proposal):
 		return false
 	_connection = connection
@@ -42,7 +42,7 @@ func _accept_proposal(proposal: Dictionary) -> bool:
 
 
 func _prepare_presentation(background: String) -> bool:
-	return _connection.prepare_entry_story(_decision, background)
+	return _owned_prepare(background)
 
 
 func _run() -> void:
@@ -65,7 +65,7 @@ func _run() -> void:
 	if not _prepare_presentation(background):
 		_abort("story_preparation_failed")
 		return
-	var descriptor: Dictionary = _connection.entry_story_for_view(_decision)
+	var descriptor: Dictionary = _owned_for_view()
 	if descriptor.get("source") != _expected_source or not _bind_descriptor(descriptor, _role):
 		_abort("story_binding_failed")
 		return
@@ -75,14 +75,14 @@ func _run() -> void:
 
 
 func _ready_page(page: int, digest: String) -> void:
-	if not _connection.mark_entry_story_ready(_decision, page, digest):
+	if not _owned_ready(page, digest):
 		_abort("story_ready_failed")
 	else:
 		_sync()
 
 
 func _request_page(page: int, digest: String) -> void:
-	if not _connection.request_entry_story_advance(_decision, page, digest):
+	if not _owned_advance(page, digest):
 		_abort("story_advance_failed")
 	else:
 		_sync()
@@ -90,7 +90,7 @@ func _request_page(page: int, digest: String) -> void:
 
 func _finished_locally(_source_digest: String) -> void:
 	_local_finished = true
-	if not _connection.mark_entry_story_finished(_decision, context_state()):
+	if not _owned_finish(context_state()):
 		_abort("story_finish_failed")
 	else:
 		_sync()
@@ -102,20 +102,15 @@ func _sync() -> void:
 	if not _connection.running():
 		_abort("story_session_closed")
 		return
-	var route: Dictionary = _connection.next_episode_entry(_decision)
+	var route: Dictionary = _owned_route(_connection, _decision)
 	if route.get("source") != _expected_source:
 		_abort("entry_story_source_changed")
 		return
-	if (
-		_active
-		and _page_ready
-		and not _committed.has(_page)
-		and _connection.entry_story_committed_page(_decision) >= _page
-	):
+	if _active and _page_ready and not _committed.has(_page) and _owned_committed_page() >= _page:
 		if not commit_page(_page, _digest):
 			_abort("story_commit_failed")
 			return
-	if _local_finished and _connection.entry_story_complete(_decision):
+	if _local_finished and _owned_complete():
 		_reported = true
 		completed.emit()
 
@@ -158,3 +153,35 @@ func release() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_EXIT_TREE:
 		release()
+
+
+func _owned_route(connection: Node, decision: int) -> Dictionary:
+	return connection.next_episode_entry(decision)
+
+
+func _owned_prepare(background: String) -> bool:
+	return _connection.prepare_entry_story(_decision, background)
+
+
+func _owned_for_view() -> Dictionary:
+	return _connection.entry_story_for_view(_decision)
+
+
+func _owned_ready(page: int, digest: String) -> bool:
+	return _connection.mark_entry_story_ready(_decision, page, digest)
+
+
+func _owned_advance(page: int, digest: String) -> bool:
+	return _connection.request_entry_story_advance(_decision, page, digest)
+
+
+func _owned_finish(context: Dictionary) -> bool:
+	return _connection.mark_entry_story_finished(_decision, context)
+
+
+func _owned_committed_page() -> int:
+	return _connection.entry_story_committed_page(_decision)
+
+
+func _owned_complete() -> bool:
+	return _connection.entry_story_complete(_decision)

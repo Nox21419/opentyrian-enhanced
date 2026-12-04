@@ -8579,3 +8579,105 @@ added. No phone, internet or exported-package handover was performed.
 The next restored dependency is receipt-gated next-episode story/shop ownership,
 then independent native preparation/load agreement/adoption. This work stops at
 the announcement checkpoint and remains uncommitted after `7f65985`.
+
+### Restored next-episode entry/story plan before implementation (2026-12-04)
+
+The shared restored announcement is pushed as `8c04734`. Implement its next
+receipt-gated dependency: a separate restored entry ledger plus the already
+approved original story screens on both phones, host advance and both final
+fades. Stop at a held shop/direct-level route; the actual next shop menu/Start,
+post-shop story and native loading/adoption remain subsequent increments. This
+keeps the next frontend work to the original story screen and adds no new design.
+
+Derive only from the independently agreed restored plan and exact both-finish
+announcement receipt. Preserve complete script effects, settings, saved carry,
+history and explicit source/target script inputs; do not invent an ordinary
+result/configuration identity to call the ordinary loader. Validate story/music
+accounting using the existing original helpers. Explicitly hold unsupported
+scripts, autosave and unaccounted direct-level map/music effects. No request,
+reward application, profile write, new epoch, native allocation or ticking is
+permitted. Direct-level and shop routes carry held data only.
+
+Reuse the original entry-story view/connection with narrow backend-operation and
+codec hooks retaining ordinary defaults. A dedicated OTI2 fixed 72-byte domain
+binds session/epoch/tick and decision one. Freeze initial story context and the
+same cleared original background on both phones. Before the guest view prepares
+its background, retain only one exact first-page readiness control, bounded by
+the existing render timeout; do not create a view or guess its background from a
+packet. Duplicate exact readiness is harmless, conflicting or premature controls
+fail closed. Both page-ready/host-advance and both completed fades are required
+for the final receipt. All access/actions revalidate restored plan and announcement
+ownership, including source checks that may close/clear the backend.
+
+Session polling prioritizes a completed announcement, queues deferred routing
+with current backend/scene/generation guards, opens the original story owner once
+when needed and otherwise seals the held destination. Changed/replaced sources
+or scenes cannot activate or complete a route. Stop clears owners, queued work
+and receipts. Preserve ordinary episode flow and the finished black-frame handoff.
+
+Tests use exact native plans/receipts and explicitly controlled story/ending
+contracts, real ENet/view/page flow, late guest preparation, host-only advance,
+both fades, music/context isolation, source loss, protocol/domain/tampering,
+bounded early readiness, stale deferred identities and held destinations without
+loader/native/file effects. Run relevant restored and ordinary entry-story and
+startup regressions, formatter/linter/diff with isolated APPDATA. No earned full
+campaign, phone/internet or exported-package claim. The one commit authorization
+was spent on `8c04734`; new work remains uncommitted.
+
+### Restored next-episode entry/story evidence (2026-12-04)
+
+Implemented the preceding scope. `network_mini_game_episode_entry.gd` requires
+the restored plan domain and exact original announcement receipt, preserves the
+script/settings/carry/history and both source/target script inputs, and shares
+ordinary story/music accounting. Its route is held data: `request` stays empty
+even for a supported direct level. Unsupported story, autosave, mini-game and
+unaccounted map/music effects remain explicitly blocked. It does not forge
+ordinary result/configuration identities or apply the reward.
+
+The original entry-story owner and connection now have narrow operation/codec
+hooks with their ordinary defaults unchanged. The restored owner reuses the
+original renderer, fonts, artwork, palette, navigation, warning/context changes
+and fades. OTI2 is a separate fixed-size 72-byte domain; exact session/epoch/tick
+and decision one are required. An early first-page readiness packet is retained
+once without guessing a background or creating a view; exact duplicates do not
+refresh its timeout. Conflicting duplicates, mismatched backgrounds, expired
+readiness and missing/changed announcement sources cannot yield a receipt.
+Initial story context and background stay frozen; final cosmetic context is
+retained in the owned story receipt for the later destination consumer, without
+changing the prior campaign context.
+
+Android session polling now defers the completed restored announcement into the
+shared original story exactly once, with backend/current-owner/generation checks.
+The host advances waiting pages after both peers are ready; existing automatic
+context-change pages retain their original behavior. Both final fades are needed
+before `restored_episode_entry_agreed` seals the held route. Entries without a
+story seal their destination directly, without opening another view. Stop/source
+loss/scene replacement revoke authority. Non-Android automatic entry routing is
+left at its existing checkpoint, consistent with ordinary episode entry routing.
+
+**128 executions passed** in `build/restored-entry-final-report`: 95 restored
+entry executions (including inherited announcement/reward/return prerequisites),
+29 ordinary entry-story/backend regressions and four startup regressions. Actual
+process exit is zero with no errors, failures, skips or orphans. Tests cover exact
+native-plan values/receipts, controlled shop/direct-level/story contracts,
+unsupported effects, tampering/domain/truncation, real ENet with a delayed guest,
+host-only advance and both fades, bounded/conflicting early controls, background
+mismatch, timeout, source loss and stale/replaced scene callbacks. Production
+session polling is exercised with explicitly supplied completed return/plan/
+announcement authority; this is not an earned whole-campaign claim. Native plan
+derivation, original story presentation, page agreement and transport are real.
+
+Formatter/linter passed for all nine changed/new GDScript files; diff whitespace
+checks passed. Godot ran with an absolute isolated APPDATA profile under `build/`.
+An initial fixture attempted to replace the typed transition controller; it now
+supplies the retained plan to the actual controller. Another assertion waited on
+an automatically advancing context-change page; the test now preserves that
+original behavior and waits for both final fades. No production mechanics were
+changed to accommodate either fixture correction.
+
+No Rust/native simulation, gameplay RNG, profile writes, live reward application,
+epoch/runner adoption or simulation advance was added. No phone/internet or
+exported-package handover was performed. Next is the original host-operated
+next-episode shop/guest wait and source-bound Start agreement, followed by
+post-shop story and native load/adoption. New changes remain uncommitted after
+`8c04734`.

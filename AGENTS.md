@@ -245,8 +245,17 @@ announcement now use `network_mini_game_transition.gd`,
 `network_mini_game_transition_test.gd` covers production session polling with
 controlled completed-return authority and real ENet/views. Ordinary announcement
 codec/owner defaults remain intact. Both final fades produce a separate held
-plan/receipt checkpoint; story/shop ownership, live reward application, new epoch
-and native loading remain pending. No physical-phone/internet verification.
+plan/receipt checkpoint. Restored next-episode entry now uses a separate held
+ledger (`network_mini_game_episode_entry.gd`) and owned original shared story
+(`network_mini_game_entry_story_owner.gd`, scene and OTI2 protocol), with narrow
+ordinary entry-story codec/operation hooks preserving defaults. Android session
+polling routes the completed announcement into that story and waits for both
+final fades before holding shop/direct-level data; unsupported effects remain
+blocked and no loader request is issued. Native plans plus controlled completed
+announcement/script fixtures, real ENet/views and stale-source/early-readiness
+checks are in `network_mini_game_episode_entry_test.gd`. Live next-episode shop
+Start, reward application, new epoch and native loading remain pending. No
+physical-phone/internet verification.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

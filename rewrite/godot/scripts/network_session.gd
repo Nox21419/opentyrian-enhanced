@@ -28,6 +28,10 @@ var _restored_transition := RestoredTransition.new()
 var _restored_transition_queued := false
 var _restored_announcement_scene: Node
 var _restored_announcement_checkpoint := {}
+const RESTORED_ENTRY_STORY_SCENE := "res://scenes/network_mini_game_entry_story_owner.tscn"
+var _restored_entry_queued := false
+var _restored_entry_story_scene: Node
+var _restored_entry_checkpoint := {}
 var _restored_high_score_scene: Node
 var _restored_high_score_queued := false
 var _restored_high_score_checkpoint := {}
@@ -245,6 +249,11 @@ func finish_options() -> bool:
 
 
 func stop() -> void:
+	if is_instance_valid(_restored_entry_story_scene):
+		_restored_entry_story_scene.release()
+	_restored_entry_story_scene = null
+	_restored_entry_queued = false
+	_restored_entry_checkpoint.clear()
 	if is_instance_valid(_restored_announcement_scene):
 		_restored_announcement_scene.release()
 	_restored_announcement_scene = null
@@ -487,6 +496,8 @@ func _process(_delta: float) -> void:
 				_end_progress("restored_shop_disconnected")
 			elif is_instance_valid(_player_scene):
 				leave_player(_player_scene, "mini_game_return_changed")
+		elif is_instance_valid(_restored_entry_story_scene):
+			_drive_restored_entry_story()
 		elif is_instance_valid(_restored_announcement_scene):
 			_drive_restored_announcement()
 		elif not _restored_post_score_checkpoint.is_empty():
@@ -2019,6 +2030,8 @@ func _drive_restored_announcement() -> void:
 		_end_progress("restored_announcement_scene_replaced")
 	elif backend.restored_agreed_next_episode() != _restored_transition.plan():
 		_end_progress("restored_announcement_source_changed")
+	elif not _restored_announcement_checkpoint.is_empty():
+		_queue_restored_entry()
 
 
 func restored_announcement_checkpoint() -> Dictionary:
@@ -2028,3 +2041,115 @@ func restored_announcement_checkpoint() -> Dictionary:
 	if backend.restored_agreed_next_episode() != owned.plan or backend.restored_announcement_receipt() != owned.receipt:
 		return {}
 	return owned
+
+
+func _queue_restored_entry() -> void:
+	if (
+		_restored_entry_queued
+		or not _restored_entry_checkpoint.is_empty()
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or not is_instance_valid(_restored_announcement_scene)
+		or _restored_announcement_checkpoint.is_empty()
+	):
+		return
+	_restored_entry_queued = true
+	_route_restored_entry.call_deferred(
+		backend.get_instance_id(), _restored_announcement_scene.get_instance_id(), _progress_generation
+	)
+
+
+func _route_restored_entry(expected_backend: int, owner: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_entry_queued = false
+	if (
+		_stopping
+		or not continuing
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or not is_instance_valid(_restored_announcement_scene)
+		or _restored_announcement_scene.get_instance_id() != owner
+	):
+		return
+	if current_scene.call() != _restored_announcement_scene:
+		_end_progress("restored_entry_scene_replaced")
+		return
+	if restored_announcement_checkpoint().is_empty():
+		_end_progress("restored_entry_announcement_changed")
+		return
+	var route: Dictionary = backend.restored_episode_entry()
+	if route.is_empty():
+		_end_progress("restored_entry_source_changed")
+		return
+	if route.stage != "story":
+		_hold_restored_entry(route)
+		return
+	_restored_announcement_scene.release()
+	_restored_announcement_scene = null
+	_progress_generation += 1
+	if scene_change.call(RESTORED_ENTRY_STORY_SCENE, _prepare_restored_entry_story_owner) == null:
+		_end_progress("restored_entry_story_scene_failed")
+
+
+func _prepare_restored_entry_story_owner(scene: Node) -> bool:
+	if not scene.bind(backend, 1):
+		return false
+	_restored_entry_story_scene = scene
+	scene.completed.connect(_restored_entry_story_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_restored_entry_story_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _restored_entry_story_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_restored_entry_story_scene)
+		or _restored_entry_story_scene.get_instance_id() != owner
+		or current_scene.call() != _restored_entry_story_scene
+	):
+		return
+	var route: Dictionary = backend.restored_episode_entry()
+	if (
+		not backend.restored_entry_story_complete()
+		or route.is_empty()
+		or route.stage not in ["level", "shop", "blocked"]
+	):
+		_end_progress("restored_entry_story_receipt_missing")
+		return
+	_hold_restored_entry(route)
+
+
+func _hold_restored_entry(route: Dictionary) -> void:
+	_restored_entry_checkpoint = {"route": route.duplicate(true), "held": true}
+	_restored_entry_checkpoint["digest"] = StoryData.digest(_restored_entry_checkpoint)
+	last_player_exit = "restored_episode_entry_agreed"
+	changed.emit()
+
+
+func _restored_entry_story_failed(reason: String, owner: int, generation: int) -> void:
+	_end_restored_entry_story.call_deferred(reason, owner, generation)
+
+
+func _end_restored_entry_story(reason: String, owner: int, generation: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_restored_entry_story_scene)
+		and _restored_entry_story_scene.get_instance_id() == owner
+	):
+		_end_progress(reason)
+
+
+func _drive_restored_entry_story() -> void:
+	if current_scene.call() != _restored_entry_story_scene:
+		_end_progress("restored_entry_story_scene_replaced")
+	elif backend.restored_episode_entry().is_empty():
+		_end_progress("restored_entry_story_source_changed")
+
+
+func restored_entry_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running() or _restored_entry_checkpoint.is_empty():
+		return {}
+	var owned := _restored_entry_checkpoint.duplicate(true)
+	return owned if backend.restored_episode_entry() == owned.route else {}
