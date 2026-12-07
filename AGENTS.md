@@ -515,3 +515,15 @@ plan/evidence in `docs/network-coop.md`. The pinned replay flight identity is a
 local callback contract, currently a fixture: actual handoff/adoption/native
 binding and live OTR4 backend routing remain pending. Receipts stay held without
 next_epoch, restore or flight authority; original codecs remain unchanged.
+
+
+## Replay handoff/retained flight addendum (2026-12-07)
+
+Read the OTR5 handoff/retained flight plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_handoff.gd`, its codec, `network_mini_game_replay_flight.gd`
+and native tests. Source-bound local one-time target/checkpoint transfer and
+actual flight-identity terminal readback are tested with queued controls. Backend
+fresh-epoch runner/Ready/view ownership, live OTR5/OTR4 routing and restoration
+remain pending. Consumed preparation cannot be reverified/reprepared as preflight;
+its active native stays owned until flight clear/destruction. Keep original
+campaign source/observer ownership separate when integrating backend adoption.

@@ -9892,3 +9892,95 @@ OTR4 terminal/return agreement into that backend and the approved restore flow.
 No ordinary entry/result provenance may be fabricated. Live replay flight,
 restoration application and original map-selection UI remain pending (UI needs
 its design choice). New work is uncommitted after `29126f6`.
+
+
+### Replay handoff/retained flight owner plan (2026-12-07)
+
+Terminal agreement is pushed as `9280833`. Add an OTR5 handoff comparison bound
+to the actual local ReplayPrepared and completed ReplayLoad objects, not a raw
+receipt dictionary. Compare the full preparation/checkpoint/entry/profile/native
+and prior prepared-receipt identity, exact session/epoch/tick and proposed next
+epoch. Reject epoch overflow, wrong prepared owner or prior receipt/context drift.
+Use the existing five-message exchange under a separate domain. Final receipt
+requires current full verification; no global backend epoch/view/runner changes.
+
+Add explicit one-time preparation consume under a completed handoff claim.
+Capture full checkpoint/preparation/receipt before consume, verify again, then
+retire source/checkpoint callbacks while keeping the target native/content owned.
+Consumed preparation refuses preflight verification/reprepare without freeing
+the active node. Clear/destruction still free its owned target exactly once.
+A new retained replay flight owner accepts the local handoff object and exact
+prepared owner, claims once, retains independent checkpoint data and derives the
+strict flight identity consumed by OTR4. Its native binding verifies pointer,
+consumed state and content identity, while allowing ticks after transfer. It
+never steps native or installs a runner/scene/global epoch. Failure/clear releases
+only the target, preserving original campaign source and observer ownership.
+
+Retain final handoff control accounting for duplicates after a successful claim;
+claim cannot be repeated, renewed or inferred from a copied receipt. Callback
+cleanup during verification must fail closed. Tests use real independent native
+preparations, completed prior comparison and queued controls for matching handoff,
+wrong owner/context/overflow, early/repeated claim, post-consume source/callback
+retirement, native/checkpoint identity isolation, cleanup and terminal ownership
+through the actual retained flight identity. Source campaign authority remains a
+fixture; no live backend handoff or earned replay is claimed. Run focused native,
+callback and terminal regressions with isolated APPDATA and format/lint/resource/
+diff checks. No frontend/mechanics/profile changes, phone/internet/package build.
+New work remains uncommitted after `9280833`.
+
+
+### Source-bound replay handoff and retained flight evidence (2026-12-07)
+
+Implemented OTR5 `network_mini_game_replay_handoff.gd` and codec, plus
+`network_mini_game_replay_flight.gd`. Handoff requires the exact local prepared
+owner and completed prepared-comparison object, binds full checkpoint/entry/
+profile/native/parent-receipt identities and exact session/epoch/tick, and agrees
+one next epoch with overflow rejection. It cannot be constructed from a copied
+receipt alone. Final verification precedes an explicit one-time claim.
+
+Preparation now supports one-time consume: it retires preflight source/callback
+references while retaining target native/content ownership. Consumed preflight
+verification/reprepare refuses without freeing the transferred native. The
+retained flight owner claims only through the agreed handoff object, owns the
+exact target/preparation, retains independent checkpoint data and derives the
+actual strict replay-flight identity expected by OTR4. It remains valid after
+preflight source/flow retirement, and allows native ticks after ownership moves.
+Clear/destruction release the target without clearing an unrelated replacement
+preparation or freeing the retained original campaign source.
+
+Handoff keeps final control accounting for duplicates after claim; it cannot be
+claimed twice or renewed from its latched receipt. Callback cleanup during poll,
+verification or consume fails closed; if a handoff stops during consume, the
+pending target is released instead of granting a flight owner. Flight generation
+checks also guard cancellation during claim. No backend epoch/runner/view/scene
+swap, startup OTR5 forwarding, Ready barrier or UI activation is wired here.
+The backend must retain original source/observer ownership when integrating this
+local transfer; no gameplay/RNG or presentation behavior was changed.
+
+Validation: **nine focused executions passed**, both actual Godot exits zero,
+no errors/failures/skips/orphans:
+
+- `build/replay-handoff-report`: three new real-native cases. All three mini-games
+  transfer identical native pointers/checkpoints once after queued handoff,
+  refuse early/repeated claims, preserve source diagnostics, survive retired
+  preflight callback state and accept final duplicates. The actual retained
+  TIME WAR natives are then manually stepped to terminal, captured by ReplayReturn
+  and compared through OTR4 using the real derived flight identities, with matching
+  held receipts. Wrong prepared owner/context, overflow and callback stop during
+  the consume boundary fail closed and free the pending target.
+- `build/replay-handoff-regression-report`: four detached terminal-agreement and
+  two callback lifetime regressions. Deep inherited suites were excluded.
+
+These use actual native preparation/readback but controlled prior campaign
+agreements and queued transports. Direct native stepping is not an earned live
+network replay, ENet OTR5 routing or physical-phone verification. Formatter/linter,
+resource paths and whitespace checks pass for all six changed/new GDScript files.
+Tests used absolute isolated APPDATA; no normal profile, internet path, disk
+restore/profile write or exported-package handover.
+
+Next: integrate OTR5 and the retained flight into the gameplay backend with a
+fresh-epoch runner, released-view guard and existing both-view Ready barrier;
+retain campaign source/observer and checkpoint through adoption, then route
+OTR4 terminal evidence and agreed restoration. Do not reuse ordinary Entry/result
+provenance. Original map-selection UI remains pending its frontend design choice.
+New work remains uncommitted after `9280833`.

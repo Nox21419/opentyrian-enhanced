@@ -35,6 +35,10 @@ func poll() -> bool:
 	return _exchange.poll() or _fail(_exchange.error)
 
 
+func owns(prepared: Prepared) -> bool:
+	return prepared == _prepared and poll()
+
+
 ## Scheduling only. Full owner checks remain required at protocol boundaries.
 func poll_deadline() -> bool:
 	return error.is_empty() and _exchange != null and (_exchange.poll() or _fail(_exchange.error))

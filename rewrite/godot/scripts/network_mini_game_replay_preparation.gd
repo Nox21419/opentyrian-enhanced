@@ -14,10 +14,11 @@ var _provider: Callable
 var _current_provider: Callable
 var _checkpoint := {}
 var _descriptor := {}
+var _consumed := false
 
 
 func prepare(source: Preparation, provider: Callable, seed: String, current_provider := Callable()) -> bool:
-	if not error.is_empty() or not _descriptor.is_empty():
+	if _consumed or not error.is_empty() or not _descriptor.is_empty():
 		return false
 	if source == null or not provider.is_valid() or not Config.hex_string(seed, 16):
 		return _fail("invalid_replay_preparation")
@@ -104,7 +105,7 @@ func descriptor() -> Dictionary:
 
 
 func current() -> bool:
-	if not error.is_empty() or _descriptor.is_empty():
+	if _consumed or not error.is_empty() or _descriptor.is_empty():
 		return false
 	var expected := _checkpoint.duplicate(true)
 	if not _current_provider.is_valid():
@@ -145,6 +146,17 @@ func verify() -> bool:
 	return current()
 
 
+## Caller must own the completed handoff; this method alone grants no flight.
+func consume(expected: Dictionary) -> bool:
+	if _consumed or expected != _descriptor or not verify():
+		return false
+	_consumed = true
+	_source = null
+	_provider = Callable()
+	_current_provider = Callable()
+	return true
+
+
 func clear() -> void:
 	_release()
 	_source = null
@@ -153,6 +165,7 @@ func clear() -> void:
 	_checkpoint.clear()
 	_descriptor.clear()
 	error = ""
+	_consumed = false
 
 
 func _notification(what: int) -> void:
