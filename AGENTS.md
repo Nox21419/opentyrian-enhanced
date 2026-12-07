@@ -551,3 +551,15 @@ stay held without next_epoch/application authority. Original Statistics/host
 elapsed-time coordination, both-fade receipt, saved-campaign application and
 returned scene/session ownership remain pending; keep the target alive until
 those prerequisites are satisfied. No ordinary Entry provenance is fabricated.
+
+
+## Replay original Statistics coordination addendum (2026-12-07)
+
+Replay Statistics uses the approved original one-player screen via
+`network_mini_game_replay_debrief.gd`; OTR6 backend coordination agrees host elapsed
+time and gates a held phase-three checkpoint on both final completions. Read the
+plan/evidence in `docs/network-coop.md` and replay Statistics/screens tests.
+Rendering and death-return ENet barriers are tested separately; automatic session
+scene ownership and actual saved-campaign application are pending. Do not free
+the replay target or apply retained state before the current both-finish checkpoint
+and source/content/view-borrow validation. No new frontend layout was introduced.

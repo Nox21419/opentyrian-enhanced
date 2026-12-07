@@ -116,6 +116,9 @@ const ReplayTerminalWire := preload("res://scripts/network_mini_game_replay_term
 var _replay_terminal_flow: RefCounted
 var _replay_terminal_early := PackedByteArray()
 var _replay_terminal_deadline := 0
+const ReplayScreenWire := preload("res://scripts/network_mini_game_replay_screen_protocol.gd")
+var _replay_screens: RefCounted
+var _replay_screen_source := {}
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -613,6 +616,10 @@ func _process(_delta: float) -> void:
 	_poll_replay_preparation()
 	_poll_replay_handoff()
 	_poll_replay_terminal()
+	if running() and _replay_screens != null:
+		_replay_screens.poll(Time.get_ticks_msec())
+		if not _replay_screens.error.is_empty():
+			_fail(_replay_screens.error)
 	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
 		_fail(_restored_shop_flow.error)
 	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
@@ -2666,6 +2673,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayScreenWire.MAGIC.to_utf8_buffer():
+		_receive_replay_screens(packet)
+		return
 	if packet.slice(0, 4) == ReplayTerminalWire.MAGIC.to_utf8_buffer():
 		_receive_replay_terminal(packet)
 		return
@@ -4242,6 +4252,8 @@ func restored_replay_local_return() -> Dictionary:
 
 
 func _clear_replay_terminal() -> void:
+	_replay_screens = null
+	_replay_screen_source.clear()
 	if _replay_terminal_flow != null:
 		_replay_terminal_flow.stop()
 	_replay_terminal_flow = null
@@ -4345,6 +4357,103 @@ func restored_replay_terminal_checkpoint() -> Dictionary:
 		"flight": flight,
 		"route": route,
 		"agreement": receipt,
+		"held": true
+	}
+	checkpoint["digest"] = StoryScript.digest(checkpoint)
+	return checkpoint
+
+
+func prepare_restored_replay_screens() -> bool:
+	var checkpoint := restored_replay_terminal_checkpoint()
+	if checkpoint.is_empty():
+		return false
+	if _replay_screens != null:
+		return checkpoint == _replay_screen_source or _fail("changed_replay_screen_source")
+	var context := _gameplay_context()
+	var flow := Completion.new()
+	if not flow.configure(context.session, _pause.epoch, context.player, 0):
+		return _fail(flow.error)
+	if not flow.reached(checkpoint.route.terminal.tick, checkpoint.digest, _mini_elapsed, Time.get_ticks_msec()):
+		return _fail(flow.error)
+	_replay_screens = flow
+	_replay_screen_source = checkpoint
+	return true
+
+
+func propose_restored_replay_screens() -> bool:
+	return prepare_restored_replay_screens() and _settle_replay_screens()
+
+
+func replay_screens_agreed() -> bool:
+	return running() and _replay_screens != null and _replay_screens.agreed()
+
+
+func replay_screen_phase() -> int:
+	return _replay_screens.committed_phase() if replay_screens_agreed() else 0
+
+
+func replay_elapsed_seconds() -> int:
+	return _replay_screens.elapsed_seconds() if replay_screens_agreed() else 0
+
+
+func replay_statistics_owner() -> RefCounted:
+	if not replay_screens_agreed() or not prepare_restored_replay_screens():
+		return null
+	return _replay_local_return if _replay_screen_source.route.show_statistics else null
+
+
+func mark_replay_screen_ready(stage: int) -> bool:
+	if not replay_screens_agreed() or not prepare_restored_replay_screens() or not _replay_screens.screen_ready(stage):
+		return false
+	return _settle_replay_screens()
+
+
+func request_replay_screen_advance(stage: int) -> bool:
+	if (
+		not replay_screens_agreed()
+		or not prepare_restored_replay_screens()
+		or not _replay_screens.request_advance(stage, Time.get_ticks_msec())
+	):
+		return false
+	return _settle_replay_screens()
+
+
+func _settle_replay_screens() -> bool:
+	var flow: RefCounted = _replay_screens
+	if not flow.error.is_empty():
+		return _fail(flow.error)
+	for message in flow.take_messages():
+		if _connection.transport.send_packet(ReplayScreenWire.encode(message)) != OK:
+			return _fail("replay_screen_send_failed")
+	changed.emit()
+	return running()
+
+
+func _receive_replay_screens(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayScreenWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_screen_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch or not prepare_restored_replay_screens():
+		_fail("replay_screen_before_terminal_agreement")
+		return
+	if not _replay_screens.receive(message, _replay_screen_source.route.terminal.tick, Time.get_ticks_msec()):
+		_fail(_replay_screens.error)
+		return
+	_settle_replay_screens()
+
+
+func restored_replay_screens_checkpoint() -> Dictionary:
+	if replay_screen_phase() != 3 or not prepare_restored_replay_screens():
+		return {}
+	var checkpoint := {
+		"domain": "restored_replay_screens_checkpoint",
+		"terminal": _replay_screen_source.duplicate(true),
+		"elapsed_seconds": replay_elapsed_seconds(),
+		"phase": 3,
 		"held": true
 	}
 	checkpoint["digest"] = StoryScript.digest(checkpoint)

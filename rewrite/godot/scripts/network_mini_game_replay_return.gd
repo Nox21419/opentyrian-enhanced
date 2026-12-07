@@ -80,6 +80,9 @@ func capture(provider: Callable, native: Node, presented_tick: int, abandoned :=
 		"abandoned": abandoned
 	}
 	terminal["digest"] = Data.digest(terminal)
+	var debrief := {} if returning else stats.duplicate(true)
+	if not returning:
+		debrief["level_name"] = entry.script.get("level_name", "")
 	var descriptor := {
 		"domain": "restored_replay_return",
 		"checkpoint": saved.digest,
@@ -89,7 +92,7 @@ func capture(provider: Callable, native: Node, presented_tick: int, abandoned :=
 		"script_inputs": inputs,
 		"script": script,
 		"show_statistics": not returning,
-		"debrief": {} if returning else stats.duplicate(true),
+		"debrief": debrief,
 		"held": true
 	}
 	descriptor["digest"] = Data.digest(descriptor)

@@ -10165,3 +10165,94 @@ ending ownership. The target must remain owned until those restore prerequisites
 are met. Automatic session replay entry and original map selection remain pending;
 map UI still needs its separate design choice. New work remains uncommitted after
 `eafbb8e`.
+
+
+### Replay original Statistics coordination plan (2026-12-07)
+
+Terminal backend work is pushed as `0ac1de6`. Reuse the previously approved
+original mini-game one-player Statistics on both phones, host-only advance and
+both final fades. No new layout/art/font/control direction is introduced. Add
+a replay-specific typed binding derived from the existing original mini-game
+view; reject ordinary result/return binding and dead/abandoned replay routes.
+Read the same temporary debrief data, selected native level name, episode and
+agreed host elapsed time, keeping full saved campaign values separate.
+
+Add OTR6 (68/72-byte original completion codec) backend screen coordination,
+separate from ordinary OT2D. Require the exact current agreed replay terminal
+checkpoint and bind its digest/tick/session/epoch in the existing Completion
+state machine. Host elapsed time is authoritative; guest sends zero and learns
+host time before screen binding. Guest may prepare its local completion owner
+when a valid peer result arrives only after terminal agreement; no screen or
+restore is created by that packet. Summary, Statistics and final-fade stages
+use existing readiness/host-advance rules; stage three gates the final held
+screen checkpoint. Death/abandonment has no Statistics view but still needs the
+explicit existing no-view phase/fade accounting before restoration.
+
+Expose backend APIs for proposal/readiness/advance/host-clock, a current replay
+Statistics owner and a phase-three held checkpoint. Revalidate terminal/native/
+flight on source boundaries and final checkpoint; poll existing deadlines without
+frame-loop filesystem work. Clear screen ownership with terminal cleanup. No
+actual saved-state application or automatic session scene/map entry is added.
+Tests cover actual ENet terminal-to-screen agreement/host clock, slow readiness,
+host-only progression, final fade barrier and held target; render both roles'
+original replay Statistics with controlled successful TIME WAR evidence and
+verify original navigation/single-player data/time. Include original screen/return
+regressions, isolated APPDATA and format/lint/resource/diff checks. No native
+mechanics/RNG/profile writes, device/internet/package handover. New work stays
+uncommitted after the single authorized commit `0ac1de6`.
+
+
+### Replay original Statistics coordination evidence (2026-12-07)
+
+Implemented `network_mini_game_replay_debrief.gd` as a typed binding over the
+approved original mini-game one-player Statistics. It accepts only a live replay
+return owner with successful Statistics data, rejects ordinary result/return
+binding and death/abandonment, and reuses the exact fonts, palette, background,
+phase navigation, host-only input and original final fade. Replay debrief metadata
+now includes the selected native level name, matching the existing mini-game
+binding; terminal native stats and saved campaign values are unchanged.
+
+OTR6 uses the existing 68/72-byte completion codec under a separate domain,
+forwarded only in RUNNING startup. Backend screen coordination binds the exact
+current OTR4 terminal checkpoint digest/tick/session/epoch, negotiates the host's
+elapsed time (guest sends zero), and uses the unchanged summary/Statistics/final-
+fade readiness and host-advance state machine. A guest can prepare its local
+completion owner from a valid result only after terminal agreement; no view or
+restore is created by reception. Death returns expose no Statistics owner and
+still require explicit no-view/final-fade accounting. Phase three produces a
+held screen checkpoint retaining terminal and agreed host clock. Native and
+saved campaign remain owned; no application or automatic session/map entry occurs.
+
+Validation: **19 focused executions passed**, both actual Godot exits zero,
+no errors/failures/skips/orphans:
+
+- `build/replay-statistics-final-report`: two new binding/rendering cases, six
+  original return/Statistics cases inherited into the suite and repeated
+  explicitly, and four startup/actual build-content identity cases (18 total).
+  Both replay roles render original one-player TIME WAR statistics, score and
+  2:05 time; only host input requests advance. Wrong role/elapsed/dead or ordinary
+  binding is refused. Original palette/fade-exit regressions also pass. Images
+  `build/replay-statistics-1.png` and `-2.png` were visually inspected: original
+  layout/art/font, host Continue and guest waiting prompt are preserved.
+- `build/replay-screens-live-report`: one actual ENet/adopted-native death-return
+  case agrees host time 125, rejects guest advance, waits for slow peer readiness
+  and both phase-three completions, returns identical held checkpoints, preserves
+  the ended native and blocks ordinary restoration. Native-owner loss revokes the
+  final checkpoint. Prior campaign/presentation boundaries are controlled fixtures;
+  no-view readiness explicitly models this death path's final fade accounting.
+
+Deep inherited suites were excluded. An initial render test expected an extra
+array layer in its text assertion; the UI already rendered correctly, and the
+assertion was corrected before the passing run. That failed run is not counted.
+The successful TIME WAR rendering uses controlled terminal evidence; this is not
+a naturally earned successful replay-to-Statistics live journey or automatic
+session scene handoff. Formatter/linter/resource/diff checks pass for all seven
+changed/new GDScript files. Absolute isolated APPDATA was used; no normal profile,
+physical phones, internet or exported-package handover. No gameplay/RNG changes.
+
+Next: apply the exact retained saved campaign only after the current phase-three
+checkpoint, released view borrows and source/content/native revalidation. Retire
+replay input/target ownership atomically, preserve source observer/history and
+wire returned shop/ending plus session/debrief ownership. Automatic replay entry
+and original map-selection UI remain pending (map UI needs its design choice).
+New work remains uncommitted after `0ac1de6`.
