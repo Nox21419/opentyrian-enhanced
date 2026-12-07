@@ -122,6 +122,11 @@ var _replay_screen_source := {}
 const ReplayCampaign := preload("res://scripts/network_mini_game_replay_campaign.gd")
 const ReplayRoute := preload("res://scripts/network_mini_game_replay_route.gd")
 var _replay_return_route: RefCounted
+const ReplayShopWire := preload("res://scripts/network_mini_game_replay_shop_protocol.gd")
+const ReplayShopAgreement := preload("res://scripts/network_mini_game_replay_shop_agreement.gd")
+var _replay_shop_flow: RefCounted
+var _replay_shop_early := PackedByteArray()
+var _replay_shop_deadline := 0
 var _replay_application := {}
 var _replay_application_source: RefCounted
 var _mini_campaign_state := {}
@@ -623,6 +628,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_preparation()
 	_poll_replay_handoff()
 	_poll_replay_terminal()
+	_poll_replay_shop()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2680,6 +2686,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayShopWire.MAGIC.to_utf8_buffer():
+		_receive_replay_shop(packet)
+		return
 	if packet.slice(0, 4) == ReplayScreenWire.MAGIC.to_utf8_buffer():
 		_receive_replay_screens(packet)
 		return
@@ -3137,6 +3146,11 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _replay_shop_flow != null:
+		_replay_shop_flow.stop()
+	_replay_shop_flow = null
+	_replay_shop_early = PackedByteArray()
+	_replay_shop_deadline = 0
 	if _replay_return_route != null:
 		_replay_return_route.clear()
 	_replay_return_route = null
@@ -4618,6 +4632,104 @@ func restored_replay_route() -> Dictionary:
 	if not running() or _replay_return_route == null:
 		return {}
 	return _replay_return_route.descriptor()
+
+
+func prepare_restored_replay_shop() -> bool:
+	if not prepare_restored_replay_route():
+		return false
+	var route := restored_replay_route()
+	if route.is_empty() or route.kind != "shop":
+		return false
+	if _replay_shop_flow != null:
+		var current: RefCounted = _replay_shop_flow
+		return current.poll() or (running() and _fail(current.error))
+	var context := {
+		"session": route.session, "epoch": route.epoch, "tick": route.tick, "decision": 1, "player": player_for_view()
+	}
+	var flow := ReplayShopAgreement.new()
+	if not flow.begin(context, _replay_return_route):
+		return _fail(flow.error)
+	_replay_shop_flow = flow
+	if not _replay_shop_early.is_empty():
+		var packet := _replay_shop_early
+		_replay_shop_early = PackedByteArray()
+		_replay_shop_deadline = 0
+		if not flow.receive(packet):
+			return _fail(flow.error)
+	return _settle_replay_shop()
+
+
+func propose_restored_replay_shop_start() -> bool:
+	return prepare_restored_replay_shop() and _replay_shop_flow.offer() and _settle_replay_shop()
+
+
+func restored_replay_shop_start_checkpoint() -> Dictionary:
+	if not running() or _replay_shop_flow == null:
+		return {}
+	var flow: RefCounted = _replay_shop_flow
+	var receipt: Dictionary = flow.receipt()
+	if not running():
+		return {}
+	if receipt.is_empty():
+		if not flow.error.is_empty():
+			_fail(flow.error)
+		return {}
+	var route := restored_replay_route()
+	if route.is_empty():
+		return {}
+	var checkpoint := {"domain": "restored_replay_shop_checkpoint", "route": route, "agreement": receipt, "held": true}
+	checkpoint["digest"] = StoryScript.digest(checkpoint)
+	return checkpoint
+
+
+func _settle_replay_shop() -> bool:
+	var flow: RefCounted = _replay_shop_flow
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error) if running() else false
+	changed.emit()
+	return running()
+
+
+func _poll_replay_shop() -> void:
+	if running() and _replay_shop_flow != null and not _replay_shop_flow.poll_deadline():
+		_fail(_replay_shop_flow.error)
+	if running() and not _replay_shop_early.is_empty() and Time.get_ticks_msec() >= _replay_shop_deadline:
+		_fail("replay_shop_early_timeout")
+
+
+func _receive_replay_shop(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_shop_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _replay_shop_flow == null:
+		var terminal := restored_replay_terminal_checkpoint()
+		if (
+			message.kind != "offer"
+			or message.epoch != _pause.epoch
+			or replay_screen_phase() != 3
+			or terminal.is_empty()
+			or message.tick != terminal.route.terminal.tick
+			or terminal.route.script.get("stop") != "shop"
+		):
+			_fail("replay_shop_before_return")
+			return
+		if not _replay_shop_early.is_empty() and _replay_shop_early != packet:
+			_fail("conflicting_early_replay_shop")
+			return
+		if _replay_shop_early.is_empty():
+			_replay_shop_early = packet.duplicate()
+			_replay_shop_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var flow: RefCounted = _replay_shop_flow
+	if not flow.receive(packet):
+		if running():
+			_fail(flow.error)
+		return
+	_settle_replay_shop()
 
 
 func _receive_retired_replay_terminal(message: Dictionary) -> void:

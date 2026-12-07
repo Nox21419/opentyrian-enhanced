@@ -587,3 +587,16 @@ and cleanup revoke access; saved values remain copied and held. Native-script
 fixtures and actual ENet application ownership pass. Replay-specific peer Start,
 original scene/session handoff and ending/effect ownership remain pending; this
 ledger grants no ordinary return, peer, load, epoch or profile authority.
+
+
+## Replay returned-shop Start agreement addendum (2026-12-07)
+
+Read the OTR7 plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_shop_agreement.gd`, its codec and agreement/connection
+tests before replay returned-shop integration. Explicit backend APIs compare the
+current applied replay Route owner, complete saved state/menu/default Start.
+Bounded phase-three early offers do not force guest application. Held receipts
+bind application/route/menu/choice without next_epoch or scene/load/effect
+authority. Queued controls, actual ENet/native slow-guest application and startup
+regressions pass. Original host shop/guest-wait scene binding and replay ending/
+effect/session ownership remain pending; ordinary OT2K is unchanged.

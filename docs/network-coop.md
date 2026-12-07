@@ -10409,3 +10409,76 @@ then wire the approved original host shop/guest wait. Direct and post-shop repla
 ending presentation/effects require their own retained owner binding; automatic
 session/debrief handoff and original map selection remain pending. The held route
 added here intentionally grants none of those subsequent authorities.
+
+
+### Replay returned-shop Start agreement plan (2026-12-07)
+
+Return-route ownership is pushed as `19a782f`. Add a replay-specific OTR7
+96-byte digest-only comparison using the maintained five-message agreement.
+Bind the actual current replay Route owner and its complete descriptor (including
+application/state/menu/native default Start), session, replay epoch and terminal
+tick. Compare a sealed proposal digest plus original menu digest. Revalidate
+owner at begin/offer/receive/settle/receipt; retain deadline-only frame polling.
+A completed held receipt binds application/route/menu/choice and strips next_epoch.
+It grants no load, ending, profile/effect or scene authority. Direct endings
+cannot enter this shop agreement; ordinary OT2K remains isolated.
+
+Backend explicit prepare/propose/checkpoint APIs require locally applied campaign
+and its verified route. Route OTR7 only in RUNNING startup/gameplay. A single
+bounded early host offer may wait only at current replay phase three and exact
+session/epoch/terminal tick; reception must not force guest application or route
+creation. Guest explicitly applies and prepares, then compares its own derived
+route before responding. Conflicting early controls/future contexts fail closed;
+old/foreign controls are ignored consistently with existing protocols. Cleanup
+retires flow/early state and deadline polling detects incomplete exchanges.
+
+Test queued full exchange/duplicates, codec domain isolation/wrong sender and
+malformed packets, mismatched route/context, owner drift/clear and timeout. Test
+actual ENet with host already applied and guest phase-three held: offer stages,
+guest stays unapplied, explicit application/preparation completes identical held
+checkpoints, no next epoch/native/scene/input authority and source drift revokes
+receipt. Use isolated APPDATA and exclude inherited suites. Run configured
+format/lint/resource/diff checks. No frontend or gameplay changes; original shop
+scene integration is a later step under its existing approved direction. New
+work remains uncommitted after single authorized/pushed `19a782f`.
+
+
+### Replay returned-shop Start agreement evidence (2026-12-07)
+
+Implemented OTR7 codec, `network_mini_game_replay_shop_agreement.gd` and explicit
+backend prepare/propose/checkpoint APIs. The actual retained replay Route owner
+is revalidated at each comparison boundary; sealed full-route proposal and menu
+digests cover applied values and original native default Start. The held receipt
+binds application/route/menu/choice, retains replay session/epoch/terminal tick,
+and strips next_epoch. Ordinary OT2K and direct ending paths remain separate.
+RUNNING startup forwards only the exact 96-byte domain. Backend stages one bounded
+phase-three host offer without forcing local application; explicit guest prepare
+consumes it only against its own applied route. Deadline-only frame polling and
+cleanup retire incomplete flows/early offers. Receipt reads safely handle source
+validation clearing backend ownership during the callback. No scene, loading,
+epoch, profile/effect, gameplay/RNG or native code changes are included.
+
+Seven focused cases passed in `build/replay-shop-report`, actual Godot exit zero,
+with no errors/failures/skips/orphans. Two queued/native-script fixture cases
+cover full five-message exchange/duplicates, held copied receipts, wrong sender,
+reserved-byte/truncation and ordinary-domain isolation, mismatched routes/context,
+direct-ending refusal, source-owner drift/clear and timeout. One actual ENet/native
+case adopts and ends replay, completes phase-three coordination, applies host
+only, stages its offer while guest remains unapplied with its target alive,
+then explicitly applies/prepares guest and agrees identical held Start checkpoints.
+It verifies no next epoch/native/view/input or ordinary-route authority and
+revocation after deliberate source corruption. The expected source-corruption
+fixture diagnostic is printed; this is a passing rejection check. Four existing
+startup/real build-content identity regressions also pass. Deep inherited suites
+are excluded. Prior campaign/presentation boundaries are controlled fixtures,
+not a naturally earned complete phone journey or automatic shop scene handoff.
+
+All six changed/new GDScript files pass configured formatter/linter,
+resource-reference and diff whitespace checks. Tests used isolated absolute
+APPDATA. No normal profile, phones, internet or package handover. New work is
+uncommitted after the single authorized/pushed `19a782f`.
+
+Next: bind the approved original host-operated shop/guest-wait scene to this
+replay-owned menu and explicit Start checkpoint, preserving retained autosave
+semantics. Direct/post-shop ending ownership/effects and automatic session/
+debrief handoff remain pending; map-selection UI still needs its design choice.
