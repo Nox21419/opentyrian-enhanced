@@ -10482,3 +10482,111 @@ Next: bind the approved original host-operated shop/guest-wait scene to this
 replay-owned menu and explicit Start checkpoint, preserving retained autosave
 semantics. Direct/post-shop ending ownership/effects and automatic session/
 debrief handoff remain pending; map-selection UI still needs its design choice.
+
+
+### Replay returned-shop original scene handoff plan (2026-12-07)
+
+OTR7 is pushed as `c557bd0`. Implement explicit Android session entry for the
+already approved original host-operated Arcade menu/guest lobby wait. Reuse
+network_arcade_menu and its restored-menu contract, original fonts/palette/music,
+raw equipment, full-width cash, unavailable original device rows and original
+Options; do not add artwork/widgets or change desktop/local shop behavior.
+The existing choice covers this same screen and ownership direction.
+
+Retain replay route/menu and agreed Start separately from ordinary restored
+mini-game/episode fields. Explicit entry requires live backend, current applied
+phase-three replay application and successful local route/OTR7 preparation; it
+must not silently consume ordinary return provenance or auto-apply on reception.
+Use existing scene replacement/detach and progress generation guards. Session
+process/backend-change routing must prioritize this owner over old retained
+mini-game checkpoints, including disconnect/source change, replacement and stop.
+Expose the replay menu through the existing original Arcade/Options read API and
+full-width cash helper only while backend route matches. Host Start proposes
+OTR7; guest cannot start. Completed receipts move both to existing lobby and
+retain exact checkpoint with no automatic ending/load/epoch/effects. Keep
+Options/Ready/navigation semantics and retained in-memory autosave without disk.
+
+Test actual ENet phase-three replay/application with explicit host scene entry,
+real original Arcade touch press/release Start, guest offer staging before local
+entry, explicit guest entry and shared checkpoint/lobby outcome. Verify exact
+cash/equipment, dimmed device rows, duplicate entry/copies, Options state/return,
+no Ready or flight/native revival, original source preservation, invalid platform
+or pre-application refusal and cleanup/source drift. Capture and inspect host
+menu; use controlled guest scene adapter (existing lobby tested independently).
+Run original menu regression, configured format/lint/resource/diff checks with
+isolated APPDATA. No mechanics/RNG/native/profile changes or phone/package claim.
+Automatic replay terminal/debrief scene scheduling and replay ending ownership
+remain follow-up work. New work stays uncommitted after single authorized commit.
+
+
+Scene integration investigation: the first fixture polled an inactive dummy
+Options lobby and falsely disconnected; disable polling on that test-only peer.
+A subsequent live run exposed a real 30-second agreement timeout from per-frame
+full content revalidation. Before implementing the correction, use a backend
+current-owner route hint for frame/render checks only (exact cached route,
+source object/native/configuration/state/history/context, no filesystem hash).
+Full application/content verification remains at actual entry/proposal/receipt
+boundaries. Poll readiness cheaply before reading a final receipt and stop
+revalidating an empty receipt each frame. Create OTR7 only on host Start or an
+early offer after explicit local application/entry, so arbitrary menu/Options
+waits do not start a handshake deadline. This hint grants no receipt/scene/load
+authority. Guard synchronous backend-change emission during entry against an
+unrelated automatic player handoff. Validate all corrections with the scene test.
+
+
+### Replay returned-shop original scene handoff evidence (2026-12-07)
+
+Explicit Android session `begin_restored_replay_shop` now consumes only an
+already applied replay route, retains its menu/choice independently of ordinary
+mini-game state, and enters the existing original host Arcade or guest lobby.
+The shared Arcade/Options menu contract supplies exact raw equipment, original
+shop music and full-width cash with no new layout/artwork or profile writes.
+Host touch release requests OTR7; an explicitly entered guest prepares against
+its own route when the offer is pending. Both sessions retain the same final
+checkpoint and move to the existing lobby. The destination stays held: no ending,
+new native, Ready/flight, epoch, disk autosave or profile/effect authority.
+
+Backend-change/frame routing prioritizes replay shop ownership over old retained
+ordinary mini-game checkpoints. Entry suppresses reentrant unrelated player
+handoffs. Stop/disconnect/source drift/replacement revoke the route and ordinary
+shop checkpoint reads remain empty during replay ownership. Lightweight exact
+route/source/state/history/context hints support rendering/scheduling without
+filesystem hashing; full content validation remains at actual entry/Start/
+receipt boundaries. OTR7 is created on Start/pending offer, not idle menu/Options,
+and the session only reads a final receipt after cheap complete readiness.
+
+Eight focused cases passed in `build/replay-shop-scene-owned-report`, actual
+Godot exit zero, no errors/failures/skips/orphans. The new actual ENet/native
+scene case covers pre-application/platform refusal, idempotent original host
+entry, raw equipment/full-width cash, unavailable device rows, Options state/
+return, absent idle handshake deadline, copied menu data, real touch press then
+release Start, slow guest remaining unapplied, explicit guest entry and identical
+held checkpoint/lobby outcome. It also checks no unrelated player handoff,
+ordinary checkpoint/Ready/start/native revival and retained autosave without disk
+writes, then deliberate original-source corruption cleanup. Its expected source
+rejection diagnostic is printed; the test passed. Five original Arcade menu
+regressions (including Options/continuation/next-episode paths) and two OTR7
+exchange/mismatch/timeout regressions pass on the final source as well.
+
+Earlier runs were interrupted for guards or failed: the inactive test-only lobby
+peer caused a false disconnect, and repeated full content verification during
+frame polling caused a real agreement timeout. Neither failed/interrupted run is
+counted. The successful scene run disables dummy lobby polling and retains full
+checks at ownership boundaries; it does not extend protocol timeouts. Prior
+campaign/terminal/presentation boundaries remain controlled fixtures. Host uses
+the actual Arcade scene; guest uses an isolated scene adapter because the real
+lobby's singleton ownership is tested separately. This is explicit entry, not an
+automatic earned replay-to-shop phone journey.
+
+The host capture `build/replay-return-shop.png` was visually inspected: original
+320x200 Game Menu artwork/font/highlights, dimmed device rows, Start/Options/Quit
+and phone ownership labels are preserved. Full-width artificial cash values are
+retained in the original score lines. All four changed/new GDScript files pass
+project-configured format/lint/resource-reference and diff checks. Tests used
+absolute isolated APPDATA; no normal profile, phone/internet or package handover.
+New work is uncommitted after the single authorized/pushed `c557bd0`.
+
+Next: bind direct and post-shop replay endings to their own current replay
+route/Start provenance and original both-phone host-advanced ending owner.
+Automatic replay terminal/debrief/application/shop scheduling remains pending,
+as does original map-selection UI (which needs its design choice).

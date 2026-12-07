@@ -12,6 +12,9 @@ const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
+var _replay_shop_entering := false
+var _replay_shop_route := {}
+var _replay_shop_choice := {}
 var _restored_shop_menu := {}
 var _restored_shop_choice := {}
 var _mini_return_route_queued := false
@@ -263,6 +266,9 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_replay_shop_entering = false
+	_replay_shop_route.clear()
+	_replay_shop_choice.clear()
 	_restored_player_queued = false
 	_restored_player_loading = false
 	_restored_player_manifest.clear()
@@ -424,9 +430,15 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
+	if _replay_shop_entering:
+		return
 	if _restored_player_loading:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
+		return
+	if not _replay_shop_route.is_empty():
+		if not backend.running():
+			_end_progress_checked.call_deferred("replay_shop_disconnected", _progress_generation)
 		return
 	if not _mini_return_checkpoint.is_empty():
 		if not backend.running():
@@ -525,6 +537,9 @@ func _process(_delta: float) -> void:
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
+	if not _replay_shop_route.is_empty():
+		_drive_replay_shop()
+		return
 	if _restored_player_loading:
 		_drive_restored_player_load()
 		return
@@ -603,6 +618,22 @@ func continuation_menu() -> Dictionary:
 
 
 func start_continuation_from_arcade() -> bool:
+	if not _replay_shop_route.is_empty():
+		if (
+			not continuing
+			or not selecting_arcade
+			or not is_instance_valid(backend)
+			or backend.player_for_view() != 1
+			or restored_shop_menu().is_empty()
+		):
+			return false
+		if not backend.propose_restored_replay_shop_start():
+			return false
+		selecting_arcade = false
+		_returning = true
+		_progress = Progress.CHOOSING
+		changed.emit()
+		return true
 	if not _restored_episode_shop_menu.is_empty():
 		if (
 			not continuing
@@ -1373,6 +1404,9 @@ func _end_progress(reason: String) -> void:
 
 
 func continuation_cash(player: int) -> String:
+	if not _replay_shop_route.is_empty() and player in [0, 1]:
+		var menu := restored_shop_menu()
+		return RestoredScore.decimal(menu.cash[player]) if not menu.is_empty() else "0"
 	if not _restored_episode_shop_menu.is_empty() and player in [0, 1]:
 		return RestoredScore.decimal(_restored_episode_shop_menu.cash[player])
 	if not _restored_shop_menu.is_empty() and player in [0, 1]:
@@ -1546,6 +1580,80 @@ func _start_mini_return_route(expected_backend: int, expected_scene: int) -> voi
 		changed.emit()
 
 
+## Explicit replay application already exists; no automatic restore or ending.
+func begin_restored_replay_shop() -> bool:
+	if platform_name.call() != "Android" or not is_instance_valid(backend) or not backend.running():
+		return false
+	_replay_shop_entering = true
+	var prepared: bool = backend.prepare_restored_replay_route()
+	_replay_shop_entering = false
+	if not prepared:
+		return false
+	var route: Dictionary = backend.restored_replay_route()
+	if route.is_empty() or route.kind != "shop":
+		return false
+	if not _replay_shop_route.is_empty():
+		return _replay_shop_route == route
+	_replay_shop_route = route
+	_replay_shop_choice.clear()
+	_progress_generation += 1
+	_progress_queued = false
+	_progress_decision_requested = false
+	_progress_choice_requested = false
+	selected_episode = route.menu.episode
+	selected_difficulty = route.menu.settings.initial_difficulty
+	continuing = true
+	_progress = Progress.ARCADE
+	selecting_arcade = backend.player_for_view() == 1
+	selecting_options = false
+	arcade_row = 2
+	options_row = 2
+	last_player_exit = "replay_shop_entered"
+	_move_progress_scene(ARCADE_SCENE if selecting_arcade else LOBBY_SCENE)
+	changed.emit()
+	return continuing
+
+
+func restored_replay_shop_choice_checkpoint() -> Dictionary:
+	if restored_shop_menu().is_empty() or _replay_shop_route.is_empty() or _replay_shop_choice.is_empty():
+		return {}
+	var checkpoint: Dictionary = backend.restored_replay_shop_start_checkpoint()
+	return _replay_shop_choice.duplicate(true) if checkpoint == _replay_shop_choice else {}
+
+
+func _drive_replay_shop() -> void:
+	if not backend.running():
+		_end_progress("replay_shop_disconnected")
+		return
+	var current: Node = current_scene.call()
+	if (
+		current != null
+		and current.scene_file_path not in [ARCADE_SCENE, LOBBY_SCENE, "res://scenes/network_options.tscn"]
+	):
+		_end_progress("replay_shop_scene_replaced")
+		return
+	if restored_shop_menu().is_empty():
+		_end_progress("replay_shop_source_changed")
+		return
+	if not _replay_shop_choice.is_empty():
+		return
+	if backend.restored_replay_shop_offer_pending() and not backend.prepare_restored_replay_shop():
+		_end_progress("replay_shop_prepare_failed")
+		return
+	if not backend.restored_replay_shop_start_agreed():
+		return
+	var checkpoint: Dictionary = backend.restored_replay_shop_start_checkpoint()
+	if checkpoint.is_empty():
+		return
+	_replay_shop_choice = checkpoint
+	selecting_arcade = false
+	selecting_options = false
+	_progress = Progress.CHOOSING
+	last_player_exit = "replay_shop_start_agreed"
+	_move_progress_scene(LOBBY_SCENE)
+	changed.emit()
+
+
 func begin_restored_shop() -> bool:
 	if platform_name.call() != "Android" or mini_game_return_checkpoint().is_empty():
 		return false
@@ -1576,6 +1684,16 @@ func begin_restored_shop() -> bool:
 
 
 func restored_shop_menu() -> Dictionary:
+	if not _replay_shop_route.is_empty():
+		return (
+			_replay_shop_route.menu.duplicate(true)
+			if (
+				is_instance_valid(backend)
+				and backend.running()
+				and backend.restored_replay_route_current(_replay_shop_route)
+			)
+			else {}
+		)
 	if not _restored_episode_shop_menu.is_empty():
 		return (
 			_restored_episode_shop_menu.duplicate(true)
@@ -1592,6 +1710,8 @@ func restored_shop_menu() -> Dictionary:
 
 
 func restored_shop_choice_checkpoint() -> Dictionary:
+	if not _replay_shop_route.is_empty():
+		return {}
 	if not _restored_episode_shop_menu.is_empty():
 		return {}
 	return _restored_shop_choice.duplicate(true) if not restored_shop_menu().is_empty() else {}

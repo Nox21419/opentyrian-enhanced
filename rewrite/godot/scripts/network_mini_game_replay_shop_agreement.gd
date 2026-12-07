@@ -54,6 +54,11 @@ func poll_deadline() -> bool:
 	return error.is_empty() and _exchange != null and (_exchange.poll() or _fail(_exchange.error))
 
 
+## Scheduling hint only; receipt still validates the current owner.
+func complete_hint() -> bool:
+	return poll_deadline() and _exchange.complete()
+
+
 func receive(packet: PackedByteArray) -> bool:
 	return poll() and (_exchange.receive(packet) or _fail(_exchange.error))
 

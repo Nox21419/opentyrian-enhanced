@@ -600,3 +600,17 @@ bind application/route/menu/choice without next_epoch or scene/load/effect
 authority. Queued controls, actual ENet/native slow-guest application and startup
 regressions pass. Original host shop/guest-wait scene binding and replay ending/
 effect/session ownership remain pending; ordinary OT2K is unchanged.
+
+
+## Replay returned-shop original scene addendum (2026-12-07)
+
+Read the scene plan/evidence in `docs/network-coop.md`, explicit session
+`begin_restored_replay_shop` and `network_mini_game_replay_shop_scene_test.gd`.
+Applied replay routes now enter the approved existing host Arcade/guest lobby,
+reuse original menu/Options and agree touch Start over OTR7 into a held lobby
+checkpoint. Idle menu/Options has no handshake deadline. Frame/render checks use
+current-owner hints; full content verification stays at entry/Start/receipt.
+Actual ENet/native scene and original menu/agreement regressions pass. Source
+corruption/cleanup revoke ownership. Automatic replay return scheduling and
+replay direct/post-shop ending/effect owners remain pending; no phone/package
+verification or new load/epoch/profile authority is implied.

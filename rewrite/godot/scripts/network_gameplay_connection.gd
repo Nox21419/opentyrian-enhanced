@@ -122,6 +122,7 @@ var _replay_screen_source := {}
 const ReplayCampaign := preload("res://scripts/network_mini_game_replay_campaign.gd")
 const ReplayRoute := preload("res://scripts/network_mini_game_replay_route.gd")
 var _replay_return_route: RefCounted
+var _replay_route_hint := {}
 const ReplayShopWire := preload("res://scripts/network_mini_game_replay_shop_protocol.gd")
 const ReplayShopAgreement := preload("res://scripts/network_mini_game_replay_shop_agreement.gd")
 var _replay_shop_flow: RefCounted
@@ -3154,6 +3155,7 @@ func _clear_mini_game() -> void:
 	if _replay_return_route != null:
 		_replay_return_route.clear()
 	_replay_return_route = null
+	_replay_route_hint.clear()
 	_replay_application.clear()
 	_replay_application_source = null
 	_clear_replay_terminal()
@@ -4625,13 +4627,47 @@ func prepare_restored_replay_route() -> bool:
 	if not owner.capture(restored_replay_campaign_application):
 		return false
 	_replay_return_route = owner
-	return true
+	_replay_route_hint = owner.descriptor()
+	return not _replay_route_hint.is_empty()
 
 
 func restored_replay_route() -> Dictionary:
 	if not running() or _replay_return_route == null:
 		return {}
 	return _replay_return_route.descriptor()
+
+
+## Scheduling/render hint only. Full content checks remain at agreement boundaries.
+func restored_replay_route_current(expected: Dictionary) -> bool:
+	if (
+		not running()
+		or _replay_return_route == null
+		or _replay_application.is_empty()
+		or expected != _replay_route_hint
+	):
+		return false
+	var record := _replay_application
+	if (
+		_preparation != _replay_application_source
+		or _mini_campaign_state != record.state
+		or _episode_history != record.state.history
+		or _active_replay_flight != null
+		or not _replay_source_matches(record.preparation)
+	):
+		return _fail("replay_application_source_changed")
+	var context := _gameplay_context()
+	return (
+		context.session == record.screens.terminal.flight.session
+		and _pause.epoch == record.screens.terminal.flight.epoch
+	)
+
+
+func restored_replay_shop_offer_pending() -> bool:
+	return running() and not _replay_shop_early.is_empty()
+
+
+func restored_replay_shop_start_agreed() -> bool:
+	return running() and _replay_shop_flow != null and _replay_shop_flow.complete_hint()
 
 
 func prepare_restored_replay_shop() -> bool:
