@@ -427,3 +427,12 @@ adding an ADR, index it and note what it supersedes. When resolving a stale
 section, remove or revise the corresponding warning here. Recheck paths and
 the review commit/date after a deliberate documentation audit. Keep this as
 one routing file; do not turn it into another copy of every specification.
+
+
+## Restored destination audit addendum (2026-12-07)
+
+For mini-game return loading, read the restored destination ledger/native audit
+in `docs/network-coop.md` and `network_mini_game_destination.gd` / its test.
+All three shipped returned shops reach episode endings through original default
+Start; optional map and direct-success destinations require a separate audit.
+The detached ledger preserves pending effects and grants no load/epoch authority.

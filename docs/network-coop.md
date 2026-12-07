@@ -9222,3 +9222,73 @@ under `build/`; no normal user profile, physical device, internet or exported
 package was involved. Automatic restored next-episode handoff is source-tested;
 same-episode restored return loading and end-to-end physical/internet validation
 remain outstanding. No additional commit is authorized after `30dbc72`.
+
+
+### Same-episode restored return loading plan (2026-12-07)
+
+Automatic cross-episode handoff is committed/pushed as `ce77a8d`. The remaining
+same-episode path starts with an applied saved mini-game campaign and a held
+OT2K original shop Start checkpoint. It must not impersonate an ordinary level
+result or use the cross-episode loader's fresh observer reset.
+
+Implement in bounded increments: (1) a detached native-rederived route ledger
+binding the saved state, menu, complete Start choice and structural agreement
+receipt; admit only a plain supported level destination, preserving saved seed,
+cash/equipment/carry/history and explicit script inputs, with no epoch or native
+allocation. Reject story/music/save/mini-game effects until an owned receipt flow
+exists. A structural receipt is not live authority: callers must independently
+revalidate the current backend checkpoint. (2) Capture independently owned target
+content/native preparation and compare complete diagnostics through a separate
+wire domain, binding the retained source content/configuration and ledger.
+(3) Adopt atomically only after agreement and released view borrows, retain the
+existing episode observer/history, begin its next level as ordinary continuation
+does, and retire old mini-game controls. Investigate observer lifecycle and saved
+checkpoint semantics before that mutation; ask for express approval if mechanics
+equivalence remains uncertain. (4) Route the Android session into the already
+approved original player/HUD, fade and both-Ready barrier, with generation/scene
+checks, bounded waiting and safe lobby cleanup. Reuse original waiting screens;
+no new presentation is designed here.
+
+First increment tests native script rederivation, exact saved-value retention,
+independent returned data, RNG nonconsumption and changed/missing checkpoint,
+receipt, source and unsupported destination rejection. Later increments require
+real-native preparation, peer comparison/adoption, observer/tick and original
+scene regressions. All tests use isolated absolute APPDATA. No profile writes,
+physical/internet claim or package handover. The commit authorization was spent
+on `ce77a8d`; subsequent work remains uncommitted.
+
+
+### Restored destination ledger and native audit (2026-12-07)
+
+Implemented the first detached increment in `network_mini_game_destination.gd`.
+It rederives the original default Start from the saved campaign with the native
+parser, matches the complete held choice, validates the sealed OT2K receipt
+shape/menu/choice binding, and returns owned copies of exact saved values,
+script and history. It neither allocates an epoch/native runner nor grants load
+or observer-reset authority. Its receipt check is structural; subsequent backend
+integration must compare the current live checkpoint independently.
+
+Investigation corrected the preceding plan's assumption: all three shipped
+returned shops (episode/section 1/40, 4/44 and 4/39) reach `episode_end` via their
+original default map destination. The test covers each dead-player return and
+also an alive abandoned return. Complete ending screens/music remain in the
+ledger with `effects_pending = true`; they are not discarded or treated as a
+level. The initial plain-level-only builder was broadened into a destination
+ledger after this native evidence. Live restoration/loading is not implemented
+by this increment. Optional map selection may expose level targets, so future
+work should audit those targets and direct successful mini-game returns before
+building a loader for a route that the default shop does not take. Existing
+ending ownership remains unchanged.
+
+Validation: `build/restored-destination-verified-report` has **11 focused test
+executions**, actual Godot exit zero, no errors/failures/skips/orphans: three new
+destination cases and four shop regressions inherited into the new suite and
+also run explicitly. Deeper ancestors were excluded. Tests cover native default
+ending routes, exact retained values and independent copies, no Godot RNG draw,
+missing/resealed wrong choices/receipt bindings, malformed epoch/extra fields
+and changed source. Receipts are detached fixtures, not earned network receipts.
+An initial inferred-type compile error and incorrect test assumptions about a
+level destination were corrected before the passing run; earlier runs are not
+passing evidence. Formatter/linter/resource/diff checks pass. Isolated APPDATA
+was used; no physical phones, internet or package handover. New work is uncommitted
+after `ce77a8d`.
