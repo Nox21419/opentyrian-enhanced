@@ -436,3 +436,12 @@ in `docs/network-coop.md` and `network_mini_game_destination.gd` / its test.
 All three shipped returned shops reach episode endings through original default
 Start; optional map and direct-success destinations require a separate audit.
 The detached ledger preserves pending effects and grants no load/epoch authority.
+
+
+## Restored map/success audit addendum (2026-12-07)
+
+`network_mini_game_route_audit_test.gd` asserts both native map choices for each
+returned shop under death/abandonment: replay the mini-game or episode ending,
+with no ordinary flight target. Supported successful TIME WAR also ends the
+episode. Read its evidence/next replay-intent plan in `docs/network-coop.md`
+before adding restored map selection or a same-episode loader.

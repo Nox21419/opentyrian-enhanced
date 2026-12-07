@@ -9292,3 +9292,69 @@ level destination were corrected before the passing run; earlier runs are not
 passing evidence. Formatter/linter/resource/diff checks pass. Isolated APPDATA
 was used; no physical phones, internet or package handover. New work is uncommitted
 after `ce77a8d`.
+
+
+### Optional-map and successful-return audit plan (2026-12-07)
+
+Destination ledger is pushed as `40e761c`. Before adding any loader, enumerate
+every native map pair in the three restored shops for death and abandonment,
+and independently run each section with the retained original script inputs.
+Do not alter the chosen map, expose new UI, synthesize an OT2K receipt, or
+activate a target. Audit each alive non-abandoned mini-game return through the
+existing owned return policy, recording stop, section, screens/music/autosave
+and whether another mini-game is encountered. Verify saved values and RNG
+remain unchanged. Use native scripts plus the existing controlled terminal
+fixtures; these tests are route coverage, not earned flights. Record concrete
+results and choose the next implementation from actual reachable destinations.
+Run focused audit/return regressions in isolated APPDATA and formatter/linter,
+resource and whitespace checks. No native mechanics, profile or frontend edits;
+no package handover. New work remains uncommitted after `40e761c`.
+
+
+### Optional-map and successful-return audit evidence (2026-12-07)
+
+Implemented `network_mini_game_route_audit_test.gd`, using native script reads
+and controlled terminal fixtures, with no production or frontend change.
+
+| Returned shop | Original map pairs (label, section) | Replay target | Default destination |
+|---|---|---|---|
+| Episode 1 section 40 | (5,41), (21,26) | Mini-game level file 18, next section 26 | Episode end section 26 |
+| Episode 4 section 44 | (5,45), (21,42) | Mini-game level file 18, next section 43 | Episode end section 42 |
+| Episode 4 section 39 | (5,40), (21,42) | Mini-game level file 17, next section 41 | Episode end section 42 |
+
+All six map targets were independently read for death and abandonment (12
+reads). First choices are explicitly mini-games, never ordinary flight; second
+choices are endings retaining original effects. No ordinary level loader is
+needed for these shipped map choices. Selecting the first choice would require
+a fresh mini-game checkpoint/entry/peer agreement using the restored campaign,
+not reuse of the completed mini-game's terminal or handoff receipt. This audit
+does not implement selection or grant replay authority.
+
+The only supported alive/non-abandoned restore completion is TIME WAR at episode
+4 section 40, as explicitly restricted by the existing restore policy. It runs
+section 41 with terminal cube count and alive=true, reaches episode-end section
+43, and retains ten screens and music indices [36,7]. Both Galaga-style live
+completion fixtures are rejected with `unsupported_mini_game_completion`; no
+new terminal semantics are inferred for them. Saved cash/carry/history remain
+unchanged. These are structural terminal fixtures, not naturally earned wins.
+
+Next implementation: establish a detached restored-shop replay intent bound to
+an explicitly selected native map pair and the applied saved campaign, then
+compare/own a fresh checkpoint/entry before any existing mini-game preparation
+or handoff is reused. Audit checkpoint capture's dependency on native terminal
+stats first: retained saved values must be used without reviving the completed
+runner or borrowing its mini-game earnings. A subsequent original map-selection
+screen still requires the repository's frontend design choice before UI work.
+The previously proposed ordinary same-episode loader is deferred because none
+of these audited routes needs it; custom content is outside this route evidence.
+
+Validation: **14 focused executions passed**, actual Godot exit zero, no errors,
+failures, skips or orphans, in `build/mini-route-audit-final-report`: two new audit
+cases plus six inherited return cases, and those six return regressions explicitly
+run again. Deeper ancestors were excluded. Exact map pairs, target classification,
+TIME WAR ending/effects, saved values and RNG nonconsumption are asserted.
+Initial discovery corrected an unavailable assertion helper and the assumption
+that all three live terminal fixtures were supported; failed runs are not counted.
+Formatter/linter/resource/whitespace checks pass. Absolute isolated APPDATA was
+used. No physical devices, internet, profile writes or package handover. New work
+remains uncommitted after `40e761c`.
