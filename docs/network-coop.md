@@ -9743,3 +9743,80 @@ not fabricate ordinary checkpoint/result/entry provenance or reuse retired
 mini-game terminal/handoff receipts. The original map-selection UI still needs
 its separate frontend design choice. New changes remain uncommitted after
 `b00c3c2`.
+
+
+### Replay terminal/return ownership plan (2026-12-07)
+
+Prepared backend integration is pushed as `ab015d0`. Before granting replay flight
+adoption, establish its distinct terminal/return ownership; the ordinary terminal
+and restore APIs require an ordinary Entry/Checkpoint and must not be forged.
+Add a detached owner taking a current retained replay-checkpoint callback and the
+locally owned final native node/presented tick. Use unchanged native stat reads
+and the existing terminal stat grammar, verify diagnostic/tick before and after
+reads, and seal a replay-domain terminal record bound to replay intent/checkpoint.
+The caller must later bind actual prepared/handoff/native ownership and agree the
+terminal; this local capture alone grants no network or restoration authority.
+
+Derive the approved held return policy from the complete retained campaign.
+Death/abandonment returns to its original shop; successful TIME WAR alone uses
+the selected script's next section and terminal cube count. Preserve the existing
+abandonment alive=true rule, reject mixed survivors/bonus and unsupported live
+Galaga completions, keep temporary terminal earnings only in separate debrief,
+and retain exact saved equipment/cash/carry/history/difficulty. Parse the native
+return script with these explicit inputs; preserve its effects without applying
+anything. Reject unsupported stops/another mini-game. Compare checkpoint identity
+before/after derivation; access revalidates callback and weak native final state.
+Poison stale/conflicting captures and deep-copy returned data; never step/free
+native or write Game/profile/epoch. No flight, new screen or input change.
+
+Test all three games under death/abandonment, original script comparison, exact
+saved fields and separated earnings, successful TIME WAR ending, unsupported
+terminal modes, changed checkpoint/native, conflicting captures, copy and RNG
+isolation. Controlled terminal/native-stat fixtures are explicit, not earned
+flights. Focused prior terminal/return regressions, isolated APPDATA and format/
+lint/resource/diff checks apply. Next integrate this provenance into replay
+terminal peer comparison before activation/adoption and final restore application.
+New work remains uncommitted after the single authorized commit `ab015d0`.
+
+
+### Detached replay terminal/return evidence (2026-12-07)
+
+Implemented `network_mini_game_replay_return.gd` and its tests. The owner captures
+a replay-domain final native record bound to the retained checkpoint/intent,
+using the existing terminal stat grammar and stable before/after diagnostic and
+tick reads. It derives the unchanged approved death/abandonment/TIME WAR policy,
+keeps the entire saved campaign separate from terminal debrief earnings, and
+retains the independently native-parsed return script and its effects. Callback
+identity is checked around capture; descriptor access revalidates the checkpoint
+and weak native final state, without freeing/stepping native or applying changes.
+Conflicting/stale recapture poisons the owner; output copies cannot mutate it.
+
+This owner deliberately does not accept or impersonate an ordinary Entry/result.
+It is local evidence only. Future backend integration must bind the exact adopted
+prepared native and new handoff/terminal agreement before any restore can occur.
+The retained replay checkpoint must survive adoption under its distinct owner;
+its preflight callback must not depend on retired original mini-game controls.
+No flight activation, epoch allocation, network receipt or restoration authority
+is added in this increment. The original UI and profile remain unchanged.
+
+Validation: **16 focused executions passed**, actual Godot exit zero, no errors,
+failures/skips/orphans, in `build/replay-return-final-report`: four new cases and
+six original return cases inherited into the new suite and repeated explicitly.
+Deeper ancestors were excluded. Native campaign scripts cover all three games'
+death/abandonment returns, exact retained campaign/cash/carry/history, original
+alive/cube inputs and RNG nonconsumption; TIME WAR success preserves ending
+section 43 and temporary debrief cash separately. Unsupported live Galaga,
+mixed survivors, bonus exits, changing stat reads, missing checkpoint, wrong
+presented tick, native/checkpoint drift and conflicting capture are rejected.
+Native stat nodes and prior agreements are controlled fixtures, not an earned
+replay or real replay-terminal ENet agreement. The earlier 15-case pass preceded
+the extra rejection case and is not added to this count. Formatter/linter/resource/
+whitespace checks pass. Absolute isolated APPDATA was used; no physical device,
+internet, profile write or exported-package handover was involved.
+
+Next: compare this distinct replay terminal/return proposal on both peers and
+bind its provenance to the fresh-epoch replay handoff, before adapting restoration
+application or enabling live flight. Native runner/adoption and original
+map-selection UI remain pending; frontend selection still needs its design
+choice. New work remains uncommitted after `ab015d0`; the subsequent user
+`continue` did not authorize another commit.

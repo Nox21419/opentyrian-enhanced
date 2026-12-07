@@ -496,3 +496,12 @@ is covered by `network_mini_game_replay_callback_test.gd`. Prepared receipts sta
 held without next_epoch. Replay adoption, terminal restoration and original
 map-selection UI remain pending; unproposed default Start is retired on replay
 selection so its timer cannot close the retained replay flow.
+
+
+## Detached replay terminal/return addendum (2026-12-07)
+
+`network_mini_game_replay_return.gd` and its test retain local final native evidence,
+original return scripts and exact saved campaign separately from mini-game earnings.
+Read their plan/evidence in `docs/network-coop.md` before replay activation or
+restoration. This owner grants no peer/epoch/restore authority; fresh handoff/native
+binding, terminal agreement and actual restore application remain pending.
