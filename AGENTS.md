@@ -464,3 +464,13 @@ in `network_mini_game_replay_agreement.gd`, `network_mini_game_replay_protocol.g
 Read their plan/evidence in `docs/network-coop.md`. Receipts remain held without
 next_epoch; live backend routing, ENet, preparation/handoff/return consumers and
 original map-selection UI remain pending. Never forge ordinary result provenance.
+
+
+## Backend restored replay routing addendum (2026-12-07)
+
+OTR1 explicit selection/proposal/held-checkpoint hooks are now wired through
+`network_gameplay_connection.gd` and bounded RUNNING startup forwarding, with
+`network_mini_game_replay_connection_test.gd` real ENet/native-terminal evidence.
+Read the backend replay plan/evidence in `docs/network-coop.md`; preparation,
+fresh-epoch handoff, replay-terminal restoration and original map-selection UI
+remain pending. Matching replay receipts alone grant no native/epoch authority.

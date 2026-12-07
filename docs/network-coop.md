@@ -9495,3 +9495,79 @@ real ENet routing and stale session/owner cleanup before adapting preparation,
 handoff or return to consume the new checkpoint. The original map-selection UI
 still needs its separate design choice. New work remains uncommitted after
 `c85826d`; no further commit is authorized by that spent direction.
+
+
+### Backend restored replay routing plan (2026-12-07)
+
+Detached comparison/checkpoint is pushed as `1245a52`. Add explicit gameplay
+backend prepare/propose replay hooks and held checkpoint access. Require current
+applied campaign and phase-three return provenance, derive the original menu and
+native replay intent locally, and bind comparison to current session/pause epoch
+and terminal tick. Exclude a concurrently proposed default Start; preparation of
+the original menu alone remains allowed. No UI selection is introduced.
+
+Route OTR1 before retired flight input. Ignore valid foreign-session/old-epoch
+controls; reject malformed, future/conflicting controls. A slower peer may retain
+one exact bounded offer only after local phase-three shop-return ownership; it
+must explicitly prepare/select locally before processing it. Never force saved
+campaign application or infer a selection from packet arrival. Poll deadlines,
+settle outgoing controls, and clear replay flow/checkpoint/early packets with
+mini-game ownership on stop/adoption. Final checkpoint access revalidates actual
+saved campaign provenance through existing apply/return checks. No native/epoch,
+scene, preparation/handoff/restore authority or new input is granted.
+
+Test real ENet with existing native campaign/terminal contract fixtures: explicit
+local selection, delayed guest, matching held checkpoints, no input/epoch adoption,
+source corruption, conflicting default Start, old/foreign/malformed packets and
+cleanup. Run focused detached comparison and original Start regressions with
+isolated APPDATA and lint/format/resource/diff checks. No frontend/mechanics or
+profile edits, physical/internet claims or package handover. Work remains
+uncommitted after the single authorized commit `1245a52`.
+
+
+### Backend replay routing and ENet evidence (2026-12-07)
+
+Implemented explicit `prepare_restored_replay`, `propose_restored_replay` and
+`restored_replay_checkpoint` backend APIs. Local preparation requires the applied
+campaign, existing phase-three return/source revalidation and original restored
+menu. The native intent is compared against session/pause epoch/terminal tick.
+Default Start and replay proposals exclude each other; preparation of the original
+menu without a Start proposal remains valid. No menu/scene was changed.
+
+OTR1 is forwarded only as a 96-byte gameplay packet after startup reaches RUNNING,
+then decoded/routed before retired flight controls. Valid old/foreign controls
+are ignored; malformed, changed/future context and conflicting offers fail closed.
+A single bounded early offer can be retained at the phase-three shop return,
+without application or inferred local selection; explicit local preparation is
+required before it can enter the comparison. Replay deadlines are polled and
+owners/selection/early packets clear with mini-game cleanup. Final checkpoint
+access revalidates actual saved-source provenance through the existing campaign
+apply checks. Receipts remain held: no native, new epoch, input, load or scene
+activation follows from the comparison. The existing session has no replay UI.
+
+Validation: **12 focused executions passed**, both actual Godot process exits zero,
+no errors/failures/skips/orphans. `build/replay-backend-verified-report` contains
+three real ENet cases with actual native mini-game terminal/restoration and
+controlled prior campaign/clock boundaries: delayed explicit guest selection,
+matching held checkpoints/exact saved state, unchanged epoch/no simulation input,
+source corruption, mutual exclusion with default Start, ignored old/foreign
+controls, bounded early-offer timeout, malformed packets and owner cleanup.
+The retained campaign/route is a fixture, not a naturally earned whole campaign.
+`build/replay-backend-regression-report` contains five detached comparison and
+four actual startup-connection regressions, including build/content identities.
+Deep inherited suites were excluded. Formatter/linter/resource/diff checks pass.
+Tests used absolute isolated APPDATA; no normal profile, physical phones,
+internet connection or exported-package handover was used.
+
+Initial ENet attempts exposed the missing startup forwarding entry, which rejected
+OTR1 before backend routing and freed the backend through normal session cleanup.
+The fixture's subsequent unguarded object reads caused repeated errors; those
+runs were stopped, forwarding was added and the wait was guarded before the clean
+run. No interrupted attempt is counted as passing evidence.
+
+Next: derive replay preparation/input policy from the distinct agreed retained
+checkpoint, with target content/native-state ownership and comparison, before
+adapting fresh-epoch handoff and terminal restoration consumers. Do not forge an
+ordinary checkpoint/result or reuse previous terminal/handoff receipts. Original
+map-selection UI remains pending its design choice. New changes remain uncommitted
+after `1245a52`.
