@@ -527,3 +527,15 @@ fresh-epoch runner/Ready/view ownership, live OTR5/OTR4 routing and restoration
 remain pending. Consumed preparation cannot be reverified/reprepared as preflight;
 its active native stays owned until flight clear/destruction. Keep original
 campaign source/observer ownership separate when integrating backend adoption.
+
+
+## Backend replay adoption/Ready addendum (2026-12-07)
+
+OTR5 backend handoff/adoption, retained replay MiniRunner and both-view Ready
+barrier are ENet/native-tested in `network_mini_game_replay_adoption_test.gd`.
+Read the plan/evidence in `docs/network-coop.md`. Original campaign source,
+observer/history stay retained; ordinary restore APIs cannot consume replay
+terminals. Replay final native evidence is local/held: live OTR4 routing,
+Statistics/restore application and automatic session/map UI entry remain pending.
+Handoff polling compares a current-owner receipt hint; full verification remains
+at offer/final claim. The original input projection/start checks are shared.

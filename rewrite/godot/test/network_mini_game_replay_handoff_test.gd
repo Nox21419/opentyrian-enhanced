@@ -6,6 +6,30 @@ const ReplayFlight := preload("res://scripts/network_mini_game_replay_flight.gd"
 const HandoffControl := preload("res://scripts/network_mini_game_replay_handoff_protocol.gd")
 const ActualReplayReturn := preload("res://scripts/network_mini_game_replay_return.gd")
 const ActualTerminalAgreement := preload("res://scripts/network_mini_game_replay_terminal_agreement.gd")
+var _cancel_consumption := false
+
+
+class CancelAfterConsume:
+	extends "res://scripts/network_mini_game_replay_preparation.gd"
+	var on_consumed: Callable
+
+	func consume(expected: Dictionary) -> bool:
+		if not super.consume(expected):
+			return false
+		var callback := on_consumed
+		on_consumed = Callable()
+		if callback.is_valid():
+			callback.call()
+		return true
+
+
+func before_test() -> void:
+	super.before_test()
+	_cancel_consumption = false
+
+
+func _new_prepared_replay() -> RefCounted:
+	return CancelAfterConsume.new() if _cancel_consumption else super._new_prepared_replay()
 
 
 func _handoff_context(player: int) -> Dictionary:
@@ -104,6 +128,7 @@ func test_actual_retained_flight_binds_native_terminal_and_shared_return_agreeme
 
 
 func test_handoff_rejects_wrong_owner_context_overflow_and_callback_stop_during_claim() -> void:
+	_cancel_consumption = true
 	var pair := _handoff_targets()
 	var wrong := ReplayHandoff.new()
 	assert_bool(wrong.begin(_handoff_context(1), pair[0][1][0], pair[1][0])).is_false()
@@ -124,16 +149,7 @@ func test_handoff_rejects_wrong_owner_context_overflow_and_callback_stop_during_
 	assert_bool(HandoffControl.valid(probe)).is_false()
 	_handoff_exchange(pair[2], pair[3])
 	var prepared: RefCounted = pair[0][0][0]
-	var checkpoint: Dictionary = prepared.get("_checkpoint").duplicate(true)
-	var gate := {"checks": 0}
-	prepared.set(
-		"_provider",
-		func():
-			gate.checks += 1
-			if gate.checks == 3:
-				pair[2][0].stop()
-			return checkpoint.duplicate(true)
-	)
+	prepared.set("on_consumed", Callable(pair[2][0], "stop"))
 	var native: Node = prepared.get("_preview")
 	var flight := ReplayFlight.new()
 	assert_bool(flight.adopt(pair[2][0], prepared)).is_false()

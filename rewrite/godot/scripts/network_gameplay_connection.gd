@@ -101,6 +101,16 @@ var _replay_load: RefCounted
 var _replay_seed := ""
 var _replay_load_early := PackedByteArray()
 var _replay_load_deadline := 0
+const ReplayHandoff := preload("res://scripts/network_mini_game_replay_handoff.gd")
+const ReplayHandoffWire := preload("res://scripts/network_mini_game_replay_handoff_protocol.gd")
+const ReplayFlight := preload("res://scripts/network_mini_game_replay_flight.gd")
+const ReplayReturn := preload("res://scripts/network_mini_game_replay_return.gd")
+var _replay_handoff: RefCounted
+var _replay_handoff_early := PackedByteArray()
+var _replay_handoff_deadline := 0
+var _replay_view_ready := false
+var _active_replay_flight: RefCounted
+var _replay_local_return: RefCounted
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -293,7 +303,10 @@ func running() -> bool:
 
 
 func needs_local_input() -> bool:
-	if is_mini_game() and not _mini_terminal.record().is_empty():
+	if (
+		(_active_replay_flight != null and _replay_local_return != null)
+		or (is_mini_game() and not _mini_terminal.record().is_empty())
+	):
 		return false
 	return (
 		running()
@@ -305,7 +318,10 @@ func needs_local_input() -> bool:
 
 
 func capture_local(frame: Dictionary) -> bool:
-	if is_mini_game() and not _mini_terminal.record().is_empty():
+	if (
+		(_active_replay_flight != null and _replay_local_return != null)
+		or (is_mini_game() and not _mini_terminal.record().is_empty())
+	):
 		return false
 	if _awaiting_new_views and not views_ready():
 		return false
@@ -322,7 +338,10 @@ func capture_local(frame: Dictionary) -> bool:
 
 
 func advance() -> bool:
-	if is_mini_game() and not _mini_terminal.record().is_empty():
+	if (
+		(_active_replay_flight != null and _replay_local_return != null)
+		or (is_mini_game() and not _mini_terminal.record().is_empty())
+	):
 		return false
 	if _awaiting_new_views and not views_ready():
 		return false
@@ -344,6 +363,8 @@ func ticks_executed() -> int:
 ## Borrow only: preparation retains ownership. Never parent/free this node.
 ## A view must recheck this accessor before using a previously borrowed node.
 func simulation_for_view() -> Node:
+	if _active_replay_flight != null:
+		return _active_replay_flight.native_for_binding() if running() else null
 	if not running() or mini_game_campaign_applied():
 		return null
 	var native: Node = _mini_flight.get("_preview") if is_mini_game() else _preparation.get("_preview")
@@ -359,6 +380,8 @@ func _gameplay_context() -> Dictionary:
 
 
 func _configuration_digest() -> String:
+	if _active_replay_flight != null:
+		return _active_replay_flight.identity().get("handoff", "")
 	if mini_game_campaign_applied():
 		return _mini_campaign_state.digest
 	if is_mini_game():
@@ -498,7 +521,10 @@ func request_resume() -> bool:
 
 
 func inputs_quiesced() -> bool:
-	if is_mini_game() and not _mini_terminal.record().is_empty():
+	if (
+		(_active_replay_flight != null and _replay_local_return != null)
+		or (is_mini_game() and not _mini_terminal.record().is_empty())
+	):
 		return true
 	return running() and (_pause.quiesced() or _completion.local_reached())
 
@@ -580,6 +606,7 @@ func _process(_delta: float) -> void:
 		_fail("restored_ending_early_timeout")
 	_poll_restored_replay()
 	_poll_replay_preparation()
+	_poll_replay_handoff()
 	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
 		_fail(_restored_shop_flow.error)
 	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
@@ -2633,6 +2660,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayHandoffWire.MAGIC.to_utf8_buffer():
+		_receive_replay_handoff(packet)
+		return
 	if packet.slice(0, 4) == ReplayLoadWire.MAGIC.to_utf8_buffer():
 		_receive_replay_preparation(packet)
 		return
@@ -2641,6 +2671,15 @@ func _receive_input(packet: PackedByteArray) -> void:
 		return
 	if packet.slice(0, 4) == RestoredShopWire.MAGIC.to_utf8_buffer():
 		_receive_restored_shop(packet)
+		return
+	if (
+		packet.size() >= Wire.HEADER_BYTES
+		and int(packet[6]) == Wire.Kind.READY
+		and _active_replay_flight == null
+		and _replay_handoff != null
+		and packet.decode_u32(24) == _pause.epoch + 1
+	):
+		_stage_replay_view_ready(packet)
 		return
 	if mini_game_campaign_applied() and packet.slice(0, 4) == "OT2N".to_utf8_buffer():
 		_receive_retired_campaign_input(packet)
@@ -2804,7 +2843,11 @@ func _receive_pause(packet: PackedByteArray) -> void:
 	var message := Wire.decode(packet, packet.slice(8, 24).hex_encode(), packet.decode_u32(24), 3 - player_for_view())
 	if (
 		not message.is_empty()
-		and (_completion.local_reached() or (is_mini_game() and not _mini_terminal.record().is_empty()))
+		and (
+			_completion.local_reached()
+			or (_active_replay_flight != null and _replay_local_return != null)
+			or (is_mini_game() and not _mini_terminal.record().is_empty())
+		)
 	):
 		return  # Natural completion supersedes an in-flight future pause target.
 	if not _pause.receive(message, ticks_executed(), Time.get_ticks_msec()):
@@ -3068,6 +3111,14 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _active_replay_flight != null:
+		_active_replay_flight.clear()
+	_active_replay_flight = null
+	_replay_handoff = null
+	_replay_handoff_early = PackedByteArray()
+	_replay_handoff_deadline = 0
+	_replay_view_ready = false
+	_replay_local_return = null
 	_clear_replay_preparation()
 	_restored_reward = null
 	_restored_reward_source.clear()
@@ -3184,20 +3235,26 @@ func _settle_mini_game_load() -> bool:
 
 
 func is_mini_game() -> bool:
-	return _mini_flight != null
+	return _active_replay_flight != null or _mini_flight != null
 
 
 func configuration() -> Dictionary:
+	if _active_replay_flight != null:
+		return _mini_view_config.duplicate(true)
 	if mini_game_campaign_applied():
 		return _mini_campaign_state.settings.duplicate(true)
 	return _mini_view_config.duplicate(true) if is_mini_game() else super.configuration()
 
 
 func mini_game_level_for_view() -> Dictionary:
+	if _active_replay_flight != null:
+		return _active_replay_flight.preparation().get("script", {}).duplicate(true)
 	return _mini_flight_descriptor.preparation.intent.script.duplicate(true) if is_mini_game() else {}
 
 
 func mini_game_input_profile() -> Dictionary:
+	if _active_replay_flight != null:
+		return _active_replay_flight.preparation().get("profile", {}).duplicate(true)
 	return _mini_flight_descriptor.preparation.intent.profile.duplicate(true) if is_mini_game() else {}
 
 
@@ -3349,6 +3406,8 @@ func adopt_mini_game() -> bool:
 
 
 func note_mini_game_terminal(presented_tick: int, elapsed_seconds := 0) -> bool:
+	if _active_replay_flight != null:
+		return _note_replay_terminal(presented_tick, elapsed_seconds)
 	if not is_mini_game() or not views_ready():
 		return false
 	if not Config.integer(elapsed_seconds, 0, Wire.MAX_TICK) or (player_for_view() == 2 and elapsed_seconds != 0):
@@ -3366,6 +3425,8 @@ func note_mini_game_terminal(presented_tick: int, elapsed_seconds := 0) -> bool:
 
 ## Held data only. Does not restore campaign state or authorize a scene/load.
 func prepare_mini_game_restore() -> bool:
+	if _active_replay_flight != null:
+		return false
 	if not running() or not is_mini_game():
 		return false
 	var receipt := mini_game_receipt(3)
@@ -3472,6 +3533,8 @@ func _receive_mini_restore(packet: PackedByteArray) -> void:
 
 
 func prepare_mini_game_return() -> bool:
+	if _active_replay_flight != null:
+		return false
 	if not prepare_mini_game_restore_agreement():
 		return false
 	var comparison := mini_game_restore_receipt()
@@ -3579,7 +3642,7 @@ func _receive_mini_screens(packet: PackedByteArray) -> void:
 
 
 func mini_game_campaign_applied() -> bool:
-	return not _mini_campaign_state.is_empty()
+	return _active_replay_flight == null and not _mini_campaign_state.is_empty()
 
 
 func mini_game_campaign_state() -> Dictionary:
@@ -3601,6 +3664,8 @@ func _mini_return_terminal_current() -> bool:
 
 ## Commit only session-owned values. A route owner must still enter shop/ending.
 func apply_mini_game_campaign() -> bool:
+	if _active_replay_flight != null:
+		return false
 	if not running() or mini_game_screen_phase() != 3 or not prepare_mini_game_return():
 		return false
 	var owners: Dictionary = _mini_game.get("_owners")
@@ -3984,6 +4049,181 @@ func _receive_replay_preparation(packet: PackedByteArray) -> void:
 		_fail(flow.error)
 		return
 	_settle_replay_preparation()
+
+
+func _poll_replay_handoff() -> void:
+	if running() and _replay_handoff != null and not _replay_handoff.poll_deadline():
+		_fail(_replay_handoff.error)
+	if running() and not _replay_handoff_early.is_empty() and Time.get_ticks_msec() >= _replay_handoff_deadline:
+		_fail("replay_handoff_early_timeout")
+
+
+func prepare_restored_replay_handoff() -> bool:
+	if not running() or _active_replay_flight != null or _replay_load == null or _replay_prepared == null:
+		return false
+	if _replay_handoff != null:
+		return _replay_handoff.poll()
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = _mini_terminal.record().tick
+	context["decision"] = 1
+	var flow := ReplayHandoff.new()
+	if not flow.begin(context, _replay_prepared, _replay_load):
+		return false
+	_replay_handoff = flow
+	if not _replay_handoff_early.is_empty():
+		var early := _replay_handoff_early
+		_replay_handoff_early = PackedByteArray()
+		_replay_handoff_deadline = 0
+		if not flow.receive(early):
+			return _fail(flow.error)
+	return _settle_replay_handoff()
+
+
+func propose_restored_replay_handoff() -> bool:
+	if not running() or player_for_view() != 1 or not prepare_restored_replay_handoff():
+		return false
+	if not _replay_handoff.offer():
+		return false
+	return _settle_replay_handoff()
+
+
+func restored_replay_handoff_receipt() -> Dictionary:
+	return _replay_handoff.receipt() if running() and _replay_handoff != null else {}
+
+
+func _settle_replay_handoff() -> bool:
+	var flow: RefCounted = _replay_handoff
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error)
+	changed.emit()
+	return running()
+
+
+func _receive_replay_handoff(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayHandoffWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_handoff_packet")
+		return
+	# The claimed handoff retains accounting for its old epoch, never new input.
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch or message.tick != _mini_terminal.record().get("tick"):
+		_fail("invalid_replay_handoff_context")
+		return
+	if _replay_handoff == null:
+		if message.kind != "offer" or restored_replay_prepared_checkpoint().is_empty():
+			_fail("replay_handoff_before_preparation")
+			return
+		if not _replay_handoff_early.is_empty() and _replay_handoff_early != packet:
+			_fail("conflicting_early_replay_handoff")
+			return
+		if _replay_handoff_early.is_empty():
+			_replay_handoff_early = packet.duplicate()
+			_replay_handoff_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var flow: RefCounted = _replay_handoff
+	if not flow.receive(packet):
+		_fail(flow.error)
+		return
+	_settle_replay_handoff()
+
+
+func _stage_replay_view_ready(packet: PackedByteArray) -> void:
+	var receipt := restored_replay_handoff_receipt()
+	if receipt.is_empty():
+		_fail("replay_view_before_handoff")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, context.session, receipt.proposal.next_epoch, 3 - context.player)
+	if message.is_empty() or message.tick != 0 or message.sequence != 1 or message.digest != receipt.digest:
+		_fail("invalid_replay_view_ready")
+		return
+	_replay_view_ready = true
+
+
+func adopt_restored_replay() -> bool:
+	if not running() or _active_replay_flight != null:
+		return false
+	var receipt := restored_replay_handoff_receipt()
+	if receipt.is_empty() or _replay_prepared == null:
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var prepared: RefCounted = _replay_prepared
+	var descriptor: Dictionary = prepared.descriptor()
+	var state: Dictionary = _mini_campaign_state.duplicate(true)
+	var context := _gameplay_context()
+	context.epoch = receipt.proposal.next_epoch
+	var pause := PauseController.new()
+	if not pause.configure(context.session, context.epoch, context.player, descriptor.profile.input_delay):
+		return _fail(pause.error)
+	var flight := ReplayFlight.new()
+	if not flight.adopt(_replay_handoff, prepared):
+		return _fail("replay_native_claim_failed")
+	var runner := MiniRunner.new()
+	if not runner.activate_replay(flight, context.session, context.epoch, context.player):
+		flight.clear()
+		return _fail(runner.error)
+	_runner.stop()
+	_runner = runner
+	_active_replay_flight = flight
+	_replay_prepared = null  # Flight now owns the consumed target.
+	_replay_load = null
+	_replay_seed = ""
+	_replay_load_early = PackedByteArray()
+	_replay_load_deadline = 0
+	_replay_local_return = null
+	_mini_terminal = MiniTerminal.new()
+	_mini_elapsed = 0
+	_mini_view_config = state.settings.duplicate(true)
+	_mini_view_config.mode = "mini_game"
+	_mini_view_config.level_file = descriptor.script.lvl_file_num
+	_mini_view_config.loadout1 = Array(descriptor.script.mini_game.loadout.slice(0, 10))
+	var second: PackedInt32Array = descriptor.script.mini_game.loadout2
+	_mini_view_config.loadout2 = Array(second) if not second.is_empty() else _mini_view_config.loadout1.duplicate()
+	_mini_view_config.dedicated_special = descriptor.profile.dedicated_special
+	_mini_view_config.cash1 = "0000000000000000"
+	_mini_view_config.cash2 = "0000000000000000"
+	_pause = pause
+	_completion = Completion.new()
+	_active_context = context
+	_activated = true
+	_view_local = false
+	_view_remote = _replay_view_ready
+	_awaiting_new_views = true
+	changed.emit()
+	return running()
+
+
+func restored_replay_flight_identity() -> Dictionary:
+	return _active_replay_flight.identity() if running() and _active_replay_flight != null else {}
+
+
+func _note_replay_terminal(presented_tick: int, elapsed_seconds: int) -> bool:
+	if (
+		not views_ready()
+		or not Config.integer(elapsed_seconds, 0, Wire.MAX_TICK)
+		or (player_for_view() == 2 and elapsed_seconds != 0)
+	):
+		return false
+	var owner := ReplayReturn.new(Game.data_dir)
+	if not owner.capture(Callable(_active_replay_flight, "checkpoint"), simulation_for_view(), presented_tick):
+		return _fail(owner.error)
+	if _replay_local_return != null:
+		return _replay_local_return.descriptor() == owner.descriptor()
+	_replay_local_return = owner
+	_mini_elapsed = elapsed_seconds
+	changed.emit()
+	return true
+
+
+func restored_replay_local_return() -> Dictionary:
+	return _replay_local_return.descriptor() if running() and _replay_local_return != null else {}
 
 
 func prepare_restored_episode_ending_plan() -> bool:

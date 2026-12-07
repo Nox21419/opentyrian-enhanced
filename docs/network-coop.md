@@ -9984,3 +9984,105 @@ retain campaign source/observer and checkpoint through adoption, then route
 OTR4 terminal evidence and agreed restoration. Do not reuse ordinary Entry/result
 provenance. Original map-selection UI remains pending its frontend design choice.
 New work remains uncommitted after `9280833`.
+
+
+### Backend replay adoption/Ready plan (2026-12-07)
+
+Handoff ownership is pushed as `66ed104`. Wire 96-byte OTR5 RUNNING startup
+forwarding and explicit backend prepare/host-propose/receipt hooks. Bind the
+existing local prepared/load owners and exact pause epoch/session/terminal tick.
+A bounded early offer may wait for explicit local handoff setup only after the
+prepared agreement is complete; no native allocation or adoption follows from
+arrival. Poll deadlines without repeating filesystem verification each frame.
+
+Add explicit backend adopt requiring a completed current handoff, no active
+replay and no live view borrows. Claim the exact native into the retained flight,
+configure the existing mini-game runner with its strict identity/profile/script,
+and create a new pause/input epoch. Reuse the existing start-mode/loadout checks,
+conditional Galaga frame projection and P1 ending input path; inspect/share these
+checks rather than alter movement, timing, RNG or mechanics. Preserve the original
+campaign Preparation/native/observer/history; retain replay checkpoint under the
+flight owner rather than preflight callbacks. Detach the consumed pending target
+before any cleanup. Reset old terminal evidence and local view Ready, and stage
+only the matching peer's exact tick-zero Ready for the new handoff digest. No
+input/tick is admitted until both new views report Ready.
+
+Extend view/native/profile/config-digest accessors for the replay flight. Keep
+unrelated original paths unchanged. While replay is active, old applied-state
+flags must not suppress the new native/Ready or route input to retired controls.
+Hold the new terminal frame via the replay-specific local return owner, never
+pass it into ordinary Entry-based terminal APIs. OTR4 and restored Statistics/
+application are follow-up work; this step exposes local terminal evidence only.
+Stop/failure clears owned replay targets, handoff controls, staged Ready and
+terminal owner. No automatic UI/session handoff or new screen is enabled.
+
+Test actual ENet/prepared natives using existing native terminal/return fixtures:
+early handoff, source/observer/history preservation, view-borrow refusal, repeated
+adopt refusal, early Ready staging, both-Ready/input gating, matching controlled
+network ticks, old input/epoch isolation and cleanup. Use focused existing runner/
+callback regressions, isolated APPDATA and format/lint/resource/diff checks. No
+frontend design, profile/native mechanics, physical/internet or package handover.
+New work remains uncommitted after `66ed104`.
+
+
+### Backend replay adoption/Ready evidence (2026-12-07)
+
+Implemented RUNNING 96-byte OTR5 forwarding and explicit backend handoff prepare,
+host proposal, receipt and adoption APIs. Current prepared/load ownership is
+required; bounded early handoff controls wait for explicit local setup. Adoption
+refuses live view borrows, claims the exact native under the retained flight,
+configures a fresh pause/input epoch, resets terminal/Ready state and keeps the
+original campaign Preparation/native, observer and history. Consumed pending
+preparation is detached from pending cleanup so it cannot free the active target.
+
+MiniRunner now accepts the distinct retained replay flight and shares the exact
+original start-mode/loadout checks, neutral frames, conditional Galaga projection
+and P1 ending-input behavior. No ordinary Entry is fabricated. Native/profile/
+script/config accessors use the active replay owner. Matching future tick-zero
+Ready is staged before retired input handling; both new original views must
+finish entry and report Ready before input or simulation advances. Existing
+ordinary and first-mini-game paths keep their prior behavior.
+
+Replay terminal capture now binds the actual retained checkpoint/native to the
+local replay return owner and holds the final frame/input. Ordinary restore APIs
+are explicitly blocked for that replay terminal. Live OTR4 terminal agreement,
+Statistics/restoration application and automatic session UI handoff remain
+follow-up work; no new menu, frontend layout or automatic replay selection is
+introduced. Stop/failure releases new target/control ownership. Original native
+mechanics, tick rules and RNG are unchanged.
+
+The first ENet run exposed a handoff timeout caused by repeated full parent
+file/content verification on every message. ReplayLoad now exposes a cheap
+current-owner receipt comparison for handoff polling; full verification remains
+at offer/final receipt/claim. Existing deadlines were not increased. The fixture
+also stops processing after a failed owner instead of reading a cleared native.
+An existing cancellation regression was changed from counting verification calls
+to a test-only post-consume callback, so it exercises the ownership boundary
+independently of validation implementation. No production feature flag was added.
+
+Validation: **18 focused executions passed incrementally**, all actual Godot
+exits zero, no errors/failures/skips/orphans in passing reports:
+
+- `build/replay-adoption-current-report`: two real ENet/native cases. Released-view
+  guard, early explicit handoff, repeated adoption refusal, staged peer Ready,
+  both original view entry fades/input gating and ten matching presented ticks
+  are verified. Original source/observer/history survive. Actual replay native
+  terminals remain locally owned/held and ordinary restoration refuses them.
+  Prior campaign/clock boundaries are fixtures; the terminal case explicitly
+  aligns its runner clock after direct native stepping.
+- `build/replay-adoption-regression-report`: seven existing mini-game input/runner,
+  two callback lifetime and four startup/build-content identity cases.
+- `build/replay-adoption-handoff-report`: three retained-flight/native transfer
+  and terminal agreement cases, including the post-consume cancellation hook.
+
+Deep inherited suites were excluded. The initial timeout run failed and is not
+counted. Formatter/linter/resource/diff checks pass for all nine changed/new
+GDScript files. Absolute isolated APPDATA was used; no normal profile writes,
+physical phones, internet path or exported-package handover. Source-level ENet
+flight is tested; this is not a naturally earned entire campaign/replay journey.
+
+Next: route OTR4 from the actual local replay terminal/flight owner over ENet,
+then adapt agreed Statistics/restore application and session checkpoint/scene
+ownership before enabling original map-selection UI (still needs its design
+choice). Automatic session replay entry is not wired by the backend-only APIs.
+New work remains uncommitted after `66ed104`.

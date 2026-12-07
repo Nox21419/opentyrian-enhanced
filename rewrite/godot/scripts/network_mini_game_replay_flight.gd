@@ -50,6 +50,10 @@ func checkpoint() -> Dictionary:
 	return _bundle.checkpoint.duplicate(true) if current() else {}
 
 
+func preparation() -> Dictionary:
+	return _bundle.preparation.duplicate(true) if current() else {}
+
+
 func native_for_binding() -> Node:
 	return _native if current() else null
 

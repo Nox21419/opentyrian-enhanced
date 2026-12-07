@@ -67,7 +67,7 @@ func poll() -> bool:
 		var parent := _parent.duplicate(true)
 		if prepared == null or loaded == null or not prepared.current():
 			return _fail("replay_handoff_owner_changed")
-		var receipt := loaded.receipt()
+		var receipt := loaded.current_receipt()
 		if not error.is_empty() or _exchange == null:
 			return false
 		if prepared.descriptor() != descriptor or receipt != parent:
@@ -82,6 +82,11 @@ func offer() -> bool:
 	if not prepared.verify() or not error.is_empty() or _exchange == null:
 		return false
 	return _exchange.offer()
+
+
+## Scheduling only; full provenance checks stay at protocol/claim boundaries.
+func poll_deadline() -> bool:
+	return error.is_empty() and _exchange != null and (_exchange.poll() or _fail(_exchange.error))
 
 
 func receive(packet: PackedByteArray) -> bool:

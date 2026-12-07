@@ -59,6 +59,13 @@ func settle(transport: Node) -> bool:
 func receipt() -> Dictionary:
 	if not poll() or not _exchange.complete() or not _prepared.verify():
 		return {}
+	return current_receipt()
+
+
+## Current-owner comparison only; offer/final authority still requires verify.
+func current_receipt() -> Dictionary:
+	if not poll() or not _exchange.complete():
+		return {}
 	var result: Dictionary = _exchange.receipt()
 	result.erase("next_epoch")
 	result.erase("digest")

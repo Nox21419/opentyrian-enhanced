@@ -8,6 +8,10 @@ const ReplaySource := preload("res://scripts/network_preparation.gd")
 var _replay_resources: Array[RefCounted] = []
 
 
+func _new_prepared_replay() -> RefCounted:
+	return ReplayPrepared.new()
+
+
 func after_test() -> void:
 	for owner in _replay_resources:
 		owner.clear()
@@ -29,7 +33,7 @@ func _prepared_replays(ep := 4, shop := 39, section := 40, seeds := ["0000000000
 		assert_bool(source.validate(_config(ep))).is_true()
 		assert_bool(source.prepare_preview()).is_true()
 		var before: String = source.get("_preview").network_diagnostic_digest()
-		var prepared := ReplayPrepared.new()
+		var prepared := _new_prepared_replay()
 		_replay_resources.push_front(prepared)
 		var provider := func(): return owner.descriptor(peer[1], peer[2])
 		seed(372123)
