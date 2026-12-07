@@ -26,6 +26,14 @@ const RestoredAnnouncementWire := preload("res://scripts/network_mini_game_annou
 const RestoredEpisodeShop := preload("res://scripts/network_mini_game_episode_shop.gd")
 const RestoredEpisodeShopWire := preload("res://scripts/network_mini_game_episode_shop_protocol.gd")
 var _restored_episode_shop: RefCounted
+const RestoredLoad := preload("res://scripts/network_mini_game_episode_load.gd")
+const RestoredLoadPreparation := preload("res://scripts/network_mini_game_episode_preparation.gd")
+const RestoredLoadWire := preload("res://scripts/network_mini_game_episode_load_protocol.gd")
+const RestoredLoadSettings := preload("res://scripts/network_level_configuration.gd")
+var _restored_pending_level: RefCounted
+var _restored_pending_manifest := {}
+var _restored_load_flow: RefCounted
+var _restored_load_error := ""
 const RestoredAfterShop := preload("res://scripts/network_mini_game_episode_after_shop.gd")
 const RestoredAfterStoryWire := preload("res://scripts/network_mini_game_after_shop_story_protocol.gd")
 var _restored_after_shop_story: RefCounted
@@ -518,6 +526,8 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _restored_load_flow != null and not _restored_load_flow.poll():
+		_fail(_restored_load_flow.error)
 	if running() and _restored_after_shop_story != null and not _restored_after_shop_story.poll():
 		_fail(_restored_after_shop_story.error)
 	if (
@@ -2574,6 +2584,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == RestoredLoadWire.MAGIC.to_utf8_buffer():
+		_receive_restored_episode_load(packet)
+		return
 	if packet.slice(0, 4) == RestoredAfterStoryWire.MAGIC.to_utf8_buffer():
 		_receive_restored_after_shop_story(packet)
 		return
@@ -3028,6 +3041,7 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_drop_restored_episode_level("")
 	_restored_after_shop_story = null
 	_restored_after_shop_story_initial.clear()
 	_restored_after_shop_story_background = ""
@@ -5055,3 +5069,177 @@ func _receive_restored_after_shop_story(packet: PackedByteArray) -> void:
 		_fail("restored_after_shop_story_source_changed" if owner.error.is_empty() else owner.error)
 		return
 	_settle_restored_after_shop_story()
+
+
+func restored_episode_load_manifest() -> Dictionary:
+	if not running() or _preparation == null:
+		return {}
+	var source_preparation: RefCounted = _preparation
+	if not source_preparation.verify_current():
+		return {}
+	var source := restored_reward_context()
+	var reward := restored_episode_reward_result()
+	var plan := restored_agreed_next_episode()
+	var entry := restored_episode_entry()
+	if source.is_empty() or reward.is_empty() or plan.is_empty() or entry.is_empty():
+		return {}
+	var choice := {}
+	var after := {}
+	if entry.get("stage") == "shop":
+		choice = restored_episode_shop_start_result()
+		after = restored_episode_after_shop()
+	var anchor := {
+		"identity": source_preparation.identity(),
+		"configuration": RestoredLoadSettings.digest(source_preparation.configuration())
+	}
+	var manifest := RestoredLoad.build(source, reward, plan, entry, choice, after, anchor, story_context())
+	return manifest if running() and _preparation == source_preparation and source_preparation.verify_current() else {}
+
+
+func prepare_restored_episode_level() -> bool:
+	return not _prepare_restored_episode_level_snapshot().is_empty()
+
+
+## A verified snapshot reused only by the same synchronous prepare/offer call.
+func _prepare_restored_episode_level_snapshot() -> Dictionary:
+	var manifest := restored_episode_load_manifest()
+	if manifest.is_empty():
+		_drop_restored_episode_level("restored_manifest_unavailable")
+		return {}
+	if _restored_pending_level != null:
+		return restored_episode_level_diagnostic()
+	var source: RefCounted = _preparation
+	var pending := RestoredLoadPreparation.new()
+	if not pending.prepare(source, manifest):
+		var reason: String = pending.error
+		pending.clear()
+		_drop_restored_episode_level(reason if not reason.is_empty() else "restored_target_preparation_failed")
+		return {}
+	if _preparation != source or restored_episode_load_manifest() != manifest:
+		pending.clear()
+		_drop_restored_episode_level("restored_preparation_source_changed")
+		return {}
+	_restored_pending_level = pending
+	_restored_pending_manifest = manifest.duplicate(true)
+	_restored_load_error = ""
+	return restored_episode_level_diagnostic()
+
+
+func restored_episode_level_diagnostic() -> Dictionary:
+	var pending: RefCounted = _restored_pending_level
+	if pending == null:
+		return {}
+	var manifest := restored_episode_load_manifest()
+	if (
+		not running()
+		or _restored_pending_level != pending
+		or pending.get("_source") != _preparation
+		or manifest.is_empty()
+		or manifest != _restored_pending_manifest
+	):
+		_drop_restored_episode_level("restored_preparation_source_changed")
+		return {}
+	var diagnostic: Dictionary = pending.diagnostic()
+	if diagnostic.is_empty():
+		_drop_restored_episode_level(pending.error)
+	return diagnostic
+
+
+func restored_episode_level_error() -> String:
+	return _restored_load_error
+
+
+func discard_restored_episode_level() -> void:
+	_drop_restored_episode_level("")
+
+
+func _drop_restored_episode_level(reason: String) -> void:
+	_restored_load_flow = null
+	if _restored_pending_level != null:
+		_restored_pending_level.clear()
+	_restored_pending_level = null
+	_restored_pending_manifest.clear()
+	_restored_load_error = reason
+
+
+func _begin_restored_episode_load() -> bool:
+	if _restored_load_flow != null:
+		return _restored_episode_load_current()
+	var diagnostic := _prepare_restored_episode_level_snapshot()
+	var source := restored_reward_context()
+	if diagnostic.is_empty() or source.is_empty():
+		return false
+	var context := _gameplay_context()
+	context.epoch = source.ending.epoch
+	context["tick"] = source.ending.tick
+	context["decision"] = 1
+	var flow := EpisodeLoadAgreement.new(RestoredLoadWire)
+	if not flow.begin(context, diagnostic.manifest, diagnostic.digest):
+		return _fail(flow.error)
+	_restored_load_flow = flow
+	return true
+
+
+func offer_restored_episode_load() -> bool:
+	if player_for_view() != 1 or not _begin_restored_episode_load():
+		return false
+	if not _restored_load_flow.offer():
+		return _fail(_restored_load_flow.error)
+	return _settle_restored_episode_load(true)
+
+
+func _restored_episode_load_current() -> bool:
+	var flow: RefCounted = _restored_load_flow
+	if not running() or flow == null:
+		return false
+	var diagnostic := restored_episode_level_diagnostic()
+	if diagnostic.is_empty() or _restored_load_flow != flow:
+		return false
+	if not flow.matches(diagnostic.manifest, diagnostic.digest):
+		_drop_restored_episode_level(flow.error if not flow.error.is_empty() else "restored_load_state_changed")
+		return false
+	return true
+
+
+func restored_episode_load_receipt() -> Dictionary:
+	var flow: RefCounted = _restored_load_flow
+	return flow.receipt() if _restored_episode_load_current() and flow != null else {}
+
+
+func _settle_restored_episode_load(verified_here := false) -> bool:
+	var flow: RefCounted = _restored_load_flow
+	if flow == null or not running() or (not verified_here and not _restored_episode_load_current()):
+		return _fail(_restored_load_error if not _restored_load_error.is_empty() else "restored_load_state_changed")
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error)
+	changed.emit()
+	return running()
+
+
+func _receive_restored_episode_load(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := RestoredLoadWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_restored_load_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := restored_reward_context()
+	if (
+		source.is_empty()
+		or message.epoch != source.ending.epoch
+		or message.tick != source.ending.tick
+		or message.decision != 1
+	):
+		_fail("restored_load_context_mismatch")
+		return
+	var prepared_here := _restored_load_flow == null
+	if prepared_here:
+		if message.kind != "offer" or not _begin_restored_episode_load():
+			_fail("restored_load_before_local_preparation")
+			return
+	var flow: RefCounted = _restored_load_flow
+	if (not prepared_here and not _restored_episode_load_current()) or not flow.receive(packet):
+		_fail(flow.error if not flow.error.is_empty() else "restored_load_state_changed")
+		return
+	_settle_restored_episode_load(true)

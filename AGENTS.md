@@ -267,9 +267,18 @@ remain independent prerequisites; initial cosmetic context comes from the entry
 receipt. Android polling waits for both final fades and seals a held destination
 with no loader request; unsupported effects stay blocked. Real matched Start,
 native destination parsing, ENet/views and controlled prior completion/script
-contracts are tested in `network_mini_game_after_shop_story_test.gd`. Independent
-target native preparation/load agreement/adoption, live reward application and
-new epoch remain pending. No physical-phone/internet verification.
+contracts are tested in `network_mini_game_after_shop_story_test.gd`. Restored
+target load intent now uses `network_mini_game_episode_load.gd`, separate from
+ordinary result/core identities. `network_mini_game_episode_preparation.gd`
+recaptures target content and reuses the approved native continuation preparation
+at tick zero, binding retained source content/configuration and restored owners.
+Explicit backend prepare/diagnostic/discard/offer/receipt APIs use OTL2 with the
+existing five-message agreement; source/target drift revokes held data and frees
+the target. `network_mini_game_episode_load_test.gd` covers native equality,
+receipt gates, real ENet and cleanup with controlled prior completion authority.
+No automatic loading/scene, runner/history/observer adoption, live reward
+application or fresh epoch is granted. Those remain pending; no physical-phone/
+internet verification.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

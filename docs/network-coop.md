@@ -8898,3 +8898,135 @@ live reward application, epoch/runner adoption, phone/internet or exported-packa
 handover was added. Next is source-bound target preparation and load agreement,
 then atomic native adoption through the original player entry/readiness barrier.
 New work remains uncommitted after `0667521`.
+
+### Restored target preparation / load agreement plan before implementation (2026-12-04)
+
+Post-shop story ownership is pushed as `eec0eef`. Add explicit backend target
+preparation and digest-only load agreement for both completed direct entry and
+completed post-shop level destinations. Stop at held preparation/receipt data;
+no automatic session loading screen, runner/observer/history adoption, fresh
+epoch, tick, profile write or live reward application in this increment.
+
+Build a separate restored load manifest/request, never invent ordinary result or
+source-core identities. Bind the current restored prerequisite/reward/plan,
+announcement/entry/Start/post-shop receipt lineage, exact saved settings/carry/
+raw equipment/cash/history, chosen explicit script inputs and all accounted
+scripts. Require supported level destinations and exact both-finish story
+receipts; reject pending/blocked effects, mini-games, autosave, maps or unaccounted
+music. Preserve full source/target script data and final cosmetic context. Use the
+agreed seed/difficulty without additional RNG/difficulty calculation.
+
+Anchor preparation to the retained source preparation's current content/build
+identity and configuration digest, plus the independently revalidated restored
+source owners. The discarded temporary mini-game/old campaign native is not a
+source-core claim for the saved-state continuation. Add a detached preparation
+subclass using the existing capture/content validation and approved native
+`prepare_network_continuation` path unchanged. Independently recapture the target
+episode and compare native/client/engine identities, attach the exact mods,
+prepare at tick zero with configuration/carry/bonus, retain the source lifetime,
+and verify both source and target content/preview/request on diagnostic access.
+No native mechanics or loader policy change; earlier scoped carry/difficulty
+approval applies to this same supported configuration path.
+
+Expose explicit manifest/prepare/diagnostic/discard/offer/receipt APIs. Reuse the
+existing five-message target-load comparison via injected OTL2 fixed 96-byte
+codec, decision one. A first authenticated host offer may create only a locally
+verified pending preparation, never a scene/epoch/runner. Compare full manifest
+and independently derived diagnostic digests; enforce sends, deadlines and
+idempotent duplicates. Source/target drift, identity/config/native state changes,
+conflicts/send failure/stop revoke pending receipts and free target resources.
+Retain no authority after a source verification check closes the backend.
+
+Test strict manifests, direct and post-shop receipt gates, exact native pending
+configuration/carry/bonus diagnostics and source isolation, independent target
+content, duplicate preparation/discard, real ENet load agreement with delayed
+guest, malformed/premature controls, domain/source/target mismatches, timeout/send
+failure and cleanup. Native/content sources are real; prior completion authority
+may be explicitly controlled, never described as an earned full run. Run relevant
+ordinary preparation/agreement and startup regressions plus formatter/linter/
+resource paths/diff with isolated APPDATA. No frontend change, physical phones,
+internet or exported-package handover. Commit authorization was spent on
+`eec0eef`; new work remains uncommitted.
+
+### Restored target preparation / load agreement implementation (2026-12-04)
+
+Implemented the preceding scope. `network_mini_game_episode_load.gd` builds a
+separate manifest/request from current restored prerequisite/reward/plan and
+completed direct-entry or matched-Start/post-shop ledgers. It checks exact saved
+settings, carry, equipment/cash, initial/repeated history and script inputs,
+retains receipt/script lineage and final presentation context, and rejects
+pending/blocked effects. Its strict data grammar has no ordinary source-result
+or source-core identities; a valid sealed manifest alone is not earned ownership.
+
+`network_mini_game_episode_preparation.gd` retains the actual source preparation
+and checks its content/build identity and configuration digest. It independently
+captures the target episode with the same mod directories/enabled selection,
+checks native/client/engine equivalence, then uses the unchanged approved
+continuation capture/content/`prepare_network_continuation` path. Configuration,
+carry and bonus are explicit, with the previously agreed seed and difficulty.
+The target remains a detached tick-zero native; it never replaces the source
+preview or allocates a runner. Diagnostics recheck manifest/request/configuration/
+entry, source ownership/content/configuration, target identity/content and native
+state. Drift or discard frees the target; the backend also rejects replacement
+of the source preparation object even if its data identity matches.
+
+Explicit backend manifest/prepare/diagnostic/discard/offer/receipt APIs bind that
+pending target to the independently revalidated restored owners. OTL2 is a distinct
+fixed-size 96-byte, decision-one codec injected into the existing five-message
+agreement. A guest first offer can prepare only its own locally valid target;
+missing story/Start receipts cannot be supplied by a packet. Matching manifest
+and diagnostic digests and required sends produce held receipt data, including
+a proposed next epoch; the actual epoch/runner/history/observer is unchanged.
+
+Preparation and packet handlers reuse a verified snapshot only within the same
+synchronous operation, with no yield or scene/profile/native mutation between
+validation and sending the pure agreement message. This removes redundant full
+lineage checks from nested prepare/settle calls; checks remain fresh across calls,
+packets, and all public receipt/diagnostic accesses. The original 30-second
+agreement deadline remains unchanged. An initial real ENet test closed during
+repeated verification; after removing those synchronous duplicates it passes
+with the original timeout. No across-frame cached authority was introduced.
+
+The new tests use actual captured source/target content and native nodes,
+independently prepared native equality and real ENet, with explicitly controlled
+prior completion authority and optional story scripts. A retained source preview
+can still be returned by the existing view accessor; tests verify that it remains
+the same source and that the pending target is never exposed there. The first
+assertion incorrectly expected no source preview and was corrected without
+changing that production behavior. No full naturally earned campaign or phone
+performance is claimed. No frontend/session automatic loading, Rust/native
+mechanics, gameplay RNG, live reward application, profile write or native
+adoption was added. Automatic loading/adoption through the original player
+entry/readiness barrier is the next dependency. New work remains uncommitted
+following `eec0eef`.
+
+Validation for restored target preparation/load agreement:
+
+- **206 executions passed** in `build/restored-load-final-report`: 115 restored
+  load/earlier-owner executions, 42 ordinary preparation executions, 45 ordinary
+  load-connection/preparation executions and four startup regressions. Inherited
+  cases overlap; these are execution counts, not unique coverage. Actual process
+  exit is zero, with no errors, failures, skips or orphans.
+- New coverage includes strict manifest/direct-entry grammar; exact source and
+  target content/configuration; independently prepared pristine native equality;
+  retained source isolation; duplicate preparation/discard; real ENet five-message
+  agreement and held receipts; target stepping/configuration/build identity drift;
+  source preparation replacement and saved-source loss; missing/both-finish story
+  gates; protocol domain/truncation/state mismatch; send failure, timeout and
+  premature offers. Pending targets are freed on revocation and actual epoch,
+  runner/view source and history/observer ownership are not adopted.
+- Ordinary regressions verify source-core protection, changed enabled content,
+  native state drift, real peer mismatch/timeout and default-codec behavior.
+  Source/native nodes are real; earlier restored completion/plan authority and
+  optional presentation scripts remain explicitly controlled fixtures.
+- Formatter/linter passed for all six changed/new GDScript files. Resource-path
+  and diff whitespace checks passed. Godot used absolute isolated APPDATA profiles
+  under `build/`; no normal user profile, physical phones, internet bootstrap or
+  exported-package handover was involved.
+
+The first real ENet run failed during nested verification. The final implementation
+retains fresh checks at operation/receipt boundaries and reuses checks solely
+within a synchronous handler; the original production deadline is unchanged.
+The test's bounded wait allows native preparation/verification overhead without
+changing that deadline. Final passing runs include all new cases and regressions,
+with no ignored tests. No new commit is authorized for this work after `eec0eef`.
