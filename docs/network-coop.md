@@ -10086,3 +10086,82 @@ then adapt agreed Statistics/restore application and session checkpoint/scene
 ownership before enabling original map-selection UI (still needs its design
 choice). Automatic session replay entry is not wired by the backend-only APIs.
 New work remains uncommitted after `66ed104`.
+
+
+### Live replay terminal agreement plan (2026-12-07)
+
+Backend replay adoption is now committed/pushed. Forward only 96-byte OTR4
+controls in RUNNING startup and route them to the active retained replay flight.
+After the existing presented terminal boundary, create TerminalAgreement from
+the actual local ReplayReturn owner and actual flight-identity callback, using
+current session/epoch and terminal tick. The host offers; guest initializes its
+own terminal evidence locally. A single bounded early offer may wait only when
+the adopted native is already ended at that exact tick, with both views Ready;
+it must not capture a terminal before local presentation or trigger restoration.
+
+Validate source/native/flight at protocol and final checkpoint boundaries. Frame
+polling checks deadlines only; receipt access still fully checks the local owner.
+Ignore valid foreign-session/old-epoch packets and reject malformed/future,
+conflicting or pre-terminal controls. Keep input/native terminal held throughout.
+Expose a held backend checkpoint binding exact flight, local return and agreed
+receipt, with no next_epoch or application permission. Clear flow/early controls
+on stop/failure/new replay. Do not route replay through ordinary Entry-based
+Statistics/restoration APIs or change any screen/profile/game mechanics.
+
+Test real ENet with actual adopted native terminals and controlled presentation
+clock boundaries: delayed guest local capture, matching full held checkpoints,
+no premature receipt/application/ticks, duplicate/idempotent local capture, wrong
+or old contexts, early timeout, malformed controls, source drift and target
+cleanup. Include focused detached terminal/startup/callback regressions, isolated
+APPDATA and formatter/linter/resource/diff checks. Existing HUD/Ready is reused;
+Statistics and actual restoration remain a subsequent step. New work stays
+uncommitted after this single authorized commit.
+
+
+### Live replay terminal agreement evidence (2026-12-07)
+
+Implemented RUNNING 96-byte OTR4 forwarding and backend terminal agreement using
+the actual adopted ReplayReturn owner and retained flight identity callback.
+Presented terminal capture creates the local agreement; the host offers and the
+guest must capture its own final presentation boundary. A single bounded offer
+may be staged only after both views are Ready and the actual native is ended at
+the exact tick. It never captures locally on behalf of the guest or applies a
+restore. Foreign/old controls are ignored; malformed/future/pre-terminal or
+conflicting controls fail closed. Frame polling checks deadlines; protocol and
+checkpoint access fully revalidate local native/flight/checkpoint ownership.
+
+`restored_replay_terminal_checkpoint` exposes the matching flight, complete local
+return and terminal receipt as held data, without next_epoch/application authority.
+Local capture is idempotent, terminal input/ticks stay held, and stale native
+ownership revokes the checkpoint. Stop/failure clears early packets/agreement
+and releases owned target state. Ordinary restoration is still blocked for this
+replay domain. No Statistics, profile write, restored campaign application or
+new UI/session routing is introduced; the agreed checkpoint is their prerequisite.
+
+Validation: **12 focused executions passed**, both actual Godot exits zero,
+no errors/failures/skips/orphans:
+
+- `build/replay-terminal-live-report`: two real ENet cases with actual prepared/
+  adopted replay natives and terminal readback. Delayed guest presentation,
+  matching complete held checkpoints, no early receipt or next_epoch, idempotent
+  local capture and final duplicates, copied saved cash, held ticks/input,
+  ordinary apply refusal, native-owner loss, old/foreign controls, bounded early
+  timeout, malformed control and cleanup are covered. Native final ticks are
+  directly stepped/aligned by the fixture; prior campaign authority is controlled,
+  not a naturally earned whole replay journey. Negative cases intentionally log
+  backend errors; the test report itself has zero errors.
+- `build/replay-terminal-live-regression-report`: four detached terminal comparison,
+  four startup/actual build-content identity and two callback lifetime cases.
+
+Deep inherited suites were excluded. Formatter/linter/resource/diff checks pass
+for all four changed/new GDScript files. Tests used absolute isolated APPDATA;
+no normal profile writes, physical devices, internet path or exported-package
+handover. Native gameplay/timing/RNG and presentation assets remain unchanged.
+
+Next: bind the agreed replay checkpoint into the approved original Statistics
+flow (including host-owned elapsed time) and its both-fade receipt, then implement
+exact saved-campaign application/source-content revalidation and returned shop/
+ending ownership. The target must remain owned until those restore prerequisites
+are met. Automatic session replay entry and original map selection remain pending;
+map UI still needs its separate design choice. New work remains uncommitted after
+`eafbb8e`.

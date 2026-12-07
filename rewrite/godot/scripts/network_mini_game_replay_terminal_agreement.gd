@@ -58,6 +58,11 @@ func offer() -> bool:
 	return poll() and _exchange.offer()
 
 
+## Scheduling only; local native/flight checks remain required at boundaries.
+func poll_deadline() -> bool:
+	return error.is_empty() and _exchange != null and (_exchange.poll() or _fail(_exchange.error))
+
+
 func receive(packet: PackedByteArray) -> bool:
 	return poll() and (_exchange.receive(packet) or _fail(_exchange.error))
 

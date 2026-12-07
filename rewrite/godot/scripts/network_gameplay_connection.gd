@@ -111,6 +111,11 @@ var _replay_handoff_deadline := 0
 var _replay_view_ready := false
 var _active_replay_flight: RefCounted
 var _replay_local_return: RefCounted
+const ReplayTerminal := preload("res://scripts/network_mini_game_replay_terminal_agreement.gd")
+const ReplayTerminalWire := preload("res://scripts/network_mini_game_replay_terminal_protocol.gd")
+var _replay_terminal_flow: RefCounted
+var _replay_terminal_early := PackedByteArray()
+var _replay_terminal_deadline := 0
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -607,6 +612,7 @@ func _process(_delta: float) -> void:
 	_poll_restored_replay()
 	_poll_replay_preparation()
 	_poll_replay_handoff()
+	_poll_replay_terminal()
 	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
 		_fail(_restored_shop_flow.error)
 	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
@@ -2660,6 +2666,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayTerminalWire.MAGIC.to_utf8_buffer():
+		_receive_replay_terminal(packet)
+		return
 	if packet.slice(0, 4) == ReplayHandoffWire.MAGIC.to_utf8_buffer():
 		_receive_replay_handoff(packet)
 		return
@@ -3111,6 +3120,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_clear_replay_terminal()
 	if _active_replay_flight != null:
 		_active_replay_flight.clear()
 	_active_replay_flight = null
@@ -4215,15 +4225,130 @@ func _note_replay_terminal(presented_tick: int, elapsed_seconds: int) -> bool:
 	if not owner.capture(Callable(_active_replay_flight, "checkpoint"), simulation_for_view(), presented_tick):
 		return _fail(owner.error)
 	if _replay_local_return != null:
-		return _replay_local_return.descriptor() == owner.descriptor()
-	_replay_local_return = owner
-	_mini_elapsed = elapsed_seconds
-	changed.emit()
-	return true
+		if _replay_local_return.descriptor() != owner.descriptor():
+			return _fail("changed_replay_terminal")
+	else:
+		_replay_local_return = owner
+		_mini_elapsed = elapsed_seconds
+	if not _prepare_replay_terminal_agreement():
+		return false
+	if player_for_view() == 1 and not _replay_terminal_flow.offer():
+		return _fail(_replay_terminal_flow.error)
+	return _settle_replay_terminal()
 
 
 func restored_replay_local_return() -> Dictionary:
 	return _replay_local_return.descriptor() if running() and _replay_local_return != null else {}
+
+
+func _clear_replay_terminal() -> void:
+	if _replay_terminal_flow != null:
+		_replay_terminal_flow.stop()
+	_replay_terminal_flow = null
+	_replay_terminal_early = PackedByteArray()
+	_replay_terminal_deadline = 0
+
+
+func _poll_replay_terminal() -> void:
+	if running() and _replay_terminal_flow != null and not _replay_terminal_flow.poll_deadline():
+		_fail(_replay_terminal_flow.error)
+	if running() and not _replay_terminal_early.is_empty() and Time.get_ticks_msec() >= _replay_terminal_deadline:
+		_fail("replay_terminal_early_timeout")
+
+
+func _prepare_replay_terminal_agreement() -> bool:
+	if not running() or _active_replay_flight == null or _replay_local_return == null:
+		return false
+	if _replay_terminal_flow != null:
+		return _replay_terminal_flow.poll()
+	var route := restored_replay_local_return()
+	if route.is_empty():
+		return _fail("missing_replay_terminal_owner")
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = route.terminal.tick
+	context["decision"] = 1
+	var flow := ReplayTerminal.new()
+	if not flow.begin(context, _replay_local_return, Callable(self, "restored_replay_flight_identity")):
+		return _fail(flow.error)
+	_replay_terminal_flow = flow
+	if not _replay_terminal_early.is_empty():
+		if Time.get_ticks_msec() >= _replay_terminal_deadline:
+			return _fail("replay_terminal_early_timeout")
+		var early := _replay_terminal_early
+		_replay_terminal_early = PackedByteArray()
+		_replay_terminal_deadline = 0
+		if not flow.receive(early):
+			return _fail(flow.error)
+	return true
+
+
+func _settle_replay_terminal() -> bool:
+	var flow: RefCounted = _replay_terminal_flow
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error)
+	changed.emit()
+	return running()
+
+
+func _receive_replay_terminal(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayTerminalWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_terminal_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if _active_replay_flight == null or not views_ready() or message.epoch != _pause.epoch:
+		_fail("replay_terminal_before_flight")
+		return
+	var native := simulation_for_view()
+	if native == null or not native.level_ended() or native.tick() != message.tick:
+		_fail("replay_terminal_before_final_native")
+		return
+	if _replay_terminal_flow == null:
+		if message.kind != "offer":
+			_fail("replay_terminal_before_local_capture")
+			return
+		if not _replay_terminal_early.is_empty() and _replay_terminal_early != packet:
+			_fail("conflicting_early_replay_terminal")
+			return
+		if _replay_terminal_early.is_empty():
+			_replay_terminal_early = packet.duplicate()
+			_replay_terminal_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var flow: RefCounted = _replay_terminal_flow
+	if not flow.receive(packet):
+		_fail(flow.error)
+		return
+	_settle_replay_terminal()
+
+
+func restored_replay_terminal_checkpoint() -> Dictionary:
+	if not running() or _replay_terminal_flow == null or _active_replay_flight == null:
+		return {}
+	var receipt: Dictionary = _replay_terminal_flow.receipt()
+	if receipt.is_empty():
+		return {}
+	var route := restored_replay_local_return()
+	var flight := restored_replay_flight_identity()
+	if (
+		route.is_empty()
+		or flight.is_empty()
+		or receipt.flight != flight.digest
+		or receipt.terminal != route.terminal.digest
+		or receipt.get("return") != route.digest
+	):
+		return {}
+	var checkpoint := {
+		"domain": "restored_replay_terminal_checkpoint",
+		"flight": flight,
+		"route": route,
+		"agreement": receipt,
+		"held": true
+	}
+	checkpoint["digest"] = StoryScript.digest(checkpoint)
+	return checkpoint
 
 
 func prepare_restored_episode_ending_plan() -> bool:

@@ -539,3 +539,15 @@ terminals. Replay final native evidence is local/held: live OTR4 routing,
 Statistics/restore application and automatic session/map UI entry remain pending.
 Handoff polling compares a current-owner receipt hint; full verification remains
 at offer/final claim. The original input projection/start checks are shared.
+
+
+## Live replay terminal agreement addendum (2026-12-07)
+
+OTR4 now routes through RUNNING startup/backend from actual replay terminal and
+retained flight owners; `network_mini_game_replay_terminal_connection_test.gd`
+provides ENet/native evidence. Read its plan/evidence in `docs/network-coop.md`.
+Guest local presentation is required even after an early offer. Agreed checkpoints
+stay held without next_epoch/application authority. Original Statistics/host
+elapsed-time coordination, both-fade receipt, saved-campaign application and
+returned scene/session ownership remain pending; keep the target alive until
+those prerequisites are satisfied. No ordinary Entry provenance is fabricated.
