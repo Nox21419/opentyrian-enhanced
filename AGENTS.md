@@ -283,8 +283,15 @@ holds ticks for both Ready views (`adopt_restored_episode`,
 delegates to the unchanged continuation activation. Consumed preparations detach
 old-source checks and refuse pending diagnostic/consume/re-prepare operations
 without freeing the active native. Exact future Ready can stage during staggered
-adoption. No automatic loading/scene handoff is wired yet; physical phones and
-internet verification remain pending.
+adoption. Android session polling now routes completed direct-entry/post-shop
+level checkpoints through manifest/receipt checks, load agreement/adoption and
+the existing original player entry fade/Ready barrier
+(`network_mini_game_episode_scene_test.gd`). Retired restored progress resets
+without stopping the adopted backend. A cheap load-complete hint schedules final
+verification only; it grants no authority itself. Stale scene/generation, wait
+timeout, disconnect and bind failure return safely to the lobby. Remaining
+same-episode restored return loading, physical phones and internet bootstrap
+remain pending.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict

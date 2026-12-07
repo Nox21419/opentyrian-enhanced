@@ -39,6 +39,13 @@ const RESTORED_AFTER_STORY_SCENE := "res://scenes/network_mini_game_after_shop_s
 var _restored_after_shop_queued := false
 var _restored_after_shop_scene: Node
 var _restored_after_shop_checkpoint := {}
+const RESTORED_LOAD_TIMEOUT_MS := 120000
+var _restored_player_queued := false
+var _restored_player_loading := false
+var _restored_player_manifest := {}
+var _restored_player_owner: Node
+var _restored_player_deadline := 0
+var _restored_player_offered := false
 var _restored_high_score_scene: Node
 var _restored_high_score_queued := false
 var _restored_high_score_checkpoint := {}
@@ -255,7 +262,13 @@ func finish_options() -> bool:
 	return true
 
 
-func stop() -> void:
+func _clear_restored_progress() -> void:
+	_restored_player_queued = false
+	_restored_player_loading = false
+	_restored_player_manifest.clear()
+	_restored_player_owner = null
+	_restored_player_deadline = 0
+	_restored_player_offered = false
 	if is_instance_valid(_restored_after_shop_scene):
 		_restored_after_shop_scene.release()
 	_restored_after_shop_scene = null
@@ -296,6 +309,10 @@ func stop() -> void:
 	_restored_shop_choice.clear()
 	_mini_return_route_queued = false
 	_mini_return_checkpoint.clear()
+
+
+func stop() -> void:
+	_clear_restored_progress()
 	_clear_episode_load()
 	_after_shop_story_queued = false
 	_episode_menu.clear()
@@ -407,6 +424,10 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
+	if _restored_player_loading:
+		if not backend.running():
+			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
+		return
 	if not _mini_return_checkpoint.is_empty():
 		if not backend.running():
 			if continuing:
@@ -503,6 +524,9 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if _restored_player_loading:
+		_drive_restored_player_load()
 		return
 	if not _mini_return_checkpoint.is_empty():
 		var owner: RefCounted = backend.mini_game_return_owner()
@@ -2080,6 +2104,7 @@ func _drive_restored_announcement() -> void:
 	elif backend.restored_agreed_next_episode() != _restored_transition.plan():
 		_end_progress("restored_announcement_source_changed")
 	elif not _restored_entry_checkpoint.is_empty():
+		_queue_restored_player()
 		_queue_restored_episode_shop()
 	elif not _restored_announcement_checkpoint.is_empty():
 		_queue_restored_entry()
@@ -2198,6 +2223,7 @@ func _drive_restored_entry_story() -> void:
 	elif backend.restored_episode_entry().is_empty():
 		_end_progress("restored_entry_story_source_changed")
 	elif not _restored_entry_checkpoint.is_empty():
+		_queue_restored_player()
 		_queue_restored_episode_shop()
 
 
@@ -2290,6 +2316,7 @@ func _drive_restored_episode_shop() -> void:
 		if choice != _restored_episode_shop_choice:
 			_end_progress("restored_episode_shop_choice_changed")
 		else:
+			_queue_restored_player()
 			_queue_restored_after_shop()
 		return
 	_restored_episode_shop_choice = choice.duplicate(true)
@@ -2412,6 +2439,8 @@ func _drive_restored_after_shop_story() -> void:
 		_end_progress("restored_after_shop_story_scene_replaced")
 	elif backend.restored_episode_after_shop().is_empty():
 		_end_progress("restored_after_shop_story_source_changed")
+	elif not _restored_after_shop_checkpoint.is_empty():
+		_queue_restored_player()
 
 
 func restored_after_shop_checkpoint() -> Dictionary:
@@ -2419,3 +2448,120 @@ func restored_after_shop_checkpoint() -> Dictionary:
 		return {}
 	var owned := _restored_after_shop_checkpoint.duplicate(true)
 	return owned if backend.restored_episode_after_shop() == owned.route else {}
+
+
+func _restored_player_checkpoint() -> Dictionary:
+	if not _restored_after_shop_checkpoint.is_empty():
+		return restored_after_shop_checkpoint()
+	return restored_entry_checkpoint() if _restored_entry_checkpoint.get("route", {}).get("stage") == "level" else {}
+
+
+func _queue_restored_player() -> void:
+	if (
+		_restored_player_queued
+		or _restored_player_loading
+		or platform_name.call() != "Android"
+		or not continuing
+		or not is_instance_valid(backend)
+	):
+		return
+	var held: Dictionary = (
+		_restored_after_shop_checkpoint
+		if not _restored_after_shop_checkpoint.is_empty()
+		else _restored_entry_checkpoint
+	)
+	if held.get("route", {}).get("stage") != "level":
+		return
+	var current: Node = current_scene.call()
+	if current == null:
+		return
+	_restored_player_queued = true
+	_begin_restored_player_load.call_deferred(
+		backend.get_instance_id(), current.get_instance_id(), _progress_generation
+	)
+
+
+func _begin_restored_player_load(owner: int, scene: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_restored_player_queued = false
+	if (
+		_stopping
+		or not continuing
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != owner
+	):
+		return
+	var current: Node = current_scene.call()
+	if current == null or current.get_instance_id() != scene:
+		_end_progress("restored_player_scene_replaced")
+		return
+	var checkpoint := _restored_player_checkpoint()
+	if checkpoint.get("route", {}).get("stage") != "level":
+		return
+	if not backend.running():
+		_end_progress("restored_player_disconnected")
+		return
+	var manifest: Dictionary = backend.restored_episode_load_manifest()
+	if manifest.is_empty():
+		_end_progress("restored_player_manifest_changed")
+		return
+	_restored_player_manifest = manifest.duplicate(true)
+	_restored_player_owner = current
+	_restored_player_loading = true
+	_restored_player_deadline = Time.get_ticks_msec() + RESTORED_LOAD_TIMEOUT_MS
+	_restored_player_offered = false
+
+
+func _drive_restored_player_load() -> void:
+	if not is_instance_valid(_restored_player_owner) or current_scene.call() != _restored_player_owner:
+		_end_progress("restored_player_scene_replaced")
+		return
+	if not backend.running():
+		_end_progress("restored_player_disconnected")
+		return
+	if Time.get_ticks_msec() >= _restored_player_deadline:
+		_end_progress("restored_player_load_timeout")
+		return
+	if backend.player_for_view() == 1 and not _restored_player_offered:
+		_restored_player_offered = true
+		if not backend.offer_restored_episode_load():
+			_end_progress("restored_player_load_failed")
+		return
+	if not backend.restored_episode_load_complete_hint():
+		return
+	if (
+		backend.restored_episode_load_manifest() != _restored_player_manifest
+		or backend.restored_episode_load_receipt().is_empty()
+		or _restored_player_checkpoint().is_empty()
+	):
+		_end_progress("restored_player_source_changed")
+		return
+	var current: Node = _restored_player_owner
+	if current.has_method("release"):
+		current.release()
+	_detach_progress_player()
+	if not backend.adopt_restored_episode():
+		_end_progress("restored_player_adoption_failed")
+		return
+	if current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	selecting_arcade = false
+	selecting_options = false
+	_clear_restored_progress()
+	if scene_change.call(PLAYER_SCENE, _prepare_player) == null:
+		_end_progress("restored_player_bind_failed")
+		return
+	continuing = false
+	_progress_generation += 1
+	_progress = Progress.NONE
+	_progress_queued = false
+	_progress_candidate.clear()
+	_progress_loading = false
+	_progress_decision_requested = false
+	_progress_choice_requested = false
+	_clear_episode_load()
+	_returning = false
+	last_player_exit = "restored_episode_continued"
+	changed.emit()

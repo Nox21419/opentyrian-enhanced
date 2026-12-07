@@ -9120,3 +9120,105 @@ that was corrected before the passing runs. No Rust/native mechanics, artwork,
 scene routing, profile write, phone/internet or package handover was changed.
 Automatic Android scene orchestration through the original player entry/fade/
 Ready barrier remains the next step. Changes remain uncommitted after `dbd5716`.
+
+### Restored automatic Android player handoff plan before implementation (2026-12-07)
+
+Explicit adoption is pushed as `30dbc72`. Wire completed direct-entry and post-shop
+level checkpoints into automatic Android load agreement/adoption and the already
+approved original full two-player view, entry fade and both-view Ready barrier.
+Reuse the current completed original story/announcement or waiting lobby while
+loading; no new screen, overlay, artwork, menu or input layout is introduced.
+
+Queue only a current held level route, using backend/current-owner/generation
+identity guards. The deferred transaction verifies receipt-gated manifest before
+starting. Host offers once; guest can prepare its local target from the matching
+offer. While waiting use only a non-authoritative agreement-complete hint, keeping
+expensive manifest/native revalidation at offer, final receipt and adoption
+boundaries instead of every presentation frame. No hint alone authorizes action.
+Validate current scene/session and bounded elapsed time throughout the wait.
+
+Once matching receipt and manifest are verified, release the completed source
+owner, detach old native view borrows and call the tested atomic adoption API.
+Bind the existing player through `_prepare_player`, preserving original entry
+fade, full HUD, assigned controls, local tick pacing and readiness gating. Clear
+retired restored checkpoints/owners/queues without stopping the newly adopted
+backend; otherwise the old mini-game return branch would close the new player.
+Preserve new backend history/observer/notifications and session rate ownership.
+Failed preparation/adoption/bind, disconnect, focus loss, stale callback, replaced
+scene or changed source must stop safely and return to the existing lobby.
+
+Test production session polling and original player presentation for direct and
+post-shop routes with real source/target native nodes, peer agreement, adoption,
+fades/Ready and matching presented ticks. Prior completion authority remains an
+explicit fixture, not an earned campaign. Cover incomplete/blocked checkpoints,
+Android scope, stale backend/scene/generation, failure and cleanup; run focused
+ordinary scene/adoption/runner regressions as appropriate. Use isolated APPDATA,
+formatter/linter/resource/diff checks. No native mechanics/profile changes,
+physical phones, internet or exported-package handover. Commit authorization was
+spent on `30dbc72`; new changes remain uncommitted.
+
+### Restored automatic Android player handoff implementation (2026-12-07)
+
+Implemented the preceding scope. Production session polling now queues a current
+completed direct-entry or post-shop level checkpoint with backend/scene/generation
+checks. The deferred boundary validates the receipt-gated manifest, retains the
+completed original screen/lobby and starts a bounded load wait. Host offers once;
+the guest can prepare from the valid peer offer. A cheap agreement-complete hint
+only schedules final manifest, receipt and checkpoint verification; it grants no
+adoption permission. The session wait is bounded at 120 seconds while the
+existing backend agreement deadline remains unchanged.
+
+After final verification the session releases the completed owner, detaches old
+player input/views and calls the tested atomic adoption API. `_prepare_player`
+binds the existing original full two-player HUD, assigned controls, entry fade
+and local tick pacing. Retired restored progress/checkpoints/queues clear without
+stopping the adopted backend, including the mini-game return checkpoint that
+would otherwise route the next frame back into retired ownership. Both new views
+still must finish entry and report Ready before input/ticks are admitted.
+
+Restored cleanup was extracted from `stop` into a shared owner-release/reset
+helper. Backend-change callbacks never drive adoption reentrantly; frame polling
+owns the wait/transition. Disconnect, source drift, timeout, stale deferred
+identity, scene replacement and failed player binding stop and return to the
+existing lobby. The original waiting frame, player presentation and failure
+presentation are reused without new UI assets, controls or overlay.
+
+The test fixture's earlier completed-layer sessions explicitly hold at their
+layer boundary unless player handoff is enabled; production has no such feature
+flag. New tests enable real production polling and original player rendering with
+real source/target native nodes, load agreement and adoption; only prior episode
+completion/plan/checkpoint authority is controlled. Direct and post-shop routes
+both present ten matching peer ticks after the original entry/readiness barrier.
+This is not a naturally earned complete campaign or a physical two-phone claim.
+
+Initial discovery found a helper name collision with an inherited fixture; its
+name was made specific. Review caught the loading driver in the change callback
+rather than the frame loop; it was moved before final tests to avoid reentrant
+adoption. A failure fixture then dereferenced an already-freed backend after the
+session correctly stopped, causing a native Godot crash. It now checks object
+validity instead; production behavior was unchanged for that fixture correction.
+The earlier interrupted/crashed runs are not counted as passing validation.
+
+No Rust/native mechanics, gameplay RNG, profile writes, new artwork or package
+handover were introduced. Physical phones and internet bootstrap remain pending;
+remaining same-episode mini-game restored return loading is the next route to
+complete. New changes remain uncommitted after `30dbc72`.
+
+Validation: **seven focused scene executions passed** in
+`build/restored-scene-verified-report`: four restored cases and three ordinary
+scene regressions. Actual process exit is zero, with no errors, failures, skips
+or orphans. Inherited backend/preparation/adoption cases were explicitly excluded
+from this scene-focused run; those have their preceding increment evidence.
+The restored cases cover direct and post-shop original player binding, original
+entry fades, Ready/input gating, ten presented matching ticks, Android-only scope,
+incomplete checkpoint and stale generation/backend refusal, replaced current
+scene, bounded wait timeout, failed player binding, freed backend/native cleanup
+and return to the lobby. Ordinary scene cases also cover focus loss, source
+changes and failed transitions through the unchanged default flow.
+
+Formatter/linter passed for all four changed/new GDScript files. Resource paths
+and diff whitespace checks passed. Tests used absolute isolated APPDATA profiles
+under `build/`; no normal user profile, physical device, internet or exported
+package was involved. Automatic restored next-episode handoff is source-tested;
+same-episode restored return loading and end-to-end physical/internet validation
+remain outstanding. No additional commit is authorized after `30dbc72`.

@@ -53,6 +53,11 @@ class TransitionSession:
 	var test_current: Node
 	var delayed := false
 	var opened := 0
+	var allow_player_handoff := false
+
+	func _queue_restored_player() -> void:
+		if allow_player_handoff:
+			super._queue_restored_player()
 
 	# Completed checkpoint ownership is supplied, not earned via a mini-game run.
 	func _process(delta: float) -> void:

@@ -5341,3 +5341,8 @@ func _stage_restored_episode_view_ready(packet: PackedByteArray) -> void:
 
 func restored_episode_adoption_receipt() -> Dictionary:
 	return episode_adoption_receipt() if _active_request.get("domain") == "restored_episode_request" else {}
+
+
+## Scheduling hint only. A current receipt/manifest must still authorize adoption.
+func restored_episode_load_complete_hint() -> bool:
+	return running() and _restored_load_flow != null and _restored_load_flow.complete()
