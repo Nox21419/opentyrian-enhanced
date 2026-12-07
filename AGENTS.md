@@ -445,3 +445,12 @@ returned shop under death/abandonment: replay the mini-game or episode ending,
 with no ordinary flight target. Supported successful TIME WAR also ends the
 episode. Read its evidence/next replay-intent plan in `docs/network-coop.md`
 before adding restored map selection or a same-episode loader.
+
+
+## Restored replay intent addendum (2026-12-07)
+
+For replaying a mini-game from the restored shop, read the detached replay intent
+plan/evidence in `docs/network-coop.md`, `network_mini_game_replay.gd` and its test.
+The distinct intent owns saved values and native map selection but grants no
+checkpoint, peer agreement, load or epoch authority. Ordinary checkpoint capture
+requires a real agreed ordinary result and must not be forged for this path.

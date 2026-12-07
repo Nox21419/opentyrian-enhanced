@@ -9358,3 +9358,68 @@ that all three live terminal fixtures were supported; failed runs are not counte
 Formatter/linter/resource/whitespace checks pass. Absolute isolated APPDATA was
 used. No physical devices, internet, profile writes or package handover. New work
 remains uncommitted after `40e761c`.
+
+
+### Detached restored replay intent plan (2026-12-07)
+
+Route audit is pushed as `50a5b6f`. Existing CampaignCheckpoint.capture derives
+its stats and provenance from an ordinary cursor/result agreement, and Entry
+requires that checkpoint and cursor. A restored shop has the approved applied
+saved campaign, not a new ordinary result. Do not fabricate a result/core or
+reuse completed mini-game checkpoint/terminal authority to satisfy those APIs.
+
+Add a separate detached replay intent owner. Validate the current sealed applied
+saved state and exact original restored menu, require an explicit in-range native
+map-pair index, and independently parse its target using retained script inputs
+with only section changed. Reuse the existing mini-game script grammar; reject
+ordinary levels/endings, unsupported effects, unknown indices and changed menus.
+Seal a distinct domain descriptor retaining the complete saved campaign, menu
+identity, selected label/section/index, exact native script and inputs. It grants
+no checkpoint, epoch, peer receipt, native preparation, save or activation rights.
+Do not alter existing default Start, UI or restore behavior. Preserve all saved
+equipment/cash/carry/history and never draw a seed or borrow temporary earnings.
+
+Test all three native map choices under death/abandonment, exact script comparison,
+source/copy isolation and RNG nonconsumption; reject end/default choice, arbitrary
+index, malformed/changed menu and state, and poison conflicting recapture while
+allowing idempotence. Run focused existing entry/checkpoint regressions as needed
+with isolated APPDATA plus formatting/lint/resource/whitespace checks. Future work
+must compare the replay intent and establish a distinct fresh saved-checkpoint
+owner before preparation/adoption; any uncertain gameplay adaptation or new UI
+still needs the repository's express approval/design process. This increment is
+backend-only, no profile writes or device/package claims, and remains uncommitted.
+
+
+### Detached restored replay intent implementation (2026-12-07)
+
+Implemented `network_mini_game_replay.gd` and its native tests. The owner validates
+the sealed applied saved state through the existing restored shop/menu derivation,
+requires the exact menu and an explicit native pair index, then re-parses the
+selected section with retained original script inputs. The existing mini-game
+entry grammar validates the native target; unaccounted screens/music are rejected.
+A distinct `restored_mini_game_replay_intent` descriptor retains the complete saved
+campaign, menu digest, selection index/label/section, script inputs and native
+script. Returned data is deeply copied, repeated identical capture is idempotent,
+and conflicting/invalid recapture poisons the owner. No seed draw, disk write,
+native runner, epoch or peer receipt is created. Default Start and live menus
+are unchanged. This does not make the existing ordinary checkpoint API applicable
+or authorize a replay; live saved-state provenance must still be revalidated.
+
+Validation: **32 focused executions passed**, actual Godot process exit zero,
+no errors/failures/skips/orphans, in `build/restored-replay-report`. This includes
+the two new cases, entry/checkpoint cases inherited into the new suite and
+explicit entry/checkpoint regressions; deeper fixture ancestors were excluded.
+Six native replay captures cover all three mini-games under death/abandonment,
+exact scripts and complete saved campaigns, retained inputs, RNG nonconsumption,
+copy isolation and idempotence. Rejection cases cover invalid indices, ending
+selection, changed menu and conflicting resealed source. Formatter/linter,
+resource paths and whitespace checks pass. Absolute isolated APPDATA was used;
+controlled terminal fixtures are not earned replay/network authority. No physical
+phones, internet, APK or exported-package handover.
+
+Next: independently compare the new intent on both peers and bind a fresh retained
+saved-checkpoint owner to that receipt and the current applied campaign. Preserve
+its distinct provenance rather than fabricating ordinary result stats. Only then
+adapt preparation/handoff/return to consume the new owner, with original saved
+values and no reuse of old terminal receipts. Original map-selection UI remains
+pending its frontend design choice. New work remains uncommitted after `50a5b6f`.
