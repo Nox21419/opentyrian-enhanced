@@ -93,6 +93,14 @@ var _replay_checkpoint: RefCounted
 var _replay_selection := -1
 var _replay_early := PackedByteArray()
 var _replay_deadline := 0
+const ReplayPrepared := preload("res://scripts/network_mini_game_replay_preparation.gd")
+const ReplayLoad := preload("res://scripts/network_mini_game_replay_load.gd")
+const ReplayLoadWire := preload("res://scripts/network_mini_game_replay_load_protocol.gd")
+var _replay_prepared: RefCounted
+var _replay_load: RefCounted
+var _replay_seed := ""
+var _replay_load_early := PackedByteArray()
+var _replay_load_deadline := 0
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -571,6 +579,7 @@ func _process(_delta: float) -> void:
 	if running() and not _restored_ending_early.is_empty() and Time.get_ticks_msec() >= _restored_ending_deadline:
 		_fail("restored_ending_early_timeout")
 	_poll_restored_replay()
+	_poll_replay_preparation()
 	if running() and _restored_shop_flow != null and not _restored_shop_flow.poll():
 		_fail(_restored_shop_flow.error)
 	if running() and not _restored_shop_early.is_empty() and Time.get_ticks_msec() >= _restored_shop_deadline:
@@ -2624,6 +2633,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayLoadWire.MAGIC.to_utf8_buffer():
+		_receive_replay_preparation(packet)
+		return
 	if packet.slice(0, 4) == ReplayWire.MAGIC.to_utf8_buffer():
 		_receive_restored_replay(packet)
 		return
@@ -3056,6 +3068,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_clear_replay_preparation()
 	_restored_reward = null
 	_restored_reward_source.clear()
 	_restored_next_episode = null
@@ -3755,12 +3768,12 @@ func _poll_restored_replay() -> void:
 
 ## Explicit backend selection only; no menu, native or epoch activation.
 func prepare_restored_replay(pair_index: int) -> bool:
-	if not mini_game_campaign_applied() or not apply_mini_game_campaign() or not prepare_restored_shop():
-		return false
-	if _restored_shop_flow.get("_phase") != 0:
+	if not mini_game_campaign_applied() or not apply_mini_game_campaign():
 		return false
 	if _replay_flow != null:
 		return pair_index == _replay_selection and _replay_flow.current(_mini_campaign_state, restored_shop_menu())
+	if not prepare_restored_shop() or _restored_shop_flow.get("_phase") != 0:
+		return false
 	var context := _gameplay_context()
 	context.epoch = _pause.epoch
 	context["tick"] = _mini_terminal.record().tick
@@ -3769,6 +3782,8 @@ func prepare_restored_replay(pair_index: int) -> bool:
 	if not flow.begin(context, _mini_campaign_state, restored_shop_menu(), pair_index):
 		return false
 	_replay_flow = flow
+	# Replay owns this choice; an unused Start comparison must not time out later.
+	_restored_shop_flow = null
 	_replay_selection = pair_index
 	_replay_checkpoint = ReplayCheckpoint.new()
 	if not _replay_early.is_empty():
@@ -3841,6 +3856,134 @@ func _receive_restored_replay(packet: PackedByteArray) -> void:
 		_fail(_replay_flow.error)
 		return
 	_settle_restored_replay()
+
+
+func _clear_replay_preparation() -> void:
+	if _replay_prepared != null:
+		_replay_prepared.clear()
+	_replay_prepared = null
+	_replay_load = null
+	_replay_seed = ""
+	_replay_load_early = PackedByteArray()
+	_replay_load_deadline = 0
+
+
+func _poll_replay_preparation() -> void:
+	if running() and _replay_load != null and not _replay_load.poll_deadline():
+		_fail(_replay_load.error)
+	if running() and not _replay_load_early.is_empty() and Time.get_ticks_msec() >= _replay_load_deadline:
+		_fail("replay_preparation_early_timeout")
+
+
+func prepare_restored_replay_level(seed: String) -> bool:
+	if not Config.hex_string(seed, 16):
+		return false
+	var checkpoint := restored_replay_checkpoint()
+	if checkpoint.is_empty():
+		return false
+	if _replay_prepared != null:
+		return seed == _replay_seed and _replay_prepared.verify()
+	var prepared := ReplayPrepared.new()
+	var replay_owner: RefCounted = _replay_checkpoint
+	var replay_flow: RefCounted = _replay_flow
+	var menu := restored_shop_menu()
+	var current := func():
+		if (
+			not running()
+			or _replay_checkpoint != replay_owner
+			or _replay_flow != replay_flow
+			or _mini_campaign_state != checkpoint.campaign
+			or restored_shop_menu() != menu
+		):
+			return {}
+		return checkpoint.duplicate(true) if replay_flow.current(_mini_campaign_state, menu) else {}
+	if not prepared.prepare(_preparation, Callable(self, "restored_replay_checkpoint"), seed, current):
+		return _fail(prepared.error)
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = _mini_terminal.record().tick
+	context["decision"] = 1
+	var flow := ReplayLoad.new()
+	if not flow.begin(context, prepared):
+		prepared.clear()
+		return _fail(flow.error)
+	_replay_prepared = prepared
+	_replay_load = flow
+	_replay_seed = seed
+	if not _replay_load_early.is_empty():
+		var early := _replay_load_early
+		_replay_load_early = PackedByteArray()
+		_replay_load_deadline = 0
+		if not flow.receive(early):
+			return _fail(flow.error)
+	return _settle_replay_preparation()
+
+
+func propose_restored_replay_load(seed: String) -> bool:
+	if not running() or _gameplay_context().get("player") != 1:
+		return false
+	if not prepare_restored_replay_level(seed):
+		return false
+	if not _replay_load.offer():
+		return _fail(_replay_load.error if not _replay_load.error.is_empty() else "replay_preparation_offer_failed")
+	return _settle_replay_preparation()
+
+
+func restored_replay_prepared_checkpoint() -> Dictionary:
+	if not running() or _replay_load == null or restored_replay_checkpoint().is_empty():
+		return {}
+	var flow: RefCounted = _replay_load
+	var receipt: Dictionary = flow.receipt()
+	if receipt.is_empty() or _replay_prepared == null:
+		return {}
+	var result := {
+		"domain": "restored_replay_prepared_checkpoint",
+		"replay": restored_replay_checkpoint(),
+		"preparation": _replay_prepared.descriptor(),
+		"agreement": receipt,
+		"held": true
+	}
+	if result.replay.is_empty() or result.preparation.is_empty():
+		return {}
+	result["digest"] = StoryScript.digest(result)
+	return result
+
+
+func _settle_replay_preparation() -> bool:
+	var flow: RefCounted = _replay_load
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error)
+	changed.emit()
+	return running()
+
+
+func _receive_replay_preparation(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayLoadWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_preparation_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch or message.tick != _mini_terminal.record().get("tick"):
+		_fail("invalid_replay_preparation_context")
+		return
+	if _replay_load == null:
+		if message.kind != "offer" or restored_replay_checkpoint().is_empty():
+			_fail("replay_preparation_before_agreement")
+			return
+		if not _replay_load_early.is_empty() and _replay_load_early != packet:
+			_fail("conflicting_early_replay_preparation")
+			return
+		if _replay_load_early.is_empty():
+			_replay_load_early = packet.duplicate()
+			_replay_load_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var flow: RefCounted = _replay_load
+	if not flow.receive(packet):
+		_fail(flow.error)
+		return
+	_settle_replay_preparation()
 
 
 func prepare_restored_episode_ending_plan() -> bool:

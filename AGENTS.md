@@ -484,3 +484,15 @@ Read the replay native preparation/comparison plan/evidence in
 loading work. Independent tick-zero targets and full queued peer comparison are
 source-tested; no consume/adopt or live OTR3 routing is implemented. Preparation
 requires current retained-checkpoint callback ownership and an explicit seed.
+
+
+## Backend replay prepared-state addendum (2026-12-07)
+
+Replay native ownership/OTR3 comparison is now wired through gameplay/startup,
+with real ENet evidence in `network_mini_game_replay_load_connection_test.gd`.
+Read its plan/evidence in `docs/network-coop.md`. Preparation separates cheap
+current-owner hints from full checkpoint/content verification; callback cleanup
+is covered by `network_mini_game_replay_callback_test.gd`. Prepared receipts stay
+held without next_epoch. Replay adoption, terminal restoration and original
+map-selection UI remain pending; unproposed default Start is retired on replay
+selection so its timer cannot close the retained replay flow.

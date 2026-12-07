@@ -130,3 +130,22 @@ func test_different_replay_seeds_or_parent_context_cannot_agree() -> void:
 		. is_false()
 	)
 	assert_str(wrong.error).is_equal("replay_load_context_mismatch")
+
+
+func test_cheap_checkpoint_hint_cannot_bypass_final_full_validation() -> void:
+	var pair := _prepared_replays()
+	var peer: Array = pair[0][3]
+	var owner: RefCounted = pair[0][2]
+	var checkpoint: Dictionary = owner.descriptor(peer[1], peer[2])
+	var gate := {"valid": true}
+	var full := func(): return owner.descriptor(peer[1], peer[2]) if gate.valid else {}
+	var cheap := func(): return checkpoint.duplicate(true)
+	var prepared := ReplayPrepared.new()
+	_replay_resources.push_front(prepared)
+	assert_bool(prepared.prepare(pair[0][1], full, "0000000000000049", cheap)).is_true()
+	var native: Node = prepared.get("_preview")
+	gate.valid = false
+	assert_bool(prepared.current()).is_true()
+	assert_bool(prepared.verify()).is_false()
+	assert_str(prepared.error).is_equal("replay_checkpoint_changed")
+	assert_bool(is_instance_valid(native)).is_false()

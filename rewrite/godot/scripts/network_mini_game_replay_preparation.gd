@@ -11,11 +11,12 @@ var _source: Preparation
 var _context: Preparation
 var _preview: Node
 var _provider: Callable
+var _current_provider: Callable
 var _checkpoint := {}
 var _descriptor := {}
 
 
-func prepare(source: Preparation, provider: Callable, seed: String) -> bool:
+func prepare(source: Preparation, provider: Callable, seed: String, current_provider := Callable()) -> bool:
 	if not error.is_empty() or not _descriptor.is_empty():
 		return false
 	if source == null or not provider.is_valid() or not Config.hex_string(seed, 16):
@@ -68,6 +69,7 @@ func prepare(source: Preparation, provider: Callable, seed: String) -> bool:
 	}
 	_source = source
 	_provider = provider
+	_current_provider = current_provider if current_provider.is_valid() else provider
 	_checkpoint = saved.duplicate(true)
 	_context = Preparation.new()
 	if not _context.capture(source.get("_data_dir"), source.get("_dirs"), source.get("_enabled"), settings.episode):
@@ -104,7 +106,11 @@ func descriptor() -> Dictionary:
 func current() -> bool:
 	if not error.is_empty() or _descriptor.is_empty():
 		return false
-	if not _provider.is_valid() or _provider.call() != _checkpoint:
+	var expected := _checkpoint.duplicate(true)
+	if not _current_provider.is_valid():
+		return _fail("replay_checkpoint_changed")
+	var checkpoint: Dictionary = _current_provider.call()
+	if _descriptor.is_empty() or _source == null or _context == null or checkpoint != expected:
 		return _fail("replay_checkpoint_changed")
 	if (
 		_source.identity() != _descriptor.identity
@@ -128,6 +134,12 @@ func current() -> bool:
 func verify() -> bool:
 	if not current():
 		return false
+	var expected := _checkpoint.duplicate(true)
+	if not _provider.is_valid():
+		return _fail("replay_checkpoint_changed")
+	var checkpoint: Dictionary = _provider.call()
+	if _descriptor.is_empty() or _source == null or _context == null or checkpoint != expected:
+		return _fail("replay_checkpoint_changed")
 	if not _source.verify_current() or not _context.verify_current():
 		return _fail("replay_content_changed")
 	return current()
@@ -137,6 +149,7 @@ func clear() -> void:
 	_release()
 	_source = null
 	_provider = Callable()
+	_current_provider = Callable()
 	_checkpoint.clear()
 	_descriptor.clear()
 	error = ""

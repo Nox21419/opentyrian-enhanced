@@ -9649,3 +9649,97 @@ owned target natives over real ENet, and expose a held prepared checkpoint. Only
 then implement fresh-epoch adoption and adapt terminal restoration to the distinct
 replay checkpoint. Original map-selection UI remains pending its design choice.
 New work is uncommitted after `6667192`.
+
+
+### Backend replay native preparation/comparison plan (2026-12-07)
+
+Detached native preparation is now committed. Add explicit backend preparation
+and host-offer hooks accepting a caller-supplied seed, with retained source
+Preparation and current backend replay-checkpoint callback. Refuse missing replay
+agreement, invalid/conflicting seed or owner drift; do not draw a seed. Keep the
+native target owned until explicit clear/stop; no consume/adopt is introduced.
+
+Forward only 96-byte OTR3 packets in RUNNING startup and route to a distinct
+backend owner. Bind offer/session/epoch/tick to the agreed replay checkpoint.
+Stage one bounded exact early offer only after a local replay agreement exists;
+require explicit local seed/preparation before consuming it. Neither packet nor
+its digest conveys a seed or permits automatic native allocation. Validate full
+owner/content/native state at preparation, offer, packet and final receipt
+boundaries. Frame polling checks deadlines only, avoiding expensive checkpoint
+callback/content revalidation every presentation frame; this hint grants no
+permission. Expose a held prepared checkpoint binding replay checkpoint,
+preparation and peer receipt. Clear targets/controls on mini-game owner cleanup.
+
+Test independently owned source/target natives and real ENet using existing
+native-terminal/return fixtures, delayed local preparation and matching receipts,
+no new epoch/input, explicit seed refusal, source/target drift, old/foreign and
+malformed controls, early timeout and native cleanup. Run focused detached/native
+and startup regressions as appropriate, isolated APPDATA, formatting/lint/resource/
+diff checks. No frontend/mechanics/profile changes or physical/internet/package
+handover. The one commit direction is spent; new changes remain uncommitted.
+
+
+### Backend replay prepared-state ownership and ENet evidence (2026-12-07)
+
+Implemented explicit `prepare_restored_replay_level(seed)`, host-only
+`propose_restored_replay_load(seed)` and `restored_replay_prepared_checkpoint`.
+Targets use the retained source Preparation and actual backend checkpoint callback,
+with explicit seed validation and refusal of conflicting seeds. RUNNING startup
+forwards only 96-byte OTR3 packets; backend routing binds them to current session,
+epoch and terminal tick. A single bounded early offer remains held until local
+seed/preparation. No packet selects a seed or allocates a native target.
+
+The backend owns preparation/comparison lifetimes and exposes a held checkpoint
+binding replay, full preparation and peer receipt, without next_epoch. Stop/failure
+clears targets and early controls. Old/foreign packets are ignored; malformed or
+conflicting context fails closed. Original player input, epoch, menus and native
+mechanics remain unchanged; flight still cannot activate from these APIs.
+
+ENet testing exposed an unused default-Start comparison timer surviving explicit
+replay selection. Selection now retires that unproposed comparison while keeping
+the original menu/state. A later trace identified `episode_load_timeout`: full
+saved-source validation was repeated inside nominally cheap preparation ownership
+checks. Preparation now has separate cheap and full checkpoint providers. The
+backend cheap provider checks exact replay owner/flow, saved campaign and menu;
+native source/target and content identity checks still bind the owner. Full
+backend checkpoint/content validation remains at preparation, offer and final
+receipt. Begin binds a current prepared owner without redundantly repeating its
+just-completed full verification. Polling checks deadlines only and grants no
+permission. Existing 30-second exchange deadlines were not increased.
+
+Final review guarded both providers against synchronous cleanup/reentrancy:
+checkpoint comparison uses a retained expected snapshot and checks owner fields
+after callbacks, so callback-triggered session cleanup cannot lead to null-source
+access or an empty-snapshot match. Separate callback regressions cover this.
+
+Validation: **18 focused executions passed incrementally**, all actual Godot exits
+zero, no errors/failures/skips/orphans in their passing reports:
+
+- `build/replay-load-backend-snapshot-report`: two real ENet cases with actual
+  native terminal/restoration and independent replay targets. Delayed local guest
+  seed/preparation, host-only proposal, matching held receipts, unchanged epoch,
+  no flight ticks, source preservation, target drift, conflicting seed refusal,
+  old/foreign controls, bounded early timeout, malformed controls and native
+  cleanup are covered. Prior campaign/clock authority remains a controlled fixture.
+- `build/replay-load-native-regression-report`: five native preparation cases,
+  including all three modes, seed/context mismatch, source/target/checkpoint drift
+  and a cheap hint unable to bypass final full validation.
+- `build/replay-load-stable-regression-report`: five detached replay comparison
+  and four startup/actual build-content identity regressions.
+- `build/replay-callback-report`: two final callback cleanup regressions after
+  the reentrancy guards were added. The preceding suites were not rerun for this
+  isolated guard addition; their nominal preparation checks remain prior evidence.
+
+Deep inherited suites were excluded. An initial run was stopped to add a host-only
+proposal guard; subsequent timer/timeout/unguarded-wait failures were corrected
+and are not counted. The fixture records intentional backend errors in negative
+cases; passing reports have zero test errors. Formatter/linter/resource/diff checks
+pass for all seven changed/new GDScript files. Tests used absolute isolated APPDATA.
+No physical phones, internet path, profile writes or exported-package handover.
+
+Next: implement fresh-epoch replay adoption and terminal restoration consumers
+for the distinct retained checkpoint before enabling live map-selection UI. Do
+not fabricate ordinary checkpoint/result/entry provenance or reuse retired
+mini-game terminal/handoff receipts. The original map-selection UI still needs
+its separate frontend design choice. New changes remain uncommitted after
+`b00c3c2`.

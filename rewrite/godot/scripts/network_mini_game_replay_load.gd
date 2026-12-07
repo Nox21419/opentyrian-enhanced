@@ -12,7 +12,7 @@ var _descriptor := {}
 
 
 func begin(context: Dictionary, prepared: Prepared) -> bool:
-	if _exchange != null or prepared == null or not prepared.verify():
+	if _exchange != null or prepared == null or not prepared.current():
 		return _fail("invalid_replay_preparation")
 	var descriptor := prepared.descriptor()
 	for field in ["session", "epoch", "tick"]:
@@ -33,6 +33,11 @@ func poll() -> bool:
 	if not _prepared.current() or _prepared.descriptor() != _descriptor:
 		return _fail("replay_load_owner_changed")
 	return _exchange.poll() or _fail(_exchange.error)
+
+
+## Scheduling only. Full owner checks remain required at protocol boundaries.
+func poll_deadline() -> bool:
+	return error.is_empty() and _exchange != null and (_exchange.poll() or _fail(_exchange.error))
 
 
 func offer() -> bool:
