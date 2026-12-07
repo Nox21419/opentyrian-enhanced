@@ -454,3 +454,13 @@ plan/evidence in `docs/network-coop.md`, `network_mini_game_replay.gd` and its t
 The distinct intent owns saved values and native map selection but grants no
 checkpoint, peer agreement, load or epoch authority. Ordinary checkpoint capture
 requires a real agreed ordinary result and must not be forged for this path.
+
+
+## Restored replay agreement/checkpoint addendum (2026-12-07)
+
+Detached OTR1 comparison and retained replay checkpoint ownership are source-tested
+in `network_mini_game_replay_agreement.gd`, `network_mini_game_replay_protocol.gd`,
+`network_mini_game_replay_checkpoint.gd` and `network_mini_game_replay_agreement_test.gd`.
+Read their plan/evidence in `docs/network-coop.md`. Receipts remain held without
+next_epoch; live backend routing, ENet, preparation/handoff/return consumers and
+original map-selection UI remain pending. Never forge ordinary result provenance.

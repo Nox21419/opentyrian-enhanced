@@ -9423,3 +9423,75 @@ its distinct provenance rather than fabricating ordinary result stats. Only then
 adapt preparation/handoff/return to consume the new owner, with original saved
 values and no reuse of old terminal receipts. Original map-selection UI remains
 pending its frontend design choice. New work remains uncommitted after `50a5b6f`.
+
+
+### Restored replay peer comparison/checkpoint plan (2026-12-07)
+
+Replay intent is pushed as `c85826d`. Add a detached agreement wrapper with a
+separate OTR1 fixed-size digest-only packet domain, reusing the existing five
+message comparison engine without changing its ordinary/default codec. Begin
+from independently native-derived intent and current saved state/menu. Compare
+full intent digest and saved campaign digest; validate session/player/epoch/tick
+through the codec and require epoch at least the retained return epoch. Every
+offer/receive/send/receipt boundary receives current saved state/menu and checks
+against captured values; final receipt independently rederives the native intent.
+Expose only a held receipt, removing the generic engine's next_epoch field.
+No checkpoint/native/epoch/scene authority follows merely from packet arrival.
+
+Add a distinct retained replay checkpoint owner which accepts the local agreement
+object, current saved campaign/menu and its completed receipt, not an arbitrary
+receipt dictionary or ordinary result. Capture the full saved campaign and agreed
+intent/receipt in a distinct domain. Revalidate on access, deep-copy output,
+permit idempotent capture and poison conflicts/source drift. This is retained
+in-memory saved-state ownership only: existing ordinary checkpoint/entry APIs
+are unchanged, no terminal stats are invented, and no preparation/handoff/return
+consumer is adapted in this increment. Later live integration must supply the
+actual current backend state/session and retire prior owners explicitly.
+
+Tests use independently native-derived three-game intents and controlled saved
+sources, transport packet queues for full handshake, no early checkpoint, matching
+peer checkpoints, source drift, mismatches, malformed/cross-domain messages,
+duplicate handling, copied data, and no next-epoch/activation permission. Run
+focused existing replay/protocol regressions with absolute isolated APPDATA and
+format/lint/resource/diff checks. No frontend/mechanics/profile changes, physical
+phones/internet or package handover. New work remains uncommitted after c85826d.
+
+
+### Detached replay agreement and retained checkpoint evidence (2026-12-07)
+
+Implemented `network_mini_game_replay_protocol.gd` (OTR1, 96 bytes),
+`network_mini_game_replay_agreement.gd` and
+`network_mini_game_replay_checkpoint.gd`. The wrapper derives an independent
+native intent, compares its full digest and saved campaign digest through the
+existing five-message engine, checks supplied current state/menu at each boundary,
+and rederives the native intent before exposing a held receipt. Its receipt
+has no next_epoch. The default engine and other packet codecs are unchanged.
+
+The distinct retained checkpoint owner requires a completed local agreement
+object, owns the exact campaign/intent/receipt, revalidates on access and rejects
+replacement agreement owners, source drift and conflicting captures. It exposes
+copied data only, creates no ordinary result/stats and grants no load, native,
+epoch, scene or restore authority. Live backend provenance is not inferred from
+a matching local dictionary: future integration must supply the actual current
+session/saved-state/menu, guard owners/generation and retire prior mini-game
+controls. No live backend routing, preparation or consumer adaptation is added.
+
+Validation: **21 focused executions passed**, actual Godot exit zero, no errors,
+failures, skips or orphans, in `build/replay-agreement-final-report`. Five new
+agreement/checkpoint cases cover independent native intents for all three games,
+full queued-transport handshake, identical peer checkpoints, idempotence/copies,
+no early receipt/checkpoint or next_epoch, duplicates, changed source/menu,
+replacement owner, mismatched intent, older-than-return epoch, cross-domain and
+wrong-sender rejection, send failure and timeout. Existing replay and shop cases
+were also included (some inherited and repeated explicitly); deeper ancestors
+were excluded. Packet queues are controlled transports, not ENet or internet
+validation. A discovery compile error from a native-class-shadowing constant was
+renamed before passing runs. Formatter/linter/resource/diff checks pass. Absolute
+isolated APPDATA was used; no normal profile, physical phones or package handover.
+
+Next: wire detached OTR1 comparison/current-state ownership into the gameplay
+backend with explicit replay-selection hooks and held checkpoint access; cover
+real ENet routing and stale session/owner cleanup before adapting preparation,
+handoff or return to consume the new checkpoint. The original map-selection UI
+still needs its separate design choice. New work remains uncommitted after
+`c85826d`; no further commit is authorized by that spent direction.
