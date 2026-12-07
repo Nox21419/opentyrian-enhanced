@@ -505,3 +505,13 @@ original return scripts and exact saved campaign separately from mini-game earni
 Read their plan/evidence in `docs/network-coop.md` before replay activation or
 restoration. This owner grants no peer/epoch/restore authority; fresh handoff/native
 binding, terminal agreement and actual restore application remain pending.
+
+
+## Detached replay terminal agreement addendum (2026-12-07)
+
+OTR4 terminal/complete-return comparison is source-tested in
+`network_mini_game_replay_terminal_agreement.gd`, its codec and tests. Read the
+plan/evidence in `docs/network-coop.md`. The pinned replay flight identity is a
+local callback contract, currently a fixture: actual handoff/adoption/native
+binding and live OTR4 backend routing remain pending. Receipts stay held without
+next_epoch, restore or flight authority; original codecs remain unchanged.

@@ -9820,3 +9820,75 @@ application or enabling live flight. Native runner/adoption and original
 map-selection UI remain pending; frontend selection still needs its design
 choice. New work remains uncommitted after `ab015d0`; the subsequent user
 `continue` did not authorize another commit.
+
+
+### Detached replay terminal/return peer agreement plan (2026-12-07)
+
+Return owner is pushed as `29126f6`. Compare independently owned replay terminal
+and complete held return policy through a separate OTR4 digest-only five-message
+exchange. Accept the local ReplayReturn owner plus a current-flight callback;
+never deserialize a remote native/checkpoint or accept a receipt dictionary as
+activation authority. Pin a strict sealed flight identity contract containing
+session, current epoch, replay checkpoint/entry and new handoff/preparation/
+prepared-receipt hashes. Bind terminal tick and exact session/epoch; require an
+epoch later than the retained campaign epoch and matching checkpoint/entry.
+The future replay backend must supply this from its actual adopted new handoff
+and native lifetime. In this increment it is an explicit contract fixture, not
+an implemented flight owner or proof of an earned replay.
+
+Hash the full return descriptor with the flight contract, compare its manifest
+and final native diagnostic, and revalidate both local providers on protocol and
+receipt access. Poison native/checkpoint/flight drift and owner changes; allow
+final duplicates. Expose only a held terminal/return receipt without next_epoch,
+restore, native, scene or profile permission. Keep startup/backend routing and
+ordinary mini-game codecs unchanged until live integration is ready.
+
+Test independent native-script/controlled-terminal owners for all three games,
+full queued-transport exchange, identical receipts, no early/next-epoch authority,
+wrong source/flight/epoch/tick, mismatched terminal policy, cross-domain/malformed
+controls, duplicates, timeout and local native/checkpoint/flight drift. Use focused
+return regressions, absolute isolated APPDATA, format/lint/resource/diff checks.
+No new frontend/mechanics, actual flight/adoption, internet/device/package claim.
+New work remains uncommitted after the one authorized commit `29126f6`.
+
+
+### Detached replay terminal/return agreement evidence (2026-12-07)
+
+Implemented `network_mini_game_replay_terminal_agreement.gd`, its separate OTR4
+codec and tests. A local ReplayReturn owner and current-flight callback pin the
+full terminal/return policy to a strict sealed replay flight identity: session,
+epoch, replay checkpoint/entry and handoff/preparation/prepared-receipt digests.
+Context must match the exact flight epoch/session and native terminal tick; epoch
+must be later than the retained campaign epoch. Every protocol/receipt boundary
+revalidates return/native/checkpoint and flight ownership, including callback
+cleanup. The full proposal hash and final native diagnostic are compared by the
+existing five-message engine. Receipts bind flight/handoff/checkpoint/terminal/
+return identities and remain held without next_epoch or restoration authority.
+
+The flight identity is a local provenance contract, not a remotely supplied
+object or a new handoff implementation. Its hashes are explicit fixtures in these
+tests. Actual replay adoption must construct it from verified new flight owners
+and bind the exact adopted native before this exchange is used live. No startup
+forwarding, gameplay backend terminal routing, native activation or profile/scene
+mutation is added. Ordinary OT2Q and other codecs are unchanged.
+
+Validation: **12 focused executions passed**, actual Godot exit zero, no errors,
+failures/skips/orphans, in `build/replay-terminal-final-report`: four new cases,
+four return cases inherited into the new suite and those four repeated explicitly.
+Deeper ancestors were excluded. Tests use native campaign scripts and controlled
+terminal nodes for all three games, independent proposals and complete queued
+transports, identical/copied held receipts, no early or next_epoch authority,
+duplicates, mismatched terminal policy, cross-domain/wrong-sender/malformed
+controls, wrong checkpoint/flight/context, timeout, callback stop and revoked
+native/checkpoint/flight ownership. This is not ENet terminal routing or an earned
+replay/handoff. The earlier 12-case pass preceded additional malformed/source
+assertions and is not added to the final count. Formatter/linter/resource/diff
+checks pass. Absolute isolated APPDATA was used; no normal profile, physical
+phones, internet or exported-package handover. No gameplay/RNG changes.
+
+Next: implement the actual source-bound replay handoff/adopted flight identity,
+retain its checkpoint independently of retired preflight callbacks, then wire
+OTR4 terminal/return agreement into that backend and the approved restore flow.
+No ordinary entry/result provenance may be fabricated. Live replay flight,
+restoration application and original map-selection UI remain pending (UI needs
+its design choice). New work is uncommitted after `29126f6`.
