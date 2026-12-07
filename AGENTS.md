@@ -575,3 +575,15 @@ the original source/observer/history. Retained OTR4/OTR6 final controls cannot
 revive flight; ordinary restore/route APIs reject replay provenance. ENet/native
 death-return application is source-tested. Returned shop/ending and automatic
 session scene ownership remain pending; no phone/internet/package verification.
+
+
+## Applied replay return route ownership addendum (2026-12-07)
+
+Read the plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_route.gd` and its route/application tests. Explicit
+backend prepare/read APIs retain the original shop/default Start or direct
+ending destination bound to the fully verified replay application. Source drift
+and cleanup revoke access; saved values remain copied and held. Native-script
+fixtures and actual ENet application ownership pass. Replay-specific peer Start,
+original scene/session handoff and ending/effect ownership remain pending; this
+ledger grants no ordinary return, peer, load, epoch or profile authority.

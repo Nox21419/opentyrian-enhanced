@@ -10,6 +10,7 @@ func _replay_application_pair() -> Dictionary:
 	if pair.is_empty():
 		return {}
 	var peers: Array = pair[0]
+	assert_bool(peers[0].prepare_restored_replay_route()).is_false()
 	assert_bool(peers[0].apply_restored_replay_campaign()).is_false()
 	assert_bool(peers[0].note_mini_game_terminal(peers[0].simulation_for_view().tick(), 125)).is_true()
 	await _until_replay(func(): return not peers[1].get("_replay_terminal_early").is_empty(), peers)
@@ -70,6 +71,12 @@ func test_replay_apply_releases_only_target_and_retains_exact_campaign_and_final
 	for i in 2:
 		assert_bool(peers[i].apply_restored_replay_campaign()).is_true()
 		assert_bool(peers[i].apply_restored_replay_campaign()).is_true()
+		assert_bool(peers[i].prepare_restored_replay_route()).is_true()
+		var destination: Dictionary = peers[i].restored_replay_route()
+		assert_str(destination.kind).is_equal("shop")
+		assert_bool(destination.held).is_true()
+		assert_bool(destination.has("agreement")).is_false()
+		assert_dict(destination.state).is_equal(peers[i].mini_game_campaign_state())
 		var record: Dictionary = peers[i].restored_replay_campaign_application()
 		assert_dict(record).is_not_empty()
 		if record.is_empty():
@@ -124,4 +131,5 @@ func test_replay_apply_releases_only_target_and_retains_exact_campaign_and_final
 	assert_bool(peers[0].apply_restored_replay_campaign()).is_false()
 	assert_str(peers[0].error).is_equal("replay_application_source_changed")
 	assert_dict(peers[0].restored_replay_campaign_application()).is_empty()
+	assert_dict(peers[0].restored_replay_route()).is_empty()
 	_clear_screen_pair(pair)

@@ -120,6 +120,8 @@ const ReplayScreenWire := preload("res://scripts/network_mini_game_replay_screen
 var _replay_screens: RefCounted
 var _replay_screen_source := {}
 const ReplayCampaign := preload("res://scripts/network_mini_game_replay_campaign.gd")
+const ReplayRoute := preload("res://scripts/network_mini_game_replay_route.gd")
+var _replay_return_route: RefCounted
 var _replay_application := {}
 var _replay_application_source: RefCounted
 var _mini_campaign_state := {}
@@ -3135,6 +3137,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _replay_return_route != null:
+		_replay_return_route.clear()
+	_replay_return_route = null
 	_replay_application.clear()
 	_replay_application_source = null
 	_clear_replay_terminal()
@@ -4595,6 +4600,24 @@ func apply_restored_replay_campaign() -> bool:
 
 func restored_replay_campaign_application() -> Dictionary:
 	return _replay_application.duplicate(true) if _replay_application_current() else {}
+
+
+func prepare_restored_replay_route() -> bool:
+	if restored_replay_campaign_application().is_empty():
+		return false
+	if _replay_return_route != null:
+		return not _replay_return_route.descriptor().is_empty()
+	var owner := ReplayRoute.new(Game.data_dir)
+	if not owner.capture(restored_replay_campaign_application):
+		return false
+	_replay_return_route = owner
+	return true
+
+
+func restored_replay_route() -> Dictionary:
+	if not running() or _replay_return_route == null:
+		return {}
+	return _replay_return_route.descriptor()
 
 
 func _receive_retired_replay_terminal(message: Dictionary) -> void:

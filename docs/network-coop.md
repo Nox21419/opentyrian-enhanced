@@ -10339,3 +10339,73 @@ Next: give the applied replay state its own returned shop/ending route ownership
 then integrate automatic session/debrief handoff. Original map-selection UI and
 automatic replay entry remain pending; any new frontend direction needs its
 required choice before implementation.
+
+
+### Applied replay return route ownership plan (2026-12-07)
+
+Application is pushed as `3ff68aa`. Next add a detached replay-specific route
+owner bound by a live provider to the complete verified application ledger.
+Rebuild its saved state from the retained screens/checkpoint and require equality
+with the ledger state; reject incomplete/resealed mismatches. Resolve only the
+already captured original return script: for shop, reuse the existing strict
+Shop.menu/start native-script derivation; for direct episode ending, validate
+original ending structure and music accounting. Keep the complete application,
+session/epoch/tick, saved state and destination in a sealed held route descriptor.
+This grants no peer Start receipt, scene/load/epoch or profile/effect authority.
+Do not manufacture ordinary Entry/result provenance. Refuse unsupported stops.
+
+The owner retains copied evidence plus its current-provider callback. Every
+access checks provider equality before returning a copy; source drift, changed
+application, invalid callback or clear revokes it. Backend explicit prepare/read
+APIs use restored_replay_campaign_application (full original source/content
+revalidation), retain the route owner, and clear it with mini-game ownership.
+No implicit apply, frontend screen, packet domain or original route API reuse.
+Existing approved original host shop/guest wait and both-phone host-advanced
+ending choices remain for later scene integration, one screen at a time.
+
+Test all three original replay death-return shop paths, original native default
+Start destinations, direct successful TIME WAR ending via controlled final
+native evidence, copy isolation, invalid application/state/phase, changed
+provider and cleanup. Extend the existing ENet application case to exercise
+backend refusal before application, successful held route access after apply,
+no scene/native/input revival and source-drift revocation. Isolate APPDATA and
+exclude deep inherited suites. Run format/lint/resource/diff checks. No gameplay,
+RNG, native code, profile/disk changes or phone/internet/package handover. New
+work stays uncommitted after the single authorized commit `3ff68aa`.
+
+
+### Applied replay return route ownership evidence (2026-12-07)
+
+`network_mini_game_replay_route.gd` now retains a sealed, copied route descriptor
+bound to the exact verified application provider. Capture reconstructs the saved
+state from its screens/checkpoint, derives the existing original shop menu and
+native default Start or validates the direct ending/music grammar, and rereads
+the provider before retaining ownership. Descriptor reads revalidate provider
+equality; clear and reentrant callback cleanup revoke access. Backend explicit
+prepare/read APIs use the full application/source/content validation and clear
+this owner with mini-game ownership. No ordinary return owner, new native,
+packet domain, scene, profile/effect write or gameplay/RNG change is introduced.
+
+Four focused cases passed in `build/replay-route-final-report`, actual Godot exit
+zero with no errors/failures/skips/orphans. Three model/native-script cases cover
+all three death-return shop paths and default Start ending destinations, direct
+successful TIME WAR ending (section 43), exact saved values/separate earnings,
+copy isolation, mismatched applications, provider drift and callback cleanup.
+These use structural application/phase-three and controlled terminal fixtures;
+they prove no earned flight/presentation authority. The fourth actual ENet/native
+application case additionally verifies pre-application refusal, backend held shop
+route ownership after both-finish application, unchanged source/observer/input
+invariants and revocation after deliberate source corruption. Its expected
+corruption diagnostic is printed; the test passed. The first run was interrupted
+to remove unrelated formatter churn, and is not counted in these final results.
+
+All four changed/new GDScript files pass project-configured formatting, lint and
+resource-reference checks; diff whitespace checks pass. Isolated absolute APPDATA
+was used; no normal profile, phones/internet or exported-package handover. New
+work remains uncommitted after authorized/pushed `3ff68aa`.
+
+Next: compare the replay-owned shop Start between peers under its own provenance,
+then wire the approved original host shop/guest wait. Direct and post-shop replay
+ending presentation/effects require their own retained owner binding; automatic
+session/debrief handoff and original map selection remain pending. The held route
+added here intentionally grants none of those subsequent authorities.
