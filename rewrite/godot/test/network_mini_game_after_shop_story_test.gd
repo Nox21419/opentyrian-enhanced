@@ -58,7 +58,7 @@ func _after_peers(with_story := true, inherit_context := false, agreed := true) 
 	if inherit_context:
 		parts[2].entry.screens = [{"directive": "]W  10[", "text": PackedStringArray(["ENTRY WARNING"])}]
 		_reseal(parts[2])
-	var peers := [auto_free(AfterPeer.new()), auto_free(AfterPeer.new())]
+	var peers := [auto_free(_new_after_peer()), auto_free(_new_after_peer())]
 	for i in 2:
 		peers[i].role = i + 1
 		peers[i].supplied = parts[0].duplicate(true)
@@ -348,3 +348,7 @@ func test_restored_post_shop_stale_deferred_identity_and_replaced_scene_cannot_o
 	assert_dict(driver.restored_after_shop_checkpoint()).is_empty()
 	peers[1].stop()
 	await get_tree().process_frame
+
+
+func _new_after_peer() -> Node:
+	return AfterPeer.new()

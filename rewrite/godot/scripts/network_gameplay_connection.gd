@@ -34,6 +34,7 @@ var _restored_pending_level: RefCounted
 var _restored_pending_manifest := {}
 var _restored_load_flow: RefCounted
 var _restored_load_error := ""
+var _restored_pending_view_ready := false
 const RestoredAfterShop := preload("res://scripts/network_mini_game_episode_after_shop.gd")
 const RestoredAfterStoryWire := preload("res://scripts/network_mini_game_after_shop_story_protocol.gd")
 var _restored_after_shop_story: RefCounted
@@ -2704,6 +2705,13 @@ func _receive_input(packet: PackedByteArray) -> void:
 			return
 		if (
 			int(packet[6]) == Wire.Kind.READY
+			and _restored_load_flow != null
+			and packet.decode_u32(24) == _pause.epoch + 1
+		):
+			_stage_restored_episode_view_ready(packet)
+			return
+		if (
+			int(packet[6]) == Wire.Kind.READY
 			and not is_mini_game()
 			and _mini_handoff != null
 			and packet.decode_u32(24) == _pause.epoch + 1
@@ -5154,6 +5162,7 @@ func discard_restored_episode_level() -> void:
 
 
 func _drop_restored_episode_level(reason: String) -> void:
+	_restored_pending_view_ready = false
 	_restored_load_flow = null
 	if _restored_pending_level != null:
 		_restored_pending_level.clear()
@@ -5243,3 +5252,92 @@ func _receive_restored_episode_load(packet: PackedByteArray) -> void:
 		_fail(flow.error if not flow.error.is_empty() else "restored_load_state_changed")
 		return
 	_settle_restored_episode_load(true)
+
+
+func adopt_restored_episode() -> bool:
+	var receipt := restored_episode_load_receipt()
+	if receipt.is_empty() or _restored_pending_level == null:
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var pending := _restored_pending_level
+	var manifest := _restored_pending_manifest.duplicate(true)
+	var request: Dictionary = pending.continuation_request()
+	var context := _gameplay_context()
+	context.epoch = receipt.next_epoch
+	var native: Node = pending.get("_preview")
+	var runner := Runner.new()
+	if not runner.activate_restored_episode(native, request, context.session, context.epoch, context.player):
+		return _fail(runner.error)
+	var pause := PauseController.new()
+	if not pause.configure(context.session, context.epoch, context.player, request.configuration.input_delay):
+		return _fail(pause.error)
+	var cursor := CampaignCursor.new(pending.get("_data_dir"))
+	if not cursor.begin_continuation(request.configuration, request.script, request.entry):
+		return _fail(cursor.error)
+	if not ClassDB.class_exists("TyrianNetworkEpisodeObserver"):
+		return _fail("native_rebuild_required")
+	var observer: RefCounted = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
+	if not observer.begin_level(native):
+		return _fail(observer.get_error())
+	if _restored_pending_level != pending or restored_episode_load_receipt() != receipt:
+		return false
+	if _restored_pending_manifest != manifest:
+		return _fail("restored_episode_adoption_source_changed")
+	if not pending.consume(manifest):
+		return _fail("restored_episode_consume_failed")
+	var remote_ready := _restored_pending_view_ready
+	var previous := _preparation
+	_runner.stop()
+	_runner = runner
+	_preparation = pending
+	_restored_pending_level = null
+	_clear_mini_game()
+	_active_context = context
+	_active_request = request.duplicate(true)
+	_episode_history = manifest.history.duplicate(true)
+	_episode_observer = observer
+	_episode_observer_failure = ""
+	_episode_adoption = receipt.duplicate(true)
+	_pause = pause
+	_campaign_cursor = cursor
+	_completion = Completion.new()
+	_level_result = LevelResult.new()
+	_continuation = Continuation.new()
+	_continuation_candidates.clear()
+	_view_local = false
+	_view_remote = remote_ready
+	_awaiting_new_views = true
+	_clear_pending_load()
+	discard_next_episode_level()
+	_clear_stories(false)
+	_story_context = request.presentation.duplicate()
+	previous.clear()
+	changed.emit()
+	return running()
+
+
+func _stage_restored_episode_view_ready(packet: PackedByteArray) -> void:
+	var receipt := restored_episode_load_receipt()
+	var pending: RefCounted = _restored_pending_level
+	if receipt.is_empty() or pending == null:
+		_fail("restored_episode_view_before_agreement")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, context.session, receipt.next_epoch, 3 - context.player)
+	if (
+		message.is_empty()
+		or message.tick != 0
+		or message.sequence != 1
+		or message.digest != Next.configuration_digest(pending.configuration())
+	):
+		_fail("invalid_restored_episode_view_ready")
+		return
+	_restored_pending_view_ready = true
+
+
+func restored_episode_adoption_receipt() -> Dictionary:
+	return episode_adoption_receipt() if _active_request.get("domain") == "restored_episode_request" else {}

@@ -9030,3 +9030,93 @@ within a synchronous handler; the original production deadline is unchanged.
 The test's bounded wait allows native preparation/verification overhead without
 changing that deadline. Final passing runs include all new cases and regressions,
 with no ignored tests. No new commit is authorized for this work after `eec0eef`.
+
+### Restored explicit native adoption plan before implementation (2026-12-07)
+
+Target preparation/load agreement is pushed as `dbd5716`. Implement explicit
+backend adoption through the existing fresh-runner and two-view readiness rules;
+automatic Android scene routing remains the following increment. No new frontend
+presentation or native mechanics. Reuse the approved continuation activation,
+original two-player view/fade/Ready behavior and saved carry/difficulty policy.
+
+Require the current restored load receipt, exact pending target/manifest/source
+preparation, tick-zero diagnostic and no live view borrows. Validate the separate
+restored request with a narrow runner entry method that invokes the existing
+continuation activation implementation unchanged; do not forge ordinary result
+identities. Prepare a new pause controller, campaign cursor and fresh episode
+observer against that same target before mutation. Recheck receipt, pending
+ownership and source lineage, then atomically replace runner/preparation/context/
+request/history/observer. Release old source native only after views detach;
+consume the pending target without freeing it through mini-game cleanup. Clear
+retired mini-game/input/progression owners and old completion/story state.
+
+Retain source-independent target verification after adoption: source lifetime
+checks apply to pending preparation only, and must be explicitly detached after
+consumption, otherwise clearing the old source would invalidate the new context.
+Use the new active request/presentation/history for future continuation and
+observer accounting. Preserve pending notifications. No reapplication of profile
+or reward hooks and no RNG draw/tick during adoption. Duplicate adoption refuses.
+
+Stage only an exact peer Ready for the agreed future epoch/configuration while
+the other phone has adopted first; reject tick/sequence/digest/context drift.
+After adoption ticks remain held until both original views report Ready. Test
+real native pending targets/receipt/runner/observer, staggered adoption with view
+borrows, early Ready, identical ticks, source/target drift and cleanup, plus
+ordinary adoption and runner regressions. Prior completion authority may be an
+explicit fixture; never claim an earned full campaign. Use isolated APPDATA and
+formatter/linter/resource/diff checks. No phone/internet/package handover. Commit
+authorization was spent on `dbd5716`; new work stays uncommitted.
+
+### Restored explicit native adoption evidence (2026-12-07)
+
+Implemented the preceding backend scope. `adopt_restored_episode` requires the
+current load receipt and unchanged pending target/manifest, removes expired weak
+view borrows and refuses any live borrow. It constructs the runner, pause
+controller, campaign cursor and fresh native episode observer before the final
+receipt/source check. The runner's separate restored-request grammar delegates
+to the unchanged continuation activation; no ordinary result identity is forged.
+
+A successful consume detaches pending-source dependencies before the old source
+is released. The pending native is removed from cleanup ownership before clearing
+mini-game/input/progression state, then becomes the active preparation/runner with
+the agreed epoch/request/history and final presentation context. Completion and
+continuation owners reset; pending notifications survive. No profile/reward hook
+or gameplay RNG/tick is invoked during the swap. Repeated adoption refuses.
+
+Consumed preparations retain ordinary content/preview verification and future
+continuation behavior. Pending diagnostic/consume/re-prepare operations refuse
+without freeing the active native. The final re-prepare test supplies the other
+peer's still-valid source and original manifest, proving the consumption guard
+rather than relying on an already-cleared source to reject the call.
+
+Exact future Ready can stage against the completed restored load receipt and
+pending configuration before the slower peer adopts. Its branch precedes older
+mini-game Ready routing, since those retained owners may still exist. Wrong tick,
+sequence, configuration or context cannot stage Ready. The actual runner remains
+at tick zero until both views are ready; new inputs use the fresh epoch/buffer.
+
+**11 focused test executions passed** in `build/restored-adoption-final-report`:
+two restored native adoption cases, three ordinary adoption regressions and six
+runner cases, including native/direct-reference equality under delayed,
+duplicated and reordered delivery. Actual process exit is zero with no errors,
+failures, skips or orphans. Inherited load/preparation suites were explicitly
+excluded from this final focused run; their broad source coverage was completed
+in the preceding increment. An earlier expanded run was stopped after the new
+adoption cases passed, to add the consumed re-prepare guard instead of repeating
+all inherited load cases. It is not counted as a completed passing run.
+
+The restored cases cover detached-view refusal, staggered adoption, retained
+early Ready, source lifetime, duplicate refusal, fresh observer/history/context,
+notification retention, no ticks/input before both Ready views, 20 identical peer
+ticks, changed target rejection and invalid future Ready cleanup. Prior earned
+completion/plan authority is an explicit fixture; target/source native nodes,
+load receipt agreement, adoption, readiness, observer and ticks are real. This
+is not an earned complete campaign or a rendered two-phone journey.
+
+Formatter/linter passed for all five changed/new GDScript files. Resource paths
+and diff whitespace checks passed. Tests used absolute isolated APPDATA under
+`build/`. Initial discovery required an explicit Node type in the test fixture;
+that was corrected before the passing runs. No Rust/native mechanics, artwork,
+scene routing, profile write, phone/internet or package handover was changed.
+Automatic Android scene orchestration through the original player entry/fade/
+Ready barrier remains the next step. Changes remain uncommitted after `dbd5716`.

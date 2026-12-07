@@ -30,6 +30,14 @@ func activate_continuation(sim: Node, request: Dictionary, session: String, epoc
 	return _activate(sim, request.configuration, session, epoch, player, true)
 
 
+## Separate request grammar; identical existing continuation input/tick activation.
+func activate_restored_episode(sim: Node, request: Dictionary, session: String, epoch: int, player: int) -> bool:
+	if not preload("res://scripts/network_mini_game_episode_load.gd").valid_request(request):
+		stop()
+		return _fail("invalid_restored_episode_request")
+	return _activate(sim, request.configuration, session, epoch, player, true)
+
+
 func _activate(sim: Node, config: Dictionary, session: String, epoch: int, player: int, continuation: bool) -> bool:
 	stop()
 	if not _supports_configuration(config, continuation) or not is_instance_valid(sim):

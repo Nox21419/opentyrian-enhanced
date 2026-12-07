@@ -4,11 +4,13 @@ extends "res://scripts/network_preparation.gd"
 const RestoredLoad := preload("res://scripts/network_mini_game_episode_load.gd")
 const LevelSettings := preload("res://scripts/network_level_configuration.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
+var _consumed := false
 var _source: RefCounted
 var _restored_manifest := {}
 
 
 func clear() -> void:
+	_consumed = false
 	_source = null
 	_restored_manifest.clear()
 	super.clear()
@@ -16,7 +18,8 @@ func clear() -> void:
 
 func prepare(source: RefCounted, manifest: Dictionary) -> bool:
 	if (
-		_source != null
+		_consumed
+		or _source != null
 		or source == null
 		or source == self
 		or not RestoredLoad.valid_manifest(manifest)
@@ -46,6 +49,8 @@ static func _source_matches(source: RefCounted, manifest: Dictionary) -> bool:
 
 
 func diagnostic() -> Dictionary:
+	if _consumed:
+		return {}
 	if (
 		_source == null
 		or not RestoredLoad.valid_manifest(_restored_manifest)
@@ -65,3 +70,14 @@ func diagnostic() -> Dictionary:
 	}
 	result["digest"] = StoryData.digest(result)
 	return result
+
+
+## Transfer the already verified target; retain ordinary content/preview checks.
+## No native mutation. The old source is no longer an active-target dependency.
+func consume(manifest: Dictionary) -> bool:
+	if _consumed or manifest != _restored_manifest or diagnostic().is_empty():
+		return false
+	_consumed = true
+	_source = null
+	_restored_manifest.clear()
+	return true

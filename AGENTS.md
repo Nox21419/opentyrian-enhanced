@@ -276,9 +276,15 @@ Explicit backend prepare/diagnostic/discard/offer/receipt APIs use OTL2 with the
 existing five-message agreement; source/target drift revokes held data and frees
 the target. `network_mini_game_episode_load_test.gd` covers native equality,
 receipt gates, real ENet and cleanup with controlled prior completion authority.
-No automatic loading/scene, runner/history/observer adoption, live reward
-application or fresh epoch is granted. Those remain pending; no physical-phone/
-internet verification.
+Explicit restored native adoption now consumes that target after current receipt
+and detached-view checks, swaps runner/context/history/cursor/fresh observer and
+holds ticks for both Ready views (`adopt_restored_episode`,
+`network_mini_game_episode_adoption_test.gd`). The runner's restored-request entry
+delegates to the unchanged continuation activation. Consumed preparations detach
+old-source checks and refuse pending diagnostic/consume/re-prepare operations
+without freeing the active native. Exact future Ready can stage during staggered
+adoption. No automatic loading/scene handoff is wired yet; physical phones and
+internet verification remain pending.
 
 For a documentation-only change, check links, coverage and `git diff --check`.
 For code changes, choose the relevant Rust crate tests, gdUnit4 suites, strict
