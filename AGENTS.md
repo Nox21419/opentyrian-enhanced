@@ -474,3 +474,13 @@ OTR1 explicit selection/proposal/held-checkpoint hooks are now wired through
 Read the backend replay plan/evidence in `docs/network-coop.md`; preparation,
 fresh-epoch handoff, replay-terminal restoration and original map-selection UI
 remain pending. Matching replay receipts alone grant no native/epoch authority.
+
+
+## Detached replay native preparation addendum (2026-12-07)
+
+Read the replay native preparation/comparison plan/evidence in
+`docs/network-coop.md` and `network_mini_game_replay_preparation.gd`,
+`network_mini_game_replay_load.gd`, its OTR3 codec and native tests before replay
+loading work. Independent tick-zero targets and full queued peer comparison are
+source-tested; no consume/adopt or live OTR3 routing is implemented. Preparation
+requires current retained-checkpoint callback ownership and an explicit seed.

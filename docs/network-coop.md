@@ -9571,3 +9571,81 @@ adapting fresh-epoch handoff and terminal restoration consumers. Do not forge an
 ordinary checkpoint/result or reuse previous terminal/handoff receipts. Original
 map-selection UI remains pending its design choice. New changes remain uncommitted
 after `1245a52`.
+
+
+### Replay native preparation/comparison plan (2026-12-07)
+
+Backend routing is pushed as `6667192`. Add a detached replay preparation owner
+using the unchanged native prepare_network_mini_game API. Require a callable
+which returns the current backend-owned retained replay checkpoint; revalidate
+it at preparation/current/final verification boundaries rather than accepting an
+unowned dictionary snapshot. Bind complete checkpoint, original selected script,
+saved adjusted difficulty and explicit seed; derive the already approved host
+primary/ending and conditional Galaga companion policy in the existing profile
+schema, keyed to the replay intent digest. No new input behavior is activated.
+
+Capture independent content from retained source dirs/mods/episode and require
+identical content/build identity. Bind retained source configuration and native
+diagnostic without inventing an ordinary result. Prepare a fresh native at tick
+zero; retain full target diagnostic and preserve source state. Detect checkpoint,
+source/content/target drift and release owned native on failure/clear/destruction.
+No consume/adopt API is added in this increment.
+
+Compare the complete prepared descriptor and target diagnostic in a separate OTR3
+five-message domain, with context exactly bound to replay agreement session,
+epoch and tick. Full verification before offer/final receipt, current ownership
+checks during exchange; expose held receipt only with no next_epoch. Existing
+backend routing/ordinary preparation are unchanged; live OTR3 forwarding and
+native adoption are later work.
+
+Tests use real independently prepared source/target natives and agreed replay
+checkpoint fixtures for all three games, explicit seeds and approved profiles,
+identical peer diagnostics/full receipts, source preservation, failed/missing
+checkpoint, changed target/source/seed and cleanup, plus focused prior agreement
+regressions. Isolated APPDATA and formatter/linter/resource/diff checks apply.
+No native mechanics, profile/frontend changes, flight activation, physical phone,
+internet or package handover. New work stays uncommitted after `6667192`.
+
+
+### Detached replay native preparation/comparison evidence (2026-12-07)
+
+Implemented `network_mini_game_replay_preparation.gd`,
+`network_mini_game_replay_load.gd` and its separate OTR3 codec. Preparation uses
+an explicit current-checkpoint callback, binds the complete retained checkpoint,
+agreement, selected script, saved adjusted difficulty and explicit seed, and
+captures independent matching content/build identity. The input profile retains
+the approved P1 primary/ending and conditional P2 Galaga companion rules, keyed
+to the new replay intent rather than a fabricated ordinary entry.
+
+The unchanged native mini-game API prepares a fresh tick-zero target. The owner
+binds source configuration/native diagnostic and target diagnostic; source,
+checkpoint, content or target drift invalidates it and releases its native node.
+Clear/destruction release owned targets without stepping or freeing the source.
+The full prepared descriptor/native diagnostic comparison is bound to the prior
+replay agreement's session/epoch/tick, and final verification returns a held
+receipt without next_epoch. No consume/adopt, backend OTR3 forwarding, native
+runner, scene or new input activation is added. Live callers must provide the
+actual backend checkpoint callback and retain its source lifetime.
+
+Validation: **nine focused executions passed**, both actual Godot exits zero,
+no errors/failures/skips/orphans. `build/replay-native-final-report` contains four
+new cases: independently prepared real source/target natives for all three games,
+matching diagnostics and exact approved mode profiles, saved difficulty/alive/cube
+inputs, no Godot RNG draw, source preservation and native cleanup; queued-transport
+full comparison with no early receipt or next_epoch; missing checkpoint/bad seed,
+changed checkpoint/source/target; and mismatched seeds/parent context failing
+closed. `build/replay-native-regression-report` contains five existing detached
+agreement/checkpoint regressions. Deeper inherited suites were excluded. These
+are controlled prior checkpoint/terminal fixtures and queued OTR3 transports,
+not earned live replays or ENet OTR3 routing. Earlier three-case native execution
+also passed before the explicit seed/context/RNG assertions were added; it is
+not added to the final count. Formatter/linter/resource/diff checks pass.
+Absolute isolated APPDATA was used; no physical phones, internet, profile writes
+or exported-package handover was involved. Rust/native mechanics are unchanged.
+
+Next: integrate preparation ownership and explicit seed input into the gameplay
+backend, route bounded OTR3 controls through RUNNING startup, compare independently
+owned target natives over real ENet, and expose a held prepared checkpoint. Only
+then implement fresh-epoch adoption and adapt terminal restoration to the distinct
+replay checkpoint. Original map-selection UI remains pending its design choice.
+New work is uncommitted after `6667192`.
