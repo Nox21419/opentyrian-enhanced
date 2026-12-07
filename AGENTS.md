@@ -563,3 +563,15 @@ Rendering and death-return ENet barriers are tested separately; automatic sessio
 scene ownership and actual saved-campaign application are pending. Do not free
 the replay target or apply retained state before the current both-finish checkpoint
 and source/content/view-borrow validation. No new frontend layout was introduced.
+
+## Replay saved-campaign application addendum (2026-12-07)
+
+Read the application plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_campaign.gd` and its application/value tests. Explicit
+backend application now requires current phase three, released view borrows,
+exact terminal runner/native and unchanged retained campaign source/content.
+It installs exact saved values, retires only the replay target/input and preserves
+the original source/observer/history. Retained OTR4/OTR6 final controls cannot
+revive flight; ordinary restore/route APIs reject replay provenance. ENet/native
+death-return application is source-tested. Returned shop/ending and automatic
+session scene ownership remain pending; no phone/internet/package verification.

@@ -10256,3 +10256,86 @@ replay input/target ownership atomically, preserve source observer/history and
 wire returned shop/ending plus session/debrief ownership. Automatic replay entry
 and original map-selection UI remain pending (map UI needs its design choice).
 New work remains uncommitted after `0ac1de6`.
+
+
+### Replay saved-campaign application plan (2026-12-07)
+
+Statistics coordination is pushed as `5c006ec`. Add a pure replay application
+state builder which binds the sealed phase-three screen checkpoint, actual
+retained replay checkpoint, terminal/flight/return receipt and full saved values.
+Use the existing 19-field campaign-value schema for downstream state inspection,
+but retain a distinct replay application ledger/provenance; never claim an
+ordinary Entry/result or original restore comparison. Preserve exact saved
+settings/raw equipment/cash/carry/history/seed, copy approved return script/inputs
+and keep temporary earnings only in separate debrief. Route remains pending.
+
+Add explicit backend apply requiring current phase three, no live view borrows,
+current exact terminal native/runner tick/core, matching flight/checkpoint, and
+unchanged original source Preparation object/content identity/configuration/native
+diagnostic. Full source filesystem/content verification precedes all ownership
+mutation. Build and revalidate candidate/checkpoints first. Stop replay input,
+release only its owned target, install copied session state/history, clear Ready
+and pending preflight owners and retain original source/observer. No disk/Game
+writes, new native, source stepping, global epoch change or scene occurs.
+
+Retain a sealed application record and source anchor for idempotent revalidation;
+post-apply terminal/screen checkpoint access uses this verified retained evidence,
+not a freed native callback. Keep completed screen control accounting and validate
+late exact OTR4 duplicates against retained receipt without native access. Drop
+live terminal owner/flow. Ordinary restore/return/screen entry APIs must reject
+this provenance even after active target is retired; returned shop/ending owners
+are follow-up work, not silently delegated to old ordinary owners. Cleanup clears
+application/anchor with mini-game ownership. Input and views remain quiesced.
+
+Tests cover pure saved-state derivation/altered seals and parent binding, then
+actual ENet phase-three application: premature/borrowed refusal, unchanged native
+until guards pass, exact raw saved state versus temporary earnings, source/
+observer/history preservation, target release, idempotence/copies, late final
+controls, no input/views or ordinary restore authority, source-drift rejection
+and cleanup. Use isolated APPDATA, focused campaign/terminal regressions and
+format/lint/resource/diff checks. No mechanics/UI design, native code/profile
+writes, physical/internet/package handover. New work remains uncommitted after
+the single authorized commit `5c006ec`.
+
+
+### Replay saved-campaign application evidence (2026-12-07)
+
+Implemented the planned pure builder and explicit backend application. The
+sealed application ledger retains screens/terminal/flight/agreement, original
+replay checkpoint, source preparation descriptor and exact applied state.
+The existing 19-field value schema is reused without ordinary Entry provenance.
+Source object/configuration/diagnostic and full content verification, terminal
+runner/native tick/core, current phase three and view-borrow guards all precede
+mutation. Replay target/input/preflight owners are retired; original campaign
+Preparation/native, observer and saved history remain retained. No native tick,
+RNG, disk/profile write, global Game mutation, new scene or next epoch is added.
+
+Idempotent application and copied accessors revalidate the retained source.
+Terminal/screen checkpoint reads after application use the retained ledger,
+never freed native callbacks. Exact late OTR4 and OTR6 controls remain accounted
+for without reopening views/input; ordinary restoration/route APIs reject this
+replay provenance. The returned route remains explicitly pending.
+
+Validation: **7 focused executions passed**, actual Godot exits zero, no errors,
+failures, skips or orphans. `build/replay-application-values-report` contains two
+new pure builder cases plus two inherited original campaign cases repeated
+explicitly (six executions): full-width cash/raw equipment/carry/history and
+separate temporary earnings, copy isolation and altered parent/receipt guards.
+`build/replay-application-live-report` contains one actual ENet/adopted-native
+case: premature and borrowed-view refusal, both-finish application on both peers,
+identical saved values, target release, source/observer/history preservation,
+idempotence, copied accessors, retired final controls, no input/view revival,
+ordinary-route refusal and deliberate source corruption rejection/cleanup.
+The expected corruption diagnostic is printed by the fixture; the test passed.
+Prior campaign/presentation boundaries are controlled fixtures and this native
+case is a death return, not a naturally earned successful Statistics journey.
+
+All four changed/new GDScript files pass formatter/linter and resource-reference
+checks; `git diff --check` passes. Absolute isolated APPDATA was used. No normal
+profile, physical phones, internet or exported-package handover. The new work is
+uncommitted after the single authorized/pushed commit `5c006ec`.
+
+Next: give the applied replay state its own returned shop/ending route ownership,
+then integrate automatic session/debrief handoff. Original map-selection UI and
+automatic replay entry remain pending; any new frontend direction needs its
+required choice before implementation.

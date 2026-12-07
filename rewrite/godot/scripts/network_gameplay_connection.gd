@@ -119,6 +119,9 @@ var _replay_terminal_deadline := 0
 const ReplayScreenWire := preload("res://scripts/network_mini_game_replay_screen_protocol.gd")
 var _replay_screens: RefCounted
 var _replay_screen_source := {}
+const ReplayCampaign := preload("res://scripts/network_mini_game_replay_campaign.gd")
+var _replay_application := {}
+var _replay_application_source: RefCounted
 var _mini_campaign_state := {}
 const MiniScreenWire := preload("res://scripts/network_mini_game_screen_protocol.gd")
 var _mini_screens: RefCounted
@@ -529,6 +532,8 @@ func request_resume() -> bool:
 
 
 func inputs_quiesced() -> bool:
+	if mini_game_campaign_applied():
+		return true
 	if (
 		(_active_replay_flight != null and _replay_local_return != null)
 		or (is_mini_game() and not _mini_terminal.record().is_empty())
@@ -3130,6 +3135,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_application.clear()
+	_replay_application_source = null
 	_clear_replay_terminal()
 	if _active_replay_flight != null:
 		_active_replay_flight.clear()
@@ -3445,7 +3452,7 @@ func note_mini_game_terminal(presented_tick: int, elapsed_seconds := 0) -> bool:
 
 ## Held data only. Does not restore campaign state or authorize a scene/load.
 func prepare_mini_game_restore() -> bool:
-	if _active_replay_flight != null:
+	if _active_replay_flight != null or not _replay_application.is_empty():
 		return false
 	if not running() or not is_mini_game():
 		return false
@@ -3553,7 +3560,7 @@ func _receive_mini_restore(packet: PackedByteArray) -> void:
 
 
 func prepare_mini_game_return() -> bool:
-	if _active_replay_flight != null:
+	if _active_replay_flight != null or not _replay_application.is_empty():
 		return false
 	if not prepare_mini_game_restore_agreement():
 		return false
@@ -3579,6 +3586,8 @@ func mini_game_return_owner() -> RefCounted:
 
 
 func prepare_mini_game_screens() -> bool:
+	if _active_replay_flight != null or not _replay_application.is_empty():
+		return false
 	if _mini_screens != null:
 		return mini_game_screens_prepared() or _fail("changed_mini_game_screen_route")
 	if not prepare_mini_game_return():
@@ -3610,6 +3619,8 @@ func propose_mini_game_screens() -> bool:
 
 
 func mini_game_screens_agreed() -> bool:
+	if _active_replay_flight != null or not _replay_application.is_empty():
+		return false
 	return running() and _mini_screens != null and _mini_screens.agreed()
 
 
@@ -3684,7 +3695,7 @@ func _mini_return_terminal_current() -> bool:
 
 ## Commit only session-owned values. A route owner must still enter shop/ending.
 func apply_mini_game_campaign() -> bool:
-	if _active_replay_flight != null:
+	if _active_replay_flight != null or not _replay_application.is_empty():
 		return false
 	if not running() or mini_game_screen_phase() != 3 or not prepare_mini_game_return():
 		return false
@@ -4248,6 +4259,8 @@ func _note_replay_terminal(presented_tick: int, elapsed_seconds: int) -> bool:
 
 
 func restored_replay_local_return() -> Dictionary:
+	if not _replay_application.is_empty():
+		return _replay_application.screens.terminal.route.duplicate(true) if _replay_application_current() else {}
 	return _replay_local_return.descriptor() if running() and _replay_local_return != null else {}
 
 
@@ -4311,6 +4324,9 @@ func _receive_replay_terminal(packet: PackedByteArray) -> void:
 		return
 	if message.session != context.session or message.epoch < _pause.epoch:
 		return
+	if not _replay_application.is_empty():
+		_receive_retired_replay_terminal(message)
+		return
 	if _active_replay_flight == null or not views_ready() or message.epoch != _pause.epoch:
 		_fail("replay_terminal_before_flight")
 		return
@@ -4337,6 +4353,8 @@ func _receive_replay_terminal(packet: PackedByteArray) -> void:
 
 
 func restored_replay_terminal_checkpoint() -> Dictionary:
+	if not _replay_application.is_empty():
+		return _replay_application.screens.terminal.duplicate(true) if _replay_application_current() else {}
 	if not running() or _replay_terminal_flow == null or _active_replay_flight == null:
 		return {}
 	var receipt: Dictionary = _replay_terminal_flow.receipt()
@@ -4458,6 +4476,136 @@ func restored_replay_screens_checkpoint() -> Dictionary:
 	}
 	checkpoint["digest"] = StoryScript.digest(checkpoint)
 	return checkpoint
+
+
+func _replay_source_matches(preparation: Dictionary) -> bool:
+	if (
+		_preparation == null
+		or _preparation.identity() != preparation.get("identity")
+		or Next.configuration_digest(_preparation.configuration()) != preparation.get("source_configuration")
+	):
+		return false
+	var source: Node = _preparation.get("_preview")
+	return is_instance_valid(source) and source.network_diagnostic_digest() == preparation.get("source_diagnostic")
+
+
+func _replay_application_current() -> bool:
+	if not running() or _replay_application.is_empty():
+		return false
+	var record := _replay_application.duplicate(true)
+	if (
+		_preparation != _replay_application_source
+		or _mini_campaign_state != record.state
+		or _episode_history != record.state.history
+		or _active_replay_flight != null
+		or not _replay_source_matches(record.preparation)
+	):
+		return _fail("replay_application_source_changed")
+	if not _preparation.verify_current():
+		return _fail("replay_application_content_changed")
+	var context := _gameplay_context()
+	if (
+		context.session != record.screens.terminal.flight.session
+		or _pause.epoch != record.screens.terminal.flight.epoch
+	):
+		return _fail("replay_application_context_changed")
+	return _replay_source_matches(record.preparation) or _fail("replay_application_source_changed")
+
+
+## Exact session values only. Returned shop/ending ownership is still pending.
+func apply_restored_replay_campaign() -> bool:
+	if not running():
+		return false
+	if not _replay_application.is_empty():
+		return _replay_application_current()
+	var screens := restored_replay_screens_checkpoint()
+	if screens.is_empty() or _active_replay_flight == null:
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var flight: RefCounted = _active_replay_flight
+	var preparation: Dictionary = flight.preparation()
+	var retained: Dictionary = flight.checkpoint()
+	var candidate := ReplayCampaign.build(screens, retained)
+	if candidate.is_empty() or not _replay_source_matches(preparation):
+		return _fail("invalid_replay_campaign_application")
+	var source: RefCounted = _preparation
+	if not source.verify_current():
+		return _fail("replay_application_content_changed")
+	var native: Node = flight.native_for_binding()
+	var terminal: Dictionary = screens.terminal.route.terminal
+	if (
+		native == null
+		or not native.level_ended()
+		or native.tick() != terminal.tick
+		or _runner.ticks_executed != terminal.tick
+		or _runner.get("_sim") != native
+		or native.network_diagnostic_digest() != terminal.core
+	):
+		return _fail("replay_application_terminal_changed")
+	if (
+		source != _preparation
+		or flight != _active_replay_flight
+		or screens != restored_replay_screens_checkpoint()
+		or not _replay_source_matches(preparation)
+	):
+		return _fail("replay_application_owner_changed")
+	var record := {
+		"domain": "restored_replay_campaign_application",
+		"screens": screens.duplicate(true),
+		"retained": retained.duplicate(true),
+		"preparation": preparation.duplicate(true),
+		"state": candidate.duplicate(true),
+		"applied": true
+	}
+	record["digest"] = StoryScript.digest(record)
+	# All validation precedes mutation; notification follows completed cleanup.
+	_runner.stop()
+	_replay_application = record
+	_replay_application_source = source
+	_mini_campaign_state = candidate
+	_episode_history = candidate.history.duplicate(true)
+	_view_local = false
+	_view_remote = false
+	_awaiting_new_views = false
+	flight.clear()
+	_active_replay_flight = null
+	_replay_local_return = null
+	if _replay_terminal_flow != null:
+		_replay_terminal_flow.stop()
+	_replay_terminal_flow = null
+	_replay_terminal_early = PackedByteArray()
+	_replay_terminal_deadline = 0
+	_replay_handoff = null
+	_replay_handoff_early = PackedByteArray()
+	_replay_handoff_deadline = 0
+	_replay_view_ready = false
+	_replay_flow = null
+	_replay_checkpoint = null
+	_replay_selection = -1
+	_replay_early = PackedByteArray()
+	_replay_deadline = 0
+	_clear_replay_preparation()
+	changed.emit()
+	return running()
+
+
+func restored_replay_campaign_application() -> Dictionary:
+	return _replay_application.duplicate(true) if _replay_application_current() else {}
+
+
+func _receive_retired_replay_terminal(message: Dictionary) -> void:
+	if not _replay_application_current():
+		return
+	var receipt: Dictionary = _replay_application.screens.terminal.agreement
+	for field in ["session", "epoch", "tick", "decision", "manifest", "diagnostic"]:
+		if message.get(field) != receipt.get(field):
+			_fail("changed_retired_replay_terminal")
+			return
+	# Final duplicate accounting only. No target, input or application is revived.
 
 
 func prepare_restored_episode_ending_plan() -> bool:
