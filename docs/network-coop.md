@@ -11397,3 +11397,81 @@ Rust/gameplay/RNG/timing, phone/internet or package handover.
 New work is uncommitted after pushed 458ea4f. Next: explicit gameplay backend
 packet routing/current-provider ownership with real ENet tests, then original
 name/table scene and both-fade session handoff, followed by credits routing.
+
+
+### Live replay high-score backend routing plan (2026-12-08)
+
+Detached flow/writer is pushed as d5cc1b0. Add explicit gameplay APIs to prepare,
+read copied stage, perform host/guest allowed actions and query held completion.
+Bind the existing detached owner to current replay_high_score_inputs via Callable;
+use current role/session with replay ending epoch/tick/decision one. Only the
+host's explicit path binds a score writer. No original/restored score owner is
+reused, and no automatic publication or persistence preparation is scheduled.
+
+Route ORS1 separately in gameplay and bounded startup forwarding (<=2048 bytes).
+Validate decode/sender/session/epoch before dispatch. Ignore stale foreign session
+or prior epochs; reject future/mismatched active contexts. With published current
+local inputs but no owner, permit one locally verified guest Open packet: validate
+using a detached guest probe, retain exact bytes and bounded deadline; duplicates
+are idempotent, conflicts fail. Explicit guest preparation consumes it. Missing
+publication cannot create an owner/file or trigger automatic publication. Poll
+only deadlines/flow timers, not files/core every frame. Stop/mini-game reset drops
+owner/buffer/deadline. Before action/export, current owner/provider/file validation
+continues through the detached connection. Completion grants no scene/fade/credits
+or epoch/flight authority.
+
+Test actual ENet/startup/gameplay routing using isolated native profile-backed
+controlled ending providers: slow guest, both Ready/finish, per-peer copied
+receipts, guest writer absence, early timeout, source revocation, bounded/domain
+forwarding. Synthetic qualifying providers may exercise actual host file writes;
+retain their structural provenance caveat. Run detached replay/maintained score
+regressions, formatter/linter/resource/diff checks, isolated APPDATA and stable
+source during identity tests. Document actual counts and limits; no frontend,
+Rust/gameplay/RNG/timing, normal profile or phone/package claims. New work stays
+uncommitted after the single authorized commit d5cc1b0.
+
+
+### Live replay high-score backend routing evidence (2026-12-08)
+
+Explicit prepare/view/action/completion backend APIs now own the detached replay
+score connection through the current publication/ending provider. Host path uses
+the maintained score location; tests override it with isolated files. ORS1 has a
+separate gameplay route and bounded startup forwarding. A valid current published
+guest may retain one locally verified Open packet without creating a score owner
+or writer; explicit preparation consumes it. Exact duplicates do not extend its
+deadline. Stale contexts are ignored and mismatched active stages fail. Deadline/
+flow polling adds no per-frame file/core validation. Mini-game cleanup removes
+the owner, early packet and deadline. No automatic guest publication is performed.
+
+Final build/replay-score-live-verified-report/report_1: actual Godot exit zero,
+17 executions, no errors/failures/flaky/skips/orphans. Five new real ENet/backend
+cases plus four inherited detached replay cases run in the connection suite;
+the four detached cases are also selected directly. Four startup cases include
+2048-byte ORS1 forwarding, transport refusal of a 2049-byte send, and preserved
+existing malformed OT2J receiver rejection. Counts include inherited repetition.
+An intermediate boundary assertion wrongly expected the transport to send an
+oversized packet; it was corrected to assert rejection at the actual boundary.
+The configured duplicated-resource lint issue was fixed before the final run.
+
+Real ENet verifies slow guest Open holding, explicit preparation, local Finish
+without premature completion, both-finish receipts, deep-copy/idempotence/source
+loss/cleanup, timeout without a guest file, and refusal to auto-publish an
+unpublished guest. Controlled positive cash/history providers perform two actual
+host name saves only after guest readiness, with no guest writer/file. Their
+publication/ending snapshots are synthetic qualifying structural contracts over
+real isolated native profile evidence, not an earned campaign observer journey.
+The unmodified negative-cash path uses the actual read-only backend derivation.
+Duplicate/stale/changed-stage early controls are checked directly on the routed
+backend handler after real ENet delivery. Existing detached tests cover host-file
+conflict, other-table preservation and source/send/domain failure. All temporary
+profiles/APPDATA are build-isolated and shared score memory is restored.
+
+Four changed/new GDScript files pass configured formatter/linter/resource and
+whitespace checks. No original scene/fade/session handoff, credits, new epoch,
+Rust/gameplay/RNG/timing, normal profile, physical phone/internet or package
+handover is claimed. New work remains uncommitted after pushed d5cc1b0.
+
+Next: bind the approved original host-operated name/table views and both-finish
+fades to these replay APIs, retaining scene/backend/source/generation ownership;
+then add replay credits continuation. Protocol completion alone is not a fade
+receipt or permission to advance those screens.

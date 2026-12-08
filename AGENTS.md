@@ -736,3 +736,17 @@ transactions pass; positive cash is synthetic structural evidence, not earned
 observer/live ENet proof. Explicit gameplay routing/current provider and real
 ENet tests are next, then original screen/session ownership and credits. No
 live forwarding, frontend/automatic scheduling or epoch/flight authority added.
+
+
+## Live replay high-score backend routing addendum (2026-12-08)
+
+Read the live replay score plan/evidence in docs/network-coop.md, backend
+prepare_replay_high_scores/replay_high_scores_for_view/replay_high_score_action/
+replay_high_score_checkpoint and network_mini_game_replay_high_score_connection_test.gd.
+ORS1 startup/gameplay routing, explicit current-provider ownership, bounded
+verified early guest Open and cleanup are implemented. Real ENet, isolated host
+file transactions and startup size bounds pass; qualifying inputs remain
+controlled synthetic contracts, not earned observer evidence. No auto-publication
+or scene/session activation. Next is the approved original name/table scene and
+both-fade ownership, then credits; protocol completion grants no fade/epoch/
+flight authority. No phone/internet or exported-package handover.

@@ -77,6 +77,7 @@ func test_real_enet_peers_negotiate_and_pass_shared_startup_barrier() -> void:
 		["OT2R", 96],
 		["OTR9", 96],
 		["ORP1", 96],
+		["ORS1", 2048],
 		["OT2S", 96],
 		["OT2J", 104]
 	]:
@@ -87,6 +88,9 @@ func test_real_enet_peers_negotiate_and_pass_shared_startup_barrier() -> void:
 	await _wait(func(): return received.size() == expected.size())
 	assert_array(received).is_equal(expected)
 	assert_bool(peers[0].running and peers[1].running).is_true()
+	var replay_oversized := "ORS1".to_utf8_buffer()
+	replay_oversized.resize(2049)
+	assert_int(peers[0].transport.send_packet(replay_oversized)).is_not_equal(OK)
 	var oversized := "OT2J".to_utf8_buffer()
 	oversized.resize(105)
 	assert_int(peers[0].transport.send_packet(oversized)).is_equal(OK)

@@ -132,6 +132,11 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayScoreConnection := preload("res://scripts/network_mini_game_replay_high_score_connection.gd")
+const ReplayScoreWire := preload("res://scripts/network_mini_game_replay_high_score_wire.gd")
+var _replay_scores: RefCounted
+var _replay_score_early := PackedByteArray()
+var _replay_score_deadline := 0
 var _replay_profile: RefCounted
 var _replay_profile_early := PackedByteArray()
 var _replay_profile_deadline := 0
@@ -654,6 +659,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_ending()
 	_poll_replay_effect_comparison()
 	_poll_replay_profile()
+	_poll_replay_high_scores()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2711,6 +2717,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayScoreWire.MAGIC.to_utf8_buffer():
+		_receive_replay_high_scores(packet)
+		return
 	if packet.slice(0, 4) == ReplayProfileWire.MAGIC.to_utf8_buffer():
 		_receive_replay_profile(packet)
 		return
@@ -3180,6 +3189,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_scores = null
+	_replay_score_early = PackedByteArray()
+	_replay_score_deadline = 0
 	_replay_profile = null
 	_replay_profile_early = PackedByteArray()
 	_replay_profile_deadline = 0
@@ -6962,3 +6974,116 @@ func restored_episode_adoption_receipt() -> Dictionary:
 ## Scheduling hint only. A current receipt/manifest must still authorize adoption.
 func restored_episode_load_complete_hint() -> bool:
 	return running() and _restored_load_flow != null and _restored_load_flow.complete()
+
+
+func _replay_high_score_path() -> String:
+	return HighScoreConnection.Scores.SCORES_PATH
+
+
+func prepare_replay_high_scores() -> bool:
+	var inputs := replay_high_score_inputs()
+	if inputs.is_empty():
+		return false
+	var context := _gameplay_context()
+	context.epoch = inputs.ending.ending.epoch
+	context["tick"] = inputs.ending.ending.tick
+	context["decision"] = 1
+	if _replay_scores == null:
+		_replay_scores = ReplayScoreConnection.new()
+	if not _replay_scores.begin_replay(context, replay_high_score_inputs, _replay_high_score_path()):
+		return _fail(_replay_scores.error)
+	if not _replay_score_early.is_empty():
+		var packet := _replay_score_early
+		_replay_score_early = PackedByteArray()
+		_replay_score_deadline = 0
+		if not _replay_scores.receive_packet(packet):
+			return _fail(_replay_scores.error)
+	return _settle_replay_high_scores()
+
+
+func replay_high_scores_for_view() -> Dictionary:
+	return _replay_scores.snapshot() if running() and _replay_scores != null else {}
+
+
+func replay_high_score_checkpoint() -> Dictionary:
+	return _replay_scores.checkpoint() if running() and _replay_scores != null else {}
+
+
+func replay_high_score_action(action: String, serial: int, name := "", cancel := false) -> bool:
+	var stage := replay_high_scores_for_view()
+	if stage.is_empty() or serial != stage.serial:
+		return false
+	var flow: RefCounted = _replay_scores.flow
+	var now := Time.get_ticks_msec()
+	var accepted := false
+	match action:
+		"ready":
+			accepted = flow.ready(serial, now)
+		"edit":
+			accepted = flow.edit(name)
+		"submit":
+			accepted = flow.submit(name, cancel, now)
+		"advance":
+			accepted = flow.advance(serial, now)
+		"finish":
+			accepted = flow.finish(now)
+	if not flow.error.is_empty():
+		return _fail(flow.error)
+	return _settle_replay_high_scores() if accepted else false
+
+
+func _settle_replay_high_scores() -> bool:
+	if not running() or _replay_scores == null:
+		return false
+	if not _replay_scores.settle(_connection.transport):
+		return _fail(_replay_scores.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_high_scores() -> void:
+	if not running():
+		return
+	var now := Time.get_ticks_msec()
+	if not _replay_score_early.is_empty() and now >= _replay_score_deadline:
+		_fail("replay_high_score_early_timeout")
+	elif _replay_scores != null and not _replay_scores.flow.poll(now):
+		_fail(_replay_scores.flow.error)
+
+
+func _receive_replay_high_scores(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayScoreWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_high_score_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch:
+		_fail("replay_high_score_context_mismatch")
+		return
+	if _replay_scores == null:
+		var inputs := replay_high_score_inputs()
+		if context.player != 2 or message.kind != "open" or message.serial != 1 or inputs.is_empty():
+			_fail("replay_high_score_before_publication")
+			return
+		var probe := preload("res://scripts/network_mini_game_replay_high_score_flow.gd").new()
+		context["tick"] = inputs.ending.ending.tick
+		context["decision"] = 1
+		if (
+			not probe.configure_replay(context, inputs, [], Time.get_ticks_msec())
+			or not probe.receive(message, Time.get_ticks_msec())
+		):
+			_fail("mismatched_early_replay_high_score")
+			return
+		if not _replay_score_early.is_empty() and _replay_score_early != packet:
+			_fail("conflicting_early_replay_high_score")
+			return
+		if _replay_score_early.is_empty():
+			_replay_score_early = packet.duplicate()
+			_replay_score_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	if not _replay_scores.receive(message):
+		_fail(_replay_scores.error)
+		return
+	_settle_replay_high_scores()
