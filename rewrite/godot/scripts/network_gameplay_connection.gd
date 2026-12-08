@@ -5375,6 +5375,18 @@ func replay_episode_publication_checkpoint() -> Dictionary:
 	return _replay_profile.publication_checkpoint()
 
 
+## Read-only boundary: seals alone do not replace current executor/file ownership.
+func replay_high_score_inputs() -> Dictionary:
+	var publication := replay_episode_publication_checkpoint()
+	if publication.is_empty():
+		return {}
+	var ending := restored_replay_ending_checkpoint()
+	var ReplayScores := preload("res://scripts/network_mini_game_replay_high_scores.gd")
+	if not running() or not ReplayScores.inputs_valid(ending, publication):
+		return {}
+	return {"ending": ending.duplicate(true), "publication": publication.duplicate(true)}
+
+
 func _settle_replay_profile() -> bool:
 	var executor: RefCounted = _replay_profile
 	if executor == null:

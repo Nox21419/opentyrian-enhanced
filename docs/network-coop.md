@@ -11253,3 +11253,69 @@ Next: bind original high-score/credits continuation to this replay publication
 checkpoint. Automatic terminal/Statistics/application scheduling, naturally
 earned positive campaign integration, original map selection and device/internet
 validation remain pending.
+
+
+### Replay high-score input ownership plan (2026-12-08)
+
+Publication is pushed as e4c1d2a. First implement the detached high-score input
+boundary before wiring live screens/credits. A replay-specific model validates
+the original both-finish ending checkpoint and sealed published ORP1 checkpoint,
+matching replay descriptor, OTR9 comparison, ending/presentation/application and
+local receipt shape. It then reuses the maintained restored score initializer:
+same initial-episode table, signed full-width cash, difficulty, mutators, player
+order, eligibility and cancel/name rules. It does not reinterpret replay earnings
+as campaign cash. Profile receipt seals are structural evidence only; backend
+access must fetch current executor publication authority and current ending.
+
+Expose an explicit read-only backend input tuple with those freshly validated
+snapshots. No cached dictionary grants file/current-source authority. Return
+copies; missing/unpublished/revoked/mismatched inputs return empty. No writer,
+score-table/cache mutation, packet, view, automatic scheduler or epoch authority
+is introduced. Preserve the prior host-enters-both/host-saves frontend decision;
+this step changes no screen. Live replay score flow/host file persistence and
+both-final-fade ownership, then credits routing, remain separate follow-ups.
+
+Test real isolated profile-backed/ENet publication inputs against maintained
+restored ranking, copy isolation, before-publication refusal and source loss.
+Test mismatched/resealed/partial receipts, ending/campaign lineage, signed cash,
+invalid rows and repeated initialization. Use current native-derived controlled
+ending fixtures; do not claim earned observer integration. Run focused profile/
+publication and original ranking regressions, configured format/lint/resource/
+whitespace checks, with isolated APPDATA and stable source during identity tests.
+New work remains uncommitted after the single authorized commit e4c1d2a.
+
+
+### Replay high-score input ownership evidence (2026-12-08)
+
+network_mini_game_replay_high_scores.gd now validates the exact sealed published
+checkpoint, current replay input/comparison lineage, full original both-finish
+ending checkpoint, application/presentation binding and local receipt shape.
+After validation it delegates to maintained begin_restored, preserving original
+signed cash, initial table, ranking, eligibility, difficulty, mutators and
+name/cancel behavior. It owns only detached rows; no profile/cache writes occur.
+The read-only backend replay_high_score_inputs fetches current executor/file
+publication authority and current ending, validates the tuple and returns copies.
+A structurally resealed snapshot alone cannot grant current backend authority.
+
+Final build/replay-scores-final-report/report_1: actual Godot exit zero, nine
+cases, no errors/failures/flaky/skips/orphans. Three new cases cover detached
+signed-negative ranking parity, repeated initialization/invalid rows, missing/
+resealed/mismatched publication and comparison/ending evidence, and real isolated
+profile/OTR9/ORP1 ENet publication before read-only score access, deep-copy safety
+and source-loss refusal. Six existing original score cases cover positive
+qualification/order/multiplier/name marking, cancel/idempotence, host table-only
+writes, conflicts, unsupported rows and missing directory refusal. Controlled
+Ending/run providers are used for positive replay cases, not earned observation.
+The preceding run also passed both publication regressions (13 executions total,
+including two inherited publication cases and two selected directly). A lint
+preload-name issue was corrected before the clean final run.
+
+All three changed/new GDScript files pass configured format/lint and resource
+reference checks; diff whitespace passes. Isolated APPDATA/profile files only;
+no normal profiles, new score writer, packet, screen, gameplay/RNG, epoch or
+phone/internet/package handover. The existing frontend ownership choice is
+retained. New work stays uncommitted after pushed e4c1d2a.
+
+Next: replay-specific peer-agreed host name/table flow and host-only file owner,
+then original both-finish scene/session ownership and credits continuation.
+The detached model and read-only tuple do not activate those later stages.

@@ -710,3 +710,15 @@ ENet controlled-positive and actual native unobserved-ending rejection plus
 original notification/executor regressions pass. No automatic persistence or
 publication scheduling, high-score/credits continuation, epoch/load/flight or
 phone/internet authority is added. Replay high-score/credits binding is next.
+
+
+## Replay high-score input ownership addendum (2026-12-08)
+
+Read the replay high-score input plan/evidence in docs/network-coop.md,
+network_mini_game_replay_high_scores.gd and its test. The detached model binds
+published OTR9/ORP1 evidence to the original ending checkpoint then reuses
+maintained restored ranking rules. Backend replay_high_score_inputs requires
+current executor/file and ending authority and returns copied snapshots. Isolated
+profile/ENet controlled-positive and original ranking regressions pass. No new
+score writer, wire/scene/session handoff, credits or automatic scheduling is
+implemented. Replay peer-agreed name/table/host-file ownership is next.
