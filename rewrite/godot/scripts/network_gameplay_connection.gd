@@ -124,6 +124,7 @@ const ReplayRoute := preload("res://scripts/network_mini_game_replay_route.gd")
 var _replay_return_route: RefCounted
 var _replay_route_hint := {}
 const ReplayEnding := preload("res://scripts/network_mini_game_replay_ending.gd")
+const ReplayEffects := preload("res://scripts/network_mini_game_replay_effects.gd")
 var _replay_ending_owner: RefCounted
 var _replay_ending_binding := {}
 const ReplayEndingWire := preload("res://scripts/network_mini_game_replay_ending_protocol.gd")
@@ -5130,6 +5131,50 @@ func restored_episode_ending_receipt() -> Dictionary:
 
 
 ## Retained campaign observation only. No mini-game ticks or local tracker/cache.
+## Original retained campaign observation only; replay ticks never contribute.
+func restored_replay_episode_run_context() -> Dictionary:
+	if (
+		restored_replay_ending_checkpoint().is_empty()
+		or _episode_observer == null
+		or not _episode_observer_failure.is_empty()
+		or _mini_game == null
+	):
+		return {}
+	var owners: Dictionary = _mini_game.get("_owners")
+	if not owners.has(1):
+		return {}
+	var saved: Dictionary = owners[1].descriptor()
+	var record := _level_result.record()
+	if not RestoredEffects.source_valid(saved, record):
+		return {}
+	var source: Node = _preparation.get("_preview")
+	if not is_instance_valid(source):
+		return {}
+	var run: Dictionary = _episode_observer.context(source)
+	if run.is_empty():
+		return {}
+	run["source_result"] = record.digest
+	run["source_configuration"] = record.config
+	return run if running() and RestoredEffects.run_matches(saved, record, run) else {}
+
+
+## Candidate provenance only. No comparison, writer, cache, banner or reward.
+func restored_replay_episode_effect_descriptor() -> Dictionary:
+	var run := restored_replay_episode_run_context()
+	if run.is_empty() or _mini_game == null:
+		return {}
+	var checkpoint := restored_replay_ending_checkpoint()
+	var application := restored_replay_campaign_application()
+	if not running() or checkpoint.is_empty() or application.is_empty() or _replay_ending_owner == null:
+		return {}
+	var owners: Dictionary = _mini_game.get("_owners")
+	if not owners.has(1):
+		return {}
+	return ReplayEffects.build(
+		_replay_ending_owner, checkpoint, application, owners[1].descriptor(), _level_result.record(), run
+	)
+
+
 func restored_episode_run_context() -> Dictionary:
 	if (
 		restored_episode_ending_receipt().is_empty()

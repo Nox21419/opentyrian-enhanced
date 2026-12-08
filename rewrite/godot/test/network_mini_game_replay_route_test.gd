@@ -4,13 +4,14 @@ extends "res://test/network_mini_game_replay_campaign_test.gd"
 const ReplayRouteOwner := preload("res://scripts/network_mini_game_replay_route.gd")
 
 
-func _route_application(ep := 4, shop := 39, section := 40, alive := false) -> Dictionary:
-	var pair := _terminal_peers(ep, shop, section)
+func _route_application(ep := 4, shop := 39, section := 40, alive := false, terminal_tick := 47) -> Dictionary:
+	var pair := _terminal_peers(ep, shop, section, false, terminal_tick)
 	if alive:
 		for i in 2:
 			var terminal := _restore_source(ep, shop, section, true)
+			terminal[3].ticks = terminal_tick
 			var owner := ReplayReturn.new(Game.data_dir)
-			assert_bool(owner.capture(pair[i][4][0], terminal[3], 47)).is_true()
+			assert_bool(owner.capture(pair[i][4][0], terminal[3], terminal_tick)).is_true()
 			pair[i][1] = owner
 			var flight: Dictionary = pair[i][2]
 			var flow := TerminalAgreement.new()

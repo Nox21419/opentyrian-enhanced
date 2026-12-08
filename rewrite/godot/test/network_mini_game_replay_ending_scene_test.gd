@@ -128,6 +128,10 @@ func test_agreed_replay_shop_automatically_enters_original_ending_and_session_ho
 	var checkpoint: Dictionary = drivers[0].restored_replay_session_ending_checkpoint()
 	assert_dict(checkpoint).is_equal(drivers[1].restored_replay_session_ending_checkpoint())
 	assert_bool(checkpoint.ending.effects.applied).is_false()
+	# Native source prefix is intentionally unobserved in this fixture; completed views grant no effect authority.
+	for peer in peers:
+		assert_dict(peer.restored_replay_episode_run_context()).is_empty()
+		assert_dict(peer.restored_replay_episode_effect_descriptor()).is_empty()
 	checkpoint.ending.cash.clear()
 	assert_int(drivers[0].restored_replay_session_ending_checkpoint().ending.cash.size()).is_equal(2)
 	for i in 2:

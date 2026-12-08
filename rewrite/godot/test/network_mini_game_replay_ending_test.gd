@@ -5,11 +5,11 @@ const ReplayEndingOwner := preload("res://scripts/network_mini_game_replay_endin
 const EndingScore := preload("res://scripts/network_episode_score.gd")
 
 
-func _owned_replay_ending(direct := false, ep := 4, shop := 39, section := 40) -> Array:
-	var host := _shop_peer(1, ep, shop, section, direct)
+func _owned_replay_ending(direct := false, ep := 4, shop := 39, section := 40, terminal_tick := 47) -> Array:
+	var host := _shop_peer(1, ep, shop, section, direct, terminal_tick)
 	var checkpoint := {}
 	if not direct:
-		var guest := _shop_peer(2, ep, shop, section)
+		var guest := _shop_peer(2, ep, shop, section, false, terminal_tick)
 		for peer in [host, guest]:
 			assert_bool(peer[0].begin(peer[4], peer[1])).is_true()
 		assert_bool(host[0].offer()).is_true()

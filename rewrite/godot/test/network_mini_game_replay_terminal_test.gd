@@ -6,13 +6,14 @@ const TerminalControl := preload("res://scripts/network_mini_game_replay_termina
 const PriorRestoreControl := preload("res://scripts/network_mini_game_restore_protocol.gd")
 
 
-func _terminal_peers(ep := 4, shop := 39, section := 40, mismatch := false) -> Array:
+func _terminal_peers(ep := 4, shop := 39, section := 40, mismatch := false, terminal_tick := 47) -> Array:
 	var pair := []
 	for i in 2:
 		var source := _replay_return_context(ep, shop, section)
 		var terminal := _restore_source(ep, shop, section, false)
+		terminal[3].ticks = terminal_tick
 		var owner := ReplayReturn.new(Game.data_dir)
-		assert_bool(owner.capture(source[0], terminal[3], 47, mismatch and i == 1)).is_true()
+		assert_bool(owner.capture(source[0], terminal[3], terminal_tick, mismatch and i == 1)).is_true()
 		var route := owner.descriptor()
 		var flight := {
 			"domain": "restored_replay_flight",
@@ -27,7 +28,7 @@ func _terminal_peers(ep := 4, shop := 39, section := 40, mismatch := false) -> A
 		flight["digest"] = ReturnData.digest(flight)
 		var provider := func(): return flight.duplicate(true)
 		var flow := TerminalAgreement.new()
-		var context := {"session": flight.session, "epoch": 4, "tick": 47, "player": i + 1, "decision": 1}
+		var context := {"session": flight.session, "epoch": 4, "tick": terminal_tick, "player": i + 1, "decision": 1}
 		assert_bool(flow.begin(context, owner, provider)).is_true()
 		pair.append([flow, owner, flight, terminal[3], source, context, auto_free(ReplayTransport.new())])
 	return pair

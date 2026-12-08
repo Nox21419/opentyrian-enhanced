@@ -10873,3 +10873,90 @@ Next: bind replay completion/profile effects to the original retained campaign
 observer and exact both-finish ending checkpoint. Automatic replay terminal/
 Statistics/application/direct-entry scheduling and original map selection remain
 pending. Do not feed replay ending receipts into ordinary restored effect APIs.
+
+
+### Replay completion-effect provenance plan (2026-12-08)
+
+Session ending handoff is pushed as `213652b`. Add a replay-specific read-only
+effect-input builder binding the actual current replay Ending owner, exact
+both-finish checkpoint/presentation/receipt, verified replay application/retained
+checkpoint and the original saved campaign checkpoint/result. Rebuild application
+state and compare source application/route/campaign/checkpoint/terminal identity;
+validate exact original restored settings/raw equipment/cash/carry/history against
+the retained original checkpoint. Verify original score/story receipt and final
+context, not merely a sealed hash. Reuse maintained original source/run matching
+rules for the observer, while keeping original observed tick/core/result distinct
+from replay terminal/ending transaction tick. A missing observed prefix must
+return no descriptor. Never fabricate ordinary completion or original Entry.
+
+Expose separate backend read-only run-context/effect-descriptor APIs, gated by
+the current held OTR8 checkpoint and full source/content verification. Obtain run
+only from the retained original observer/native and source result; no replay
+runner or local achievement cache contributes history. Validate before attaching
+original result/configuration provenance and recheck owners after callbacks.
+Keep a separate replay effect-input domain so existing ordinary/restored effect
+validators/writers cannot consume it. Do not automatically prepare/send/apply
+comparison, profile effects, high scores, banners or rewards; these require their
+own retained-source adaptation after the descriptor is proven.
+
+Tests cover direct and post-shop endings with structural completed-screen/run
+fixtures, full-width saved values, original result tick versus replay terminal,
+RNG/copy isolation, missing/changed/resealed application/checkpoint/receipt/source/
+run, and ordinary domain rejection. Run existing original effect-input and real
+observer regressions. Extend the actual ENet session ending case to prove its
+unobserved-source fixture still cannot authorize run context/effects despite
+successful OTR8 completion. Use stable source and isolated APPDATA; configured
+format/lint/resource/diff checks. No gameplay/native/profile writes, frontend
+changes, phone/internet/package handover. New work stays uncommitted after the
+single authorized commit `213652b`.
+
+
+### Replay completion-effect provenance evidence (2026-12-08)
+
+`network_mini_game_replay_effects.gd` now derives separate read-only replay
+completion inputs from the actual current Ending owner, exact held OTR8 ending/
+presentation/final-context receipt, verified application/retained replay state,
+original campaign checkpoint/result and run context. It reconstructs application
+state, binds replay session/epoch/terminal identity, checks original restored
+settings/raw equipment/full-width cash/carry/history, original result provenance
+and exact observer tick/core/mutator rules. The replay transaction tick is kept
+separate from the original observed tick. A new domain is rejected by existing
+ordinary/restored effect validators. Backend run-context/descriptor accessors
+require the current fully validated ending/application and obtain history only
+from the retained original native/observer; no replay runner, local tracker or
+profile cache supplies observation. No comparison/writer/banners/rewards/profile
+mutation, native code, gameplay timing or RNG change is added.
+
+Fourteen focused test executions passed in `build/replay-effects-verified-report`,
+actual Godot exit zero with no errors/failures/skips/orphans. Two new pure cases
+cover direct successful TIME WAR and all three post-shop paths, exact saved
+values, RNG/copy isolation and explicit replay tick 91 versus original source
+result/observation tick 47. Missing/changed run fields, resealed wrong application,
+source result/checkpoint/receipt and missing history, plus revoked ownership fail
+closed. Their run and final-screen evidence are structural fixtures, not earned
+observer/write authority. The shared fixtures now accept an optional terminal
+tick, defaulting to the unchanged 47 for existing cases.
+
+Four original effect-input regressions and three actual native observer cases
+pass, including genuine observed bonus completion, gaps/foreign/missing ticks,
+final-state mutation and original source separation from temporary native.
+The actual ENet session-created replay ending case passes with new assertions:
+even after OTR8 both-finish completion, its deliberately unobserved campaign
+prefix yields neither replay run context nor effect descriptor. This is rejection
+evidence, not a positive fully observed replay-to-profile journey. Two shop
+agreement regressions are selected explicitly and also inherited into the pure
+suite (four executions); other deep inherited suites are excluded. Earlier runs
+were interrupted to strengthen distinct-tick and malformed-history coverage;
+they are not included in the counted passing run.
+
+All eight changed/new GDScript files pass configured formatter/linter/resource
+and diff whitespace checks. Tests use absolute isolated APPDATA. No normal
+profile, physical phones, internet or package handover. New work remains
+uncommitted after the single authorized/pushed `213652b`.
+
+Next: compare these replay-specific inputs between peers while retaining actual
+ending/observer provenance, then adapt conflict-checked local profile application
+and existing cache synchronization under that separate receipt. Positive earned
+campaign/replay/profile integration, automatic terminal/debrief/application entry
+and original map selection remain pending. Do not pass a structural descriptor
+alone to an ordinary or restored profile writer.

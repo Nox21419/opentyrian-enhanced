@@ -653,3 +653,16 @@ boundaries retain full validation. Native ENet post-shop and controlled direct
 contracts pass. Observation-bound completion/profile effects and automatic
 terminal/debrief/application scheduling remain pending; no ordinary effect or
 phone/package authority is implied.
+
+
+## Replay completion-effect provenance addendum (2026-12-08)
+
+Read the plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_effects.gd`, its pure tests and replay ending scene test.
+Separate read-only backend inputs bind actual Ending/OTR8/application ownership
+to original saved campaign/result and retained observer. Replay terminal and
+original observed ticks stay distinct; missing campaign coverage grants no
+inputs despite completed screens. Pure lineage, native observer and actual ENet
+rejection checks pass. No comparison/profile/cache/banner/reward authority is
+added; replay-specific peer comparison and verified local profile application
+remain pending. Shared terminal fixtures default to their prior tick 47.

@@ -6,8 +6,8 @@ const ShopControl := preload("res://scripts/network_mini_game_replay_shop_protoc
 const OrdinaryShopControl := preload("res://scripts/network_mini_game_shop_protocol.gd")
 
 
-func _shop_peer(player: int, ep := 4, shop := 39, section := 40, alive := false) -> Array:
-	var application := _route_application(ep, shop, section, alive)
+func _shop_peer(player: int, ep := 4, shop := 39, section := 40, alive := false, terminal_tick := 47) -> Array:
+	var application := _route_application(ep, shop, section, alive, terminal_tick)
 	var owner := ReplayRouteOwner.new(Game.data_dir)
 	assert_bool(owner.capture(func(): return application.duplicate(true))).is_true()
 	var route := owner.descriptor()
