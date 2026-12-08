@@ -18,8 +18,26 @@ static func build(
 	record: Dictionary,
 	run: Dictionary
 ) -> Dictionary:
+	if owner == null:
+		return {}
+	var plan := owner.descriptor()
+	var result := build_verified_snapshot(plan, checkpoint, application, saved, record, run)
+	return result if owner.descriptor() == plan else {}
+
+
+## Structural derivation only. Backend must own and revalidate these snapshots.
+static func build_verified_snapshot(
+	plan: Dictionary,
+	checkpoint: Dictionary,
+	application: Dictionary,
+	saved: Dictionary,
+	record: Dictionary,
+	run: Dictionary
+) -> Dictionary:
 	if (
-		owner == null
+		not Original._sealed(plan)
+		or plan.get("domain") != "restored_replay_ending"
+		or not plan.get("effects") is Dictionary
 		or not Route._valid_application(application)
 		or not Original.source_valid(saved, record)
 		or not Original.run_matches(saved, record, run)
@@ -27,7 +45,6 @@ static func build(
 		return {}
 	if not saved.get("history") is Dictionary:
 		return {}
-	var plan := owner.descriptor()
 	if plan.is_empty() or not _checkpoint_valid(checkpoint, plan):
 		return {}
 	var prior: Dictionary = application.retained.campaign
@@ -79,8 +96,7 @@ static func build(
 		"run": run.duplicate(true)
 	}
 	result["digest"] = Data.digest(result)
-	# A callback may revoke ownership while the plan is being read.
-	return result if owner.descriptor() == plan and valid(result) else {}
+	return result if valid(result) else {}
 
 
 static func _checkpoint_valid(checkpoint: Dictionary, plan: Dictionary) -> bool:

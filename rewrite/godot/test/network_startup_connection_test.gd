@@ -75,6 +75,7 @@ func test_real_enet_peers_negotiate_and_pass_shared_startup_barrier() -> void:
 		["OTR8", 72],
 		["OT2L", 96],
 		["OT2R", 96],
+		["OTR9", 96],
 		["OT2S", 96],
 		["OT2J", 104]
 	]:

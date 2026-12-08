@@ -125,6 +125,11 @@ var _replay_return_route: RefCounted
 var _replay_route_hint := {}
 const ReplayEnding := preload("res://scripts/network_mini_game_replay_ending.gd")
 const ReplayEffects := preload("res://scripts/network_mini_game_replay_effects.gd")
+const ReplayEffectWire := preload("res://scripts/network_mini_game_replay_effect_protocol.gd")
+const ReplayEffectAgreement := preload("res://scripts/network_mini_game_replay_effect_agreement.gd")
+var _replay_effect_agreement: RefCounted
+var _replay_effect_early := PackedByteArray()
+var _replay_effect_deadline := 0
 var _replay_ending_owner: RefCounted
 var _replay_ending_binding := {}
 const ReplayEndingWire := preload("res://scripts/network_mini_game_replay_ending_protocol.gd")
@@ -642,6 +647,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_terminal()
 	_poll_replay_shop()
 	_poll_replay_ending()
+	_poll_replay_effect_comparison()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2699,6 +2705,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayEffectWire.MAGIC.to_utf8_buffer():
+		_receive_replay_effect_comparison(packet)
+		return
 	if packet.slice(0, 4) == ReplayEndingWire.MAGIC.to_utf8_buffer():
 		_receive_replay_ending(packet)
 		return
@@ -3162,6 +3171,11 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _replay_effect_agreement != null:
+		_replay_effect_agreement.stop()
+	_replay_effect_agreement = null
+	_replay_effect_early = PackedByteArray()
+	_replay_effect_deadline = 0
 	_replay_ending_binding.clear()
 	_replay_ending_pages = null
 	_replay_ending_source.clear()
@@ -5132,20 +5146,13 @@ func restored_episode_ending_receipt() -> Dictionary:
 
 ## Retained campaign observation only. No mini-game ticks or local tracker/cache.
 ## Original retained campaign observation only; replay ticks never contribute.
-func restored_replay_episode_run_context() -> Dictionary:
+func _replay_episode_observation(saved: Dictionary, record: Dictionary) -> Dictionary:
 	if (
-		restored_replay_ending_checkpoint().is_empty()
-		or _episode_observer == null
+		_episode_observer == null
 		or not _episode_observer_failure.is_empty()
-		or _mini_game == null
+		or not RestoredEffects.source_valid(saved, record)
+		or _preparation == null
 	):
-		return {}
-	var owners: Dictionary = _mini_game.get("_owners")
-	if not owners.has(1):
-		return {}
-	var saved: Dictionary = owners[1].descriptor()
-	var record := _level_result.record()
-	if not RestoredEffects.source_valid(saved, record):
 		return {}
 	var source: Node = _preparation.get("_preview")
 	if not is_instance_valid(source):
@@ -5158,21 +5165,142 @@ func restored_replay_episode_run_context() -> Dictionary:
 	return run if running() and RestoredEffects.run_matches(saved, record, run) else {}
 
 
-## Candidate provenance only. No comparison, writer, cache, banner or reward.
-func restored_replay_episode_effect_descriptor() -> Dictionary:
-	var run := restored_replay_episode_run_context()
-	if run.is_empty() or _mini_game == null:
+func restored_replay_episode_run_context() -> Dictionary:
+	if restored_replay_ending_checkpoint().is_empty() or _mini_game == null:
 		return {}
+	var owners: Dictionary = _mini_game.get("_owners")
+	return _replay_episode_observation(owners[1].descriptor(), _level_result.record()) if owners.has(1) else {}
+
+
+## One full boundary validation, then immutable derivation and current-owner checks.
+func restored_replay_episode_effect_descriptor() -> Dictionary:
 	var checkpoint := restored_replay_ending_checkpoint()
-	var application := restored_replay_campaign_application()
-	if not running() or checkpoint.is_empty() or application.is_empty() or _replay_ending_owner == null:
+	if checkpoint.is_empty() or _mini_game == null or _replay_ending_owner == null:
 		return {}
 	var owners: Dictionary = _mini_game.get("_owners")
 	if not owners.has(1):
 		return {}
-	return ReplayEffects.build(
-		_replay_ending_owner, checkpoint, application, owners[1].descriptor(), _level_result.record(), run
-	)
+	var owner: RefCounted = _replay_ending_owner
+	var observer: RefCounted = _episode_observer
+	var saved: Dictionary = owners[1].descriptor()
+	var record := _level_result.record()
+	var application := _replay_application.duplicate(true)
+	var run := _replay_episode_observation(saved, record)
+	if run.is_empty():
+		return {}
+	var result := ReplayEffects.build_verified_snapshot(checkpoint.ending, checkpoint, application, saved, record, run)
+	if (
+		not running()
+		or _replay_ending_owner != owner
+		or _episode_observer != observer
+		or _replay_application != application
+		or _level_result.record() != record
+		or owner.current_descriptor_hint() != checkpoint.ending
+		or owners[1].descriptor() != saved
+		or not restored_replay_route_current(_replay_route_hint)
+		or _replay_episode_observation(saved, record) != run
+	):
+		return {}
+	return result
+
+
+func prepare_replay_episode_effect_comparison() -> bool:
+	if not running() or _replay_ending_source.is_empty():
+		return false
+	if _replay_effect_agreement != null:
+		var current: RefCounted = _replay_effect_agreement
+		return current.poll() or (running() and _fail(current.error))
+	var context := _gameplay_context()
+	context.epoch = _pause.epoch
+	context["tick"] = _replay_ending_source.tick
+	context["decision"] = 1
+	var agreement := ReplayEffectAgreement.new()
+	if not agreement.begin(context, restored_replay_episode_effect_descriptor):
+		return false
+	_replay_effect_agreement = agreement
+	if not _replay_effect_early.is_empty():
+		var packet := _replay_effect_early
+		_replay_effect_early = PackedByteArray()
+		_replay_effect_deadline = 0
+		if not agreement.receive(packet):
+			return _fail(agreement.error) if running() else false
+		return _settle_replay_effect_comparison()
+	return true
+
+
+func propose_replay_episode_effect_comparison() -> bool:
+	if not prepare_replay_episode_effect_comparison():
+		return false
+	var agreement: RefCounted = _replay_effect_agreement
+	return agreement.offer() and _settle_replay_effect_comparison()
+
+
+func replay_episode_effect_comparison_receipt() -> Dictionary:
+	if not running() or _replay_effect_agreement == null:
+		return {}
+	var agreement: RefCounted = _replay_effect_agreement
+	var receipt: Dictionary = agreement.receipt()
+	if running() and not agreement.error.is_empty():
+		_fail(agreement.error)
+	return receipt if running() else {}
+
+
+func _settle_replay_effect_comparison() -> bool:
+	var agreement: RefCounted = _replay_effect_agreement
+	if agreement == null:
+		return false
+	if not agreement.settle(_connection.transport):
+		return _fail(agreement.error) if running() else false
+	changed.emit()
+	return running()
+
+
+func _poll_replay_effect_comparison() -> void:
+	if running() and _replay_effect_agreement != null and not _replay_effect_agreement.poll_deadline():
+		_fail(_replay_effect_agreement.error)
+	if running() and not _replay_effect_early.is_empty() and Time.get_ticks_msec() >= _replay_effect_deadline:
+		_fail("replay_effect_early_timeout")
+
+
+func _receive_replay_effect_comparison(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEffectWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_effect_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch:
+		_fail("replay_effect_context_mismatch")
+		return
+	if _replay_effect_agreement == null:
+		if context.player != 2 or message.kind != "offer":
+			_fail("replay_effect_before_preparation")
+			return
+		var descriptor := restored_replay_episode_effect_descriptor()
+		if not running():
+			return
+		if (
+			descriptor.is_empty()
+			or message.tick != descriptor.tick
+			or message.manifest != descriptor.digest
+			or message.diagnostic != descriptor.presentation
+		):
+			_fail("replay_effect_inputs_unavailable_or_mismatched")
+			return
+		if not _replay_effect_early.is_empty() and _replay_effect_early != packet:
+			_fail("conflicting_early_replay_effect")
+			return
+		if _replay_effect_early.is_empty():
+			_replay_effect_early = packet.duplicate()
+			_replay_effect_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var agreement: RefCounted = _replay_effect_agreement
+	if not agreement.receive(packet):
+		if running():
+			_fail(agreement.error)
+		return
+	_settle_replay_effect_comparison()
 
 
 func restored_episode_run_context() -> Dictionary:

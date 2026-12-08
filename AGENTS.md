@@ -666,3 +666,18 @@ inputs despite completed screens. Pure lineage, native observer and actual ENet
 rejection checks pass. No comparison/profile/cache/banner/reward authority is
 added; replay-specific peer comparison and verified local profile application
 remain pending. Shared terminal fixtures default to their prior tick 47.
+
+
+## Replay completion-effect comparison addendum (2026-12-08)
+
+Read the OTR9 plan/evidence in `docs/network-coop.md`, replay effect protocol/
+agreement/connection tests and backend explicit comparison APIs. Current local
+providers are revalidated through the five-message exchange; bounded locally
+matching early offers require explicit guest preparation. Held receipts retain
+input/ending/application/original checkpoint without next_epoch/write authority.
+Descriptor queries perform one full ending boundary then immutable derivation
+and owner/observer/source rechecks; structural snapshot helpers grant no
+independent authority. Queued/real ENet, startup and native observer/ending
+rejection regressions pass. Verified replay local profile/cache application,
+per-peer write receipts and later presentation remain pending; ordinary OT2O
+writers are unchanged.

@@ -10960,3 +10960,102 @@ and existing cache synchronization under that separate receipt. Positive earned
 campaign/replay/profile integration, automatic terminal/debrief/application entry
 and original map selection remain pending. Do not pass a structural descriptor
 alone to an ordinary or restored profile writer.
+
+
+### Replay completion-effect peer comparison plan (2026-12-08)
+
+Provenance inputs are pushed as `cc1344b`. Add separate OTR9 96-byte digest-only
+five-message comparison of current locally derived replay effect inputs. The
+agreement retains a local provider, revalidates exact descriptor equality at
+begin/offer/receive/settle/receipt and uses deadline-only frame polling. Bind
+session/replay epoch/terminal transaction tick/decision, complete input digest
+and ending receipt digest. Strip next_epoch and export only a sealed held replay
+comparison receipt binding input/ending/application/original campaign checkpoint.
+Keep ordinary OT2O and writers isolated. Provider loss/drift/reentrant stop,
+context mismatch, malformed/cross-domain controls and timeout fail closed.
+
+Backend explicit prepare/propose/receipt APIs use the retained original observer
+through the current descriptor provider. A single bounded early host offer may
+wait for explicit guest preparation only when its exact local finished ending
+and observed input descriptor already match. Reception cannot create observation,
+profile effects or a scene. Old/foreign controls follow existing ignore rules;
+future/conflicting/premature controls fail closed. Cleanup retires flow/buffer;
+no session automatic comparison or profile writer is added.
+
+Before wiring repeated boundary checks, avoid duplicated synchronous filesystem
+validation inside the descriptor pipeline: obtain one fully validated held ending
+checkpoint, use its immutable plan/current application snapshot, then derive and
+check the original observer context plus a pure structural builder. Recheck exact
+owner/source/record/application hints after derivation. Keep the existing typed
+owner builder wrapper for standalone callers; a clearly labeled pure verified-
+snapshot helper grants no authority alone. Standalone run-context reads still
+require the full ending boundary. Do not weaken actual entry/final source checks,
+change timeouts or count replay ticks as campaign observation.
+
+Test queued exchanges/duplicates, codec/role/domain/context/mismatch guards,
+provider drift/clear/reentrant stop and timeout. Test real ENet backend staging,
+explicit guest preparation and identical held receipts with controlled current
+Ending/run providers (not earned observer authority), plus staged conflict/timeout
+and cleanup. Run original effect/observer regressions and extend the actual native
+ending case to prove an unobserved prefix cannot prepare/receive an agreement
+receipt. Use isolated APPDATA and stable sources; configured format/lint/resource/
+diff checks. No gameplay/native/profile/frontend changes or phone/package claim.
+New work remains uncommitted after the single authorized/pushed `cc1344b`.
+
+
+### Replay completion-effect peer comparison evidence (2026-12-08)
+
+Implemented OTR9 fixed 96-byte controls, current-provider comparison model,
+RUNNING startup forwarding and explicit backend prepare/propose/receipt APIs.
+The five-message exchange compares the complete input/ending receipt digest at
+replay session/epoch/transaction tick/decision. Each boundary revalidates the
+retained local provider; source loss/drift, reentrant stop, context/codec mismatch
+and timeout revoke agreement. Deadline-only frame polling avoids filesystem work.
+Guest may retain one bounded, locally matching early offer until explicit prepare;
+receiving it cannot manufacture observation, create a writer/scene or mutate a
+profile. Held receipts bind input/ending/application/original checkpoint and
+strip next_epoch. Ordinary OT2O and effect executors remain isolated.
+
+The backend descriptor pipeline now performs one full held-ending/source/content
+validation per query, then uses immutable plan/application snapshots and native
+original observation. It rechecks owner/observer/result/application/source hints
+and observer context after pure derivation. The typed standalone builder still
+checks its current Ending owner; the structural verified-snapshot helper is
+explicitly not authority alone and rejects malformed plan/domain/effect fields.
+No entry/final source rules, timeouts, gameplay/RNG/native code or profile behavior
+were changed. Comparison is explicit; no session auto-comparison was added.
+
+Twenty-two focused executions passed in
+`build/replay-effect-comparison-final-report`, actual Godot exit zero, no errors,
+failures, skips or orphans. Suite counts are 5 agreement (three new plus two
+inherited input cases), 7 connection (two new plus selected inherited agreement/
+input cases), 4 startup, 2 explicitly repeated input, 3 native observer and 1
+actual native session ending. Other deep inherited suites are excluded.
+
+New cases cover complete exchanges/duplicates and copied held receipts,
+wrong-role/truncated/reserved-byte/ordinary-domain controls, context/input
+mismatch, provider drift/clear/reentrant stop, model deadlines and malformed
+snapshot handling. Real ENet/backend tests stage an offer without creating guest
+comparison, complete only after explicit guest preparation, agree identical held
+receipts and revoke them on source drift. Staged mismatch/deadline cases fail
+closed. These positive ENet cases supply current owned Ending/run contracts as
+controlled fixtures, not earned observer or profile authority. Four startup
+regressions include explicit OTR9 forwarding; three actual native observer cases
+prove original coverage/state checks. The native replay ending/session case now
+also refuses comparison preparation and exposes no comparison receipt after
+successful OTR8 completion with its deliberately unobserved original prefix.
+This is rejection evidence, not a positive earned replay-to-profile journey.
+
+The earlier fast run passed 16 executions before the malformed-snapshot guard
+was added; only the final 22-execution run is counted above. All nine changed/new
+GDScript files pass configured format/lint/resource-reference/diff checks. Tests
+use absolute isolated APPDATA; no normal profile, phone/internet or package
+handover. No profile/cache/banner/reward write path is introduced. New work stays
+uncommitted after single authorized/pushed `cc1344b`.
+
+Next: adapt conflict-checked local profile application and existing-cache
+synchronization to the actual current replay descriptor/held comparison owner.
+Revalidate observed source and receipt before preparation and commit; structural
+snapshots alone must not open a writer. Per-peer application receipts, banners/
+high scores, positive earned integration, automatic terminal/debrief entry and
+original map selection remain pending.
