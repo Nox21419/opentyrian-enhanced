@@ -7,6 +7,11 @@ const ReplayArcade := preload("res://scripts/network_arcade_menu.gd")
 class ReplayShopSession:
 	extends "res://scripts/network_session.gd"
 	var test_current: Node
+	var hold_replay_ending := true
+
+	func _open_replay_ending(expected_backend: int, generation: int, choice: String) -> void:
+		if not hold_replay_ending:
+			super._open_replay_ending(expected_backend, generation, choice)
 
 
 func _change_replay_scene(driver: Node, path: String, initialize: Callable) -> Node:

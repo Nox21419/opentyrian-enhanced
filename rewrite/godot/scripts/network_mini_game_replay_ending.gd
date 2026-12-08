@@ -104,6 +104,11 @@ func descriptor() -> Dictionary:
 	return _plan.duplicate(true)
 
 
+## Owned snapshot for an already validated presentation entry, never effect authority.
+func current_descriptor_hint() -> Dictionary:
+	return _plan.duplicate(true) if error.is_empty() and _route != null else {}
+
+
 func presentation(context: Dictionary, background: String) -> Dictionary:
 	var plan := descriptor()
 	if plan.is_empty():

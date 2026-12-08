@@ -125,6 +125,7 @@ var _replay_return_route: RefCounted
 var _replay_route_hint := {}
 const ReplayEnding := preload("res://scripts/network_mini_game_replay_ending.gd")
 var _replay_ending_owner: RefCounted
+var _replay_ending_binding := {}
 const ReplayEndingWire := preload("res://scripts/network_mini_game_replay_ending_protocol.gd")
 var _replay_ending_pages: RefCounted
 var _replay_ending_source := {}
@@ -3160,6 +3161,7 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_ending_binding.clear()
 	_replay_ending_pages = null
 	_replay_ending_source.clear()
 	_replay_ending_descriptor.clear()
@@ -4830,6 +4832,30 @@ func restored_replay_ending_presentation(background: String) -> Dictionary:
 	if not prepare_restored_replay_ending():
 		return {}
 	return _replay_ending_owner.presentation(_story_context, background)
+
+
+## One fully validated entry; the renderer may consume only this retained binding.
+func prepare_replay_ending_entry() -> Dictionary:
+	if not prepare_restored_replay_ending():
+		return {}
+	var plan: Dictionary = _replay_ending_owner.current_descriptor_hint()
+	if plan.is_empty() or not restored_replay_route_current(_replay_route_hint):
+		return {}
+	var binding := {"domain": "replay_ending_entry", "plan": plan, "route": _replay_route_hint.duplicate(true)}
+	binding["digest"] = StoryScript.digest(binding)
+	_replay_ending_binding = binding
+	return binding.duplicate(true)
+
+
+func replay_ending_entry_current(binding: Dictionary) -> bool:
+	return (
+		running()
+		and not binding.is_empty()
+		and binding == _replay_ending_binding
+		and _replay_ending_owner != null
+		and restored_replay_route_current(binding.route)
+		and _replay_ending_owner.current_descriptor_hint() == binding.plan
+	)
 
 
 func _replay_ending_current() -> bool:

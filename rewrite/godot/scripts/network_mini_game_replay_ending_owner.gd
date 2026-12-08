@@ -3,16 +3,19 @@ extends "res://scripts/network_episode_score_owner.gd"
 
 
 func bind(connection: Node, decision: int) -> bool:
-	if is_inside_tree() or is_instance_valid(_connection) or decision != 1:
+	if is_inside_tree() or is_instance_valid(_connection) or decision != 1 or not is_instance_valid(connection):
 		return false
-	if not is_instance_valid(connection) or not connection.prepare_restored_replay_ending():
+	return bind_prepared(connection, connection.prepare_replay_ending_entry())
+
+
+func bind_prepared(connection: Node, binding: Dictionary) -> bool:
+	if is_inside_tree() or is_instance_valid(_connection) or not is_instance_valid(connection):
 		return false
-	var plan: Dictionary = connection.restored_replay_ending_plan()
-	if plan.is_empty():
+	if not connection.replay_ending_entry_current(binding):
 		return false
 	_connection = connection
-	_decision = decision
-	_expected_source = plan.digest
+	_decision = 1
+	_expected_source = binding.plan.digest
 	_role = connection.player_for_view()
 	page_ready.connect(_ready_page)
 	advance_requested.connect(_request_page)

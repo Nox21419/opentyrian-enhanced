@@ -639,3 +639,17 @@ Typed original scene adapters, delayed guest entry/final fade, real ENet and
 startup forwarding pass. Same-process VGA captures are not per-phone visual
 proof. No effect/load/epoch authority is granted; explicit session direct/post-
 shop scene handoff and observation-bound profile effects remain pending.
+
+
+## Replay ending Android session handoff addendum (2026-12-08)
+
+Read the session plan/evidence in `docs/network-coop.md` and replay ending
+scene/session tests. Explicit Android direct entry and guarded automatic entry
+after replay shop Start now own the original coordinated ending scene and retain
+its held both-finish checkpoint. Scene/backend/generation/source guards and
+Back/replacement/failure cleanup are tested. A fully verified backend entry
+binding avoids repeated filesystem checks during renderer bind; page/final
+boundaries retain full validation. Native ENet post-shop and controlled direct
+contracts pass. Observation-bound completion/profile effects and automatic
+terminal/debrief/application scheduling remain pending; no ordinary effect or
+phone/package authority is implied.

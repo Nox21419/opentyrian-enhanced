@@ -10764,3 +10764,112 @@ retain the both-finish checkpoint and route cleanup with generation/source guard
 Then bind completion/profile effects to original retained campaign observation;
 automatic replay terminal/debrief/application scheduling and map-selection UI
 remain pending. Do not route this checkpoint into ordinary restored effect APIs.
+
+
+### Replay ending Android session handoff plan (2026-12-08)
+
+Live OTR8 coordination is pushed as `034662c`. Add explicit Android session
+`begin_restored_replay_ending` for current applied direct endings and agreed
+post-shop endings, using the approved original both-phone host-advance scene.
+Keep replay scene/source/checkpoint/queued entry separate from ordinary restored
+ending/effect fields. Require current backend/ledger, suppress reentrant ordinary
+player handoff during preparation/bind and preserve old player detach. Idempotent
+entry must match the same source and current scene. Backend-change/frame routing
+prioritizes ending ownership over replay shop and old retained mini-game fields.
+Use cheap route/source hints per frame, full checkpoint validation at completion
+and explicit accessor, and exact scene/backend/progress-generation guards on
+all deferred entry/finish/failure callbacks. Stop/replacement/Back/disconnect/
+source drift release owner signals and clear replay state.
+
+An agreed replay shop Start to episode_end queues guarded entry from the existing
+lobby; direct ending entry stays explicit until terminal/debrief scheduling is
+implemented. Hold the final scene and copied both-finish checkpoint, with no
+automatic effects/high scores/load or ordinary ending checkpoint authority.
+Reusing the existing original scene adds no artwork/layout/input changes.
+
+Test actual ENet replay/application/shop Start through session-created typed
+ending owners, delayed guest entry and final fade, original host key advance,
+identical session checkpoints, copy isolation, stale callbacks, no ordinary
+ending/effect/flight authority and Back/source cleanup. Keep the earlier shop
+checkpoint fixture held by an explicit test-only queue override. Add direct
+session-routing contract coverage with real native-derived ending descriptors
+and controlled owner/backend completion (not live successful native flight).
+Use isolated APPDATA, exclude deep inherited suites, run format/lint/resource/
+diff checks and report limits. No gameplay/RNG/profile changes or phone/internet/
+package handover. New work stays uncommitted after the single authorized commit.
+
+
+Session integration investigation: the held-shop regression and direct contract
+pass, but automatic ending entry loses its ENet transport while retained route,
+context and replay epoch still match. Session preparation plus scene binding
+repeat the same full source/content checks synchronously before the entry fade.
+Plan correction: a backend-owned exact entry binding (plan/current route) is
+created only after full ending preparation. The typed scene consumes that exact
+binding with cheap owner/source hints, rather than repeating filesystem checks
+in its bind call. The binding is presentation-only, copied, checked against the
+backend's retained value and cleared with mini-game ownership. Actual page
+preparation and final checkpoint retain full validation. Do not alter ENet or
+page timeouts, gameplay, final receipt checks or ordinary provenance. Re-run the
+actual session case to validate this bounded entry path; failed/interrupted runs
+are not passing evidence.
+
+
+### Replay ending Android session handoff evidence (2026-12-08)
+
+Explicit Android `begin_restored_replay_ending` now owns a current applied direct
+or OTR7-agreed post-shop ending through the existing typed original scene.
+Post-shop Start queues guarded entry from the lobby. Replay scene/source/backend
+identity/route/binding/checkpoint and generation remain separate from ordinary
+restored endings/effects. Backend-change/frame routing prioritizes this scene;
+frame checks use current-owner hints. Entry and callbacks reject stale source,
+scene, backend identity or generation. Both-finish completion retains a copied
+fully validated replay checkpoint and holds the scene. Stop, Back, disconnect,
+replacement and failed scene creation release/clear ownership. No ordinary
+completion/effect, profile, load, reward, next epoch or flight authority is added.
+
+A fully validated backend-owned entry binding removes duplicate synchronous
+filesystem verification between session entry and renderer bind. The renderer
+accepts only the backend's exact retained binding plus current source/route hints;
+page preparation and final receipt/checkpoint still validate full source/content.
+Binding is cleared with mini-game ownership and grants presentation only. No
+network timeout was increased. Original scene painting/input/navigation remain
+unchanged; direct terminal/debrief scheduling is still explicit/pending.
+
+Both new focused cases passed in `build/replay-ending-session-bound-report`,
+actual Godot exit zero with no errors/failures/skips/orphans. The native ENet
+case starts from replay/application fixtures, operates the existing host Arcade
+Start, delays guest local entry, automatically creates both original ending
+scenes, waits for guest rendering, advances original pages using host key input,
+and holds the guest final fade after host completion. It obtains identical
+session checkpoints, checks copy isolation/unapplied effects/no ordinary ending,
+Ready or flight authority, ignores stale callbacks and verifies guest Back
+cleanup. Existing campaign/presentation boundaries remain controlled fixtures;
+text waits are accelerated and the lobby uses an isolated adapter. This is not
+a naturally earned successful TIME WAR run or two-phone/internet evidence.
+
+The direct-entry case uses native-derived successful TIME WAR descriptors with
+controlled backend/owner/final receipt authority. It covers platform refusal,
+idempotent entry, copied held checkpoint, stale generation/backend identity and
+scene replacement cleanup. After adding cleanup for a null scene-change result,
+that direct case passed again in `build/replay-ending-session-failure-report`
+(actual Godot exit zero), including the scene-failure branch. This final small
+failure-branch change was checked by that targeted case; the native success path
+was not redundantly repeated. The held-shop regression also passed earlier in
+`build/replay-ending-session-owned-report` before the entry-binding correction;
+that report includes a failing automatic-ending case and is not counted as an
+all-passing final run.
+
+Earlier interrupted/failed/debug runs are not passing evidence. Automatic entry
+initially disconnected its ENet transport while route/context/epoch matched;
+tracing found repeated full validation in session preparation plus renderer
+binding. The retained entry-binding correction passed the actual native session
+case without changing timeout or final validation rules. Temporary diagnostic
+logging was removed. All seven changed/new GDScript files pass configured
+formatter/linter/resource and diff checks. Absolute isolated APPDATA was used;
+no normal profile, gameplay/RNG/native changes or phone/package handover.
+New work remains uncommitted after the single authorized/pushed `034662c`.
+
+Next: bind replay completion/profile effects to the original retained campaign
+observer and exact both-finish ending checkpoint. Automatic replay terminal/
+Statistics/application/direct-entry scheduling and original map selection remain
+pending. Do not feed replay ending receipts into ordinary restored effect APIs.

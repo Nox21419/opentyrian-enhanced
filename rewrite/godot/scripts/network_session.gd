@@ -12,6 +12,14 @@ const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
+const REPLAY_ENDING_SCENE := "res://scenes/network_mini_game_replay_ending_owner.tscn"
+var _replay_ending_scene: Node
+var _replay_ending_source := ""
+var _replay_ending_backend := 0
+var _replay_ending_binding := {}
+var _replay_ending_checkpoint := {}
+var _replay_ending_route := {}
+var _replay_ending_queued := false
 var _replay_shop_entering := false
 var _replay_shop_route := {}
 var _replay_shop_choice := {}
@@ -266,6 +274,13 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_release_replay_ending()
+	_replay_ending_source = ""
+	_replay_ending_backend = 0
+	_replay_ending_binding.clear()
+	_replay_ending_route.clear()
+	_replay_ending_checkpoint.clear()
+	_replay_ending_queued = false
 	_replay_shop_entering = false
 	_replay_shop_route.clear()
 	_replay_shop_choice.clear()
@@ -436,6 +451,10 @@ func _backend_changed() -> void:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
 		return
+	if is_instance_valid(_replay_ending_scene):
+		if not backend.running():
+			_end_progress_checked.call_deferred("replay_ending_disconnected", _progress_generation)
+		return
 	if not _replay_shop_route.is_empty():
 		if not backend.running():
 			_end_progress_checked.call_deferred("replay_shop_disconnected", _progress_generation)
@@ -536,6 +555,9 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if is_instance_valid(_replay_ending_scene):
+		_drive_replay_ending()
 		return
 	if not _replay_shop_route.is_empty():
 		_drive_replay_shop()
@@ -1652,6 +1674,146 @@ func _drive_replay_shop() -> void:
 	last_player_exit = "replay_shop_start_agreed"
 	_move_progress_scene(LOBBY_SCENE)
 	changed.emit()
+	if checkpoint.route.start.get("kind") == "episode_end" and not _replay_ending_queued:
+		_replay_ending_queued = true
+		_open_replay_ending.call_deferred(backend.get_instance_id(), _progress_generation, checkpoint.digest)
+
+
+func _open_replay_ending(expected_backend: int, generation: int, choice: String) -> void:
+	if generation != _progress_generation:
+		return
+	_replay_ending_queued = false
+	if (
+		_stopping
+		or not continuing
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+		or current_scene.call() == null
+		or current_scene.call().scene_file_path != LOBBY_SCENE
+		or restored_replay_shop_choice_checkpoint().get("digest") != choice
+	):
+		return
+	if not begin_restored_replay_ending():
+		_end_progress("replay_ending_entry_failed")
+
+
+func begin_restored_replay_ending() -> bool:
+	if platform_name.call() != "Android" or _stopping or not is_instance_valid(backend) or not backend.running():
+		return false
+	_replay_shop_entering = true
+	var binding: Dictionary = backend.prepare_replay_ending_entry()
+	_replay_shop_entering = false
+	if binding.is_empty():
+		return false
+	var plan: Dictionary = binding.plan
+	var route: Dictionary = binding.route
+	if plan.is_empty() or route.is_empty():
+		return false
+	if is_instance_valid(_replay_ending_scene):
+		return (
+			_replay_ending_source == plan.digest
+			and backend.get_instance_id() == _replay_ending_backend
+			and current_scene.call() == _replay_ending_scene
+		)
+	_detach_progress_player()
+	_progress_generation += 1
+	_progress_queued = false
+	continuing = true
+	_progress = Progress.RESTORED_ENDING
+	selecting_arcade = false
+	selecting_options = false
+	_replay_ending_source = plan.digest
+	_replay_ending_backend = backend.get_instance_id()
+	_replay_ending_binding = binding
+	_replay_ending_route = route
+	_replay_ending_checkpoint.clear()
+	var current: Node = current_scene.call()
+	if current != null and current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	_replay_shop_entering = true
+	var scene: Node = scene_change.call(REPLAY_ENDING_SCENE, _prepare_replay_ending_owner)
+	_replay_shop_entering = false
+	if scene == null:
+		_release_replay_ending()
+		_end_progress("replay_ending_scene_failed")
+		return false
+	last_player_exit = "replay_ending_entered"
+	changed.emit()
+	return true
+
+
+func _prepare_replay_ending_owner(scene: Node) -> bool:
+	if not scene.bind_prepared(backend, _replay_ending_binding):
+		return false
+	_replay_ending_scene = scene
+	scene.completed.connect(_replay_ending_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_replay_ending_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _replay_ending_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_replay_ending_scene)
+		or _replay_ending_scene.get_instance_id() != owner
+		or current_scene.call() != _replay_ending_scene
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != _replay_ending_backend
+	):
+		return
+	var checkpoint: Dictionary = backend.restored_replay_ending_checkpoint()
+	if checkpoint.is_empty() or checkpoint.ending.digest != _replay_ending_source:
+		_replay_ending_failed("replay_ending_receipt_missing", owner, generation)
+		return
+	_replay_ending_checkpoint = checkpoint
+	_progress = Progress.RESTORED_ENDING_WAIT
+	last_player_exit = "replay_ending_agreed"
+	changed.emit()
+
+
+func _replay_ending_failed(reason: String, owner: int, generation: int) -> void:
+	_end_replay_ending.call_deferred(reason, owner, generation)
+
+
+func _end_replay_ending(reason: String, owner: int, generation: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_replay_ending_scene)
+		and _replay_ending_scene.get_instance_id() == owner
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == _replay_ending_backend
+	):
+		_end_progress(reason)
+
+
+func _drive_replay_ending() -> void:
+	if backend.get_instance_id() != _replay_ending_backend:
+		_end_progress("replay_ending_backend_replaced")
+		return
+	if current_scene.call() != _replay_ending_scene:
+		_end_progress("replay_ending_scene_replaced")
+	elif not backend.running() or not backend.restored_replay_route_current(_replay_ending_route):
+		_end_progress("replay_ending_source_changed")
+
+
+func restored_replay_session_ending_checkpoint() -> Dictionary:
+	if (
+		_replay_ending_checkpoint.is_empty()
+		or not is_instance_valid(backend)
+		or not backend.running()
+		or backend.get_instance_id() != _replay_ending_backend
+		or not is_instance_valid(_replay_ending_scene)
+		or current_scene.call() != _replay_ending_scene
+	):
+		return {}
+	var checkpoint: Dictionary = backend.restored_replay_ending_checkpoint()
+	return _replay_ending_checkpoint.duplicate(true) if checkpoint == _replay_ending_checkpoint else {}
+
+
+func _release_replay_ending() -> void:
+	if is_instance_valid(_replay_ending_scene):
+		_replay_ending_scene.release()
+	_replay_ending_scene = null
 
 
 func begin_restored_shop() -> bool:
