@@ -11319,3 +11319,81 @@ retained. New work stays uncommitted after pushed e4c1d2a.
 Next: replay-specific peer-agreed host name/table flow and host-only file owner,
 then original both-finish scene/session ownership and credits continuation.
 The detached model and read-only tuple do not activate those later stages.
+
+
+### Replay high-score agreement and writer plan (2026-12-08)
+
+Input ownership is pushed as 458ea4f. Add detached replay-specific stage flow,
+codec and connection owner. Use ORS1 as a separate bounded packet domain, adapting
+the maintained restored primitive codec without accepting OTH2/ordinary packets.
+Reuse original ready/edit/submit/table/advance/both-finish stage semantics and
+the replay ranking model. Context must match the local published ending and
+always use decision one. Local publication receipts differ per player and must
+not become a shared stage digest; the original common ending remains the model
+source. Both providers independently validate publication/ending evidence.
+
+The connection captures a current provider tuple, validates it and rechecks exact
+local ownership before receive/settle and host persistence. Only player one binds
+a fresh conflict-checked original score profile at an explicit path. Guest never
+reads or writes a score file. Repeated begin requires the same context/input/path;
+source loss, changed file, malformed/cross-domain packets or send failure cannot
+advance completion. A legitimate host write remains on later disconnect. Export
+copied stage/held completion state only while provider ownership stays current.
+Do not wire gameplay packet forwarding, original views, session scheduling or
+credits yet. No frontend presentation or gameplay/RNG/timing changes.
+
+Tests: isolated real profile-backed controlled replay sources, queued ORS1
+exchange through complete Ready/finish stages, delayed guest readiness, wrong
+context/role/domain, duplicate binding and source revocation. Exercise actual
+host score transaction/file preservation using a valid qualifying replay source
+where practical; otherwise state covered limits and run original writer/flow
+regressions. Preserve shared score cache before/after tests. Use isolated APPDATA,
+stable source, configured formatter/linter/resource/whitespace checks. Document
+actual evidence; leave new work uncommitted after 458ea4f.
+
+
+### Replay high-score agreement and writer evidence (2026-12-08)
+
+Detached replay high-score flow/connection and ORS1 codec are implemented.
+The codec adapts maintained bounded primitive framing, rejecting restored OTH2
+and wrong senders; original row/name/role checks are retained. Flow uses the
+validated local replay input pair and common ending-source stage identity,
+keeping local publication receipts out of shared stage hashes. Original stage
+logic is unchanged: Finish may be declared locally after local readiness, but
+completion requires both finishes. This is protocol completion only, not proof
+that live screen fades have run.
+
+The connection captures an explicit current provider/context/path; rebinds must
+match. Only the host reads/binds the maintained score profile and applies its
+pending transactions. Current provider equality and host file hash are checked
+before receive/settle and exported copied snapshot/completion. Guest has no score
+writer. File/source/send failure denies progress; a legitimate earlier host write
+is not rolled back. Host candidates are validated before becoming the retained
+writer, avoiding an uninitialized file-hash check. No gameplay forwarding,
+scene/session activation, credits or automatic scheduler is added.
+
+Final build/replay-score-flow-verified-report/report_1: actual Godot exit zero,
+20 executions, no errors/failures/flaky/skips/orphans. Four new cases cover queued
+ORS1 no-qualification Ready/finish and copied completion, rebind/source/role/
+domain/send failure, two qualifying host names with peer-readiness-gated actual
+file saves and other-table preservation, and external host-file conflict without
+replacement. Ten maintained flow executions include six inherited original score
+cases; six original score cases are also selected directly. Thus counts include
+inherited repetition rather than 20 distinct cases. The original regressions
+cover ranking/multiplier/cancel/idempotence and profile conflict/write failures.
+
+Native isolated achievement profile receipts are used to construct controlled
+providers. The qualifying case deliberately reseals synthetic positive cash and
+eligible history into matching structural ending/publication snapshots; it is
+an actual host score-file transaction test, not naturally earned replay observer
+or live backend/ENet evidence. ORS1 transport is queued, not real ENet. Initial
+test assumptions about early Finish and inherited ineligible history were fixed;
+a task-specific intermediate run was stopped before an initialization fix.
+The final report is clean. Four new GDScript files pass configured format/lint,
+resource reference and whitespace checks. APPDATA/files are build-isolated and
+shared score memory restored after each test. No normal profile, screen change,
+Rust/gameplay/RNG/timing, phone/internet or package handover.
+
+New work is uncommitted after pushed 458ea4f. Next: explicit gameplay backend
+packet routing/current-provider ownership with real ENet tests, then original
+name/table scene and both-fade session handoff, followed by credits routing.

@@ -722,3 +722,17 @@ current executor/file and ending authority and returns copied snapshots. Isolate
 profile/ENet controlled-positive and original ranking regressions pass. No new
 score writer, wire/scene/session handoff, credits or automatic scheduling is
 implemented. Replay peer-agreed name/table/host-file ownership is next.
+
+
+## Replay high-score agreement and writer addendum (2026-12-08)
+
+Read the agreement/writer plan and evidence in docs/network-coop.md,
+network_mini_game_replay_high_score_{wire,flow,connection}.gd and
+network_mini_game_replay_high_score_flow_test.gd. Detached ORS1 stages reuse
+original name/table readiness and both-finish semantics; exact local provider
+and host-file checks gate the host-only maintained score writer and copied
+snapshots/checkpoints. Queued controlled-provider tests and real isolated host
+transactions pass; positive cash is synthetic structural evidence, not earned
+observer/live ENet proof. Explicit gameplay routing/current provider and real
+ENet tests are next, then original screen/session ownership and credits. No
+live forwarding, frontend/automatic scheduling or epoch/flight authority added.
