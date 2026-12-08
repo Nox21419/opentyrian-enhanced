@@ -78,6 +78,11 @@ func receipt() -> Dictionary:
 	return value
 
 
+## Snapshot hint only; caller must first validate receipt/current provider.
+func descriptor_hint() -> Dictionary:
+	return _descriptor.duplicate(true) if error.is_empty() and _flow != null else {}
+
+
 func stop() -> void:
 	_fail("replay_effect_comparison_stopped")
 

@@ -130,6 +130,11 @@ const ReplayEffectAgreement := preload("res://scripts/network_mini_game_replay_e
 var _replay_effect_agreement: RefCounted
 var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
+const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
+const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+var _replay_profile: RefCounted
+var _replay_profile_early := PackedByteArray()
+var _replay_profile_deadline := 0
 var _replay_ending_owner: RefCounted
 var _replay_ending_binding := {}
 const ReplayEndingWire := preload("res://scripts/network_mini_game_replay_ending_protocol.gd")
@@ -648,6 +653,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_shop()
 	_poll_replay_ending()
 	_poll_replay_effect_comparison()
+	_poll_replay_profile()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2705,6 +2711,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayProfileWire.MAGIC.to_utf8_buffer():
+		_receive_replay_profile(packet)
+		return
 	if packet.slice(0, 4) == ReplayEffectWire.MAGIC.to_utf8_buffer():
 		_receive_replay_effect_comparison(packet)
 		return
@@ -3171,6 +3180,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_profile = null
+	_replay_profile_early = PackedByteArray()
+	_replay_profile_deadline = 0
 	if _replay_effect_agreement != null:
 		_replay_effect_agreement.stop()
 	_replay_effect_agreement = null
@@ -5301,6 +5313,111 @@ func _receive_replay_effect_comparison(packet: PackedByteArray) -> void:
 			_fail(agreement.error)
 		return
 	_settle_replay_effect_comparison()
+
+
+## One current comparison/provider validation for each local persistence boundary.
+func replay_episode_effect_application_source() -> Dictionary:
+	if not running() or _replay_effect_agreement == null:
+		return {}
+	var agreement: RefCounted = _replay_effect_agreement
+	var comparison := replay_episode_effect_comparison_receipt()
+	if not running() or comparison.is_empty() or _replay_effect_agreement != agreement:
+		return {}
+	var descriptor: Dictionary = agreement.descriptor_hint()
+	return (
+		{"descriptor": descriptor, "comparison": comparison}
+		if ReplayProfileExecutor.comparison_matches(comparison, descriptor)
+		else {}
+	)
+
+
+func prepare_replay_episode_profile() -> bool:
+	if not running():
+		return false
+	var source := replay_episode_effect_application_source()
+	if source.is_empty():
+		return false
+	if _replay_profile == null:
+		var executor := ReplayProfileExecutor.new()
+		if not executor.begin(self, source.descriptor, _replay_episode_profile_path()):
+			return _fail(executor.error) if running() else false
+		_replay_profile = executor
+		if not _replay_profile_early.is_empty():
+			var packet := _replay_profile_early
+			_replay_profile_early = PackedByteArray()
+			_replay_profile_deadline = 0
+			if not executor.receive(ReplayProfileWire.decode(packet, 3 - player_for_view())):
+				return _fail(executor.error) if running() else false
+	return _settle_replay_profile()
+
+
+func _replay_episode_profile_path() -> String:
+	return Game.ach_dat_path()
+
+
+func replay_episode_profile_complete() -> bool:
+	return running() and _replay_profile != null and _replay_profile.complete()
+
+
+func replay_episode_profile_receipt() -> Dictionary:
+	if not running() or _replay_profile == null:
+		return {}
+	return _replay_profile.receipt()
+
+
+func _settle_replay_profile() -> bool:
+	var executor: RefCounted = _replay_profile
+	if executor == null:
+		return false
+	if not executor.settle(_connection.transport):
+		return _fail(executor.error) if running() else false
+	changed.emit()
+	return running()
+
+
+func _poll_replay_profile() -> void:
+	if running() and _replay_profile != null and not _replay_profile.poll():
+		_fail(_replay_profile.error)
+	if running() and not _replay_profile_early.is_empty() and Time.get_ticks_msec() >= _replay_profile_deadline:
+		_fail("replay_profile_early_timeout")
+
+
+func _receive_replay_profile(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayProfileWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_profile_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	if message.epoch != _pause.epoch:
+		_fail("replay_profile_context_mismatch")
+		return
+	if _replay_profile == null:
+		var source := replay_episode_effect_application_source()
+		if not running():
+			return
+		if (
+			source.is_empty()
+			or message.kind != "ready"
+			or message.tick != source.descriptor.tick
+			or message.descriptor != source.descriptor.digest
+		):
+			_fail("replay_profile_before_comparison_or_mismatched")
+			return
+		if not _replay_profile_early.is_empty() and _replay_profile_early != packet:
+			_fail("conflicting_early_replay_profile")
+			return
+		if _replay_profile_early.is_empty():
+			_replay_profile_early = packet.duplicate()
+			_replay_profile_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var executor: RefCounted = _replay_profile
+	if not executor.receive(message):
+		if running():
+			_fail(executor.error)
+		return
+	_settle_replay_profile()
 
 
 func restored_episode_run_context() -> Dictionary:

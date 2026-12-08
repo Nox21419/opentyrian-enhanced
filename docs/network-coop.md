@@ -11059,3 +11059,106 @@ Revalidate observed source and receipt before preparation and commit; structural
 snapshots alone must not open a writer. Per-peer application receipts, banners/
 high scores, positive earned integration, automatic terminal/debrief entry and
 original map selection remain pending.
+
+
+### Verified replay local profile application plan (2026-12-08)
+
+Comparison is pushed as `72d543e`. Adapt the maintained reconciled episode
+profile executor to the exact current replay descriptor and OTR9 held comparison.
+Require complete sealed context/input/ending/application/original-checkpoint
+matching before begin and every live boundary. Reuse TyrianNetworkEpisodeProfile
+prepare_reconciled/commit unchanged: current disk/cache origin/generation checks,
+unsaved local cache reconciliation, atomic local replace, idempotence and cache
+synchronization retain their maintained behavior. A current owned source bundle
+obtains comparison/provider validation once per executor boundary, avoiding a
+second duplicate content query. Structural descriptors/receipts alone cannot be
+used by the production backend to prepare a writer.
+
+Add a separate ORP1 fixed 96-byte ready/applied/ack receipt domain and flow using
+the maintained both-ready-before-write/per-peer application receipt barrier.
+Backend explicit prepare/receipt/complete APIs use Game.ach_dat_path, with isolated
+path overrides in tests only. Stage at most one bounded matching early Ready only
+after current local OTR9 completion; staging creates no writer or file. Explicit
+local preparation consumes it. Poll deadlines without filesystem hashing; source
+loss, wrong contexts, conflicts and failed writes/sends revoke completion. Clear
+session owners/buffers without undoing an already legitimate local disk commit.
+No distributed rollback or global atomic-write claim is introduced; maintained
+per-peer failure semantics remain. No automatic session persistence, metadata/
+banner publication, high scores, reward or new epoch/flight authority is added.
+
+Test real isolated native profile writes/cache synchronization behind controlled
+current replay contracts: no file before comparison and both Ready, complete
+per-peer receipts/ACKs, idempotence, unsaved cache survival/ordinary save, changed
+comparison and source immediately before commit, disk/cache conflicts, corrupt
+profile, write/send failures and post-write revocation. Real ENet/backend tests
+must stage slow guest Ready without creating a writer, then explicitly prepare
+and complete isolated files. Run existing native profile/cache and original
+executor regressions, plus the actual replay ending case denying persistence for
+its unobserved prefix. Positive profile tests use structural observation/ending
+contracts, not earned campaign authority. Isolate APPDATA and stable sources;
+run configured format/lint/resource/diff checks. No Rust/gameplay/UI changes,
+normal profile modification, phone/internet/package handover. New work stays
+uncommitted after single authorized/pushed `72d543e`.
+
+
+### Verified replay local profile application evidence (2026-12-08)
+
+Implemented replay profile executor/flow and ORP1 fixed 96-byte Ready/applied/ACK
+controls. The executor reuses the maintained reconciled native writer unchanged,
+binds the exact current replay descriptor/OTR9 comparison, and checks ownership
+before preparation and immediately before commit. Backend source bundles obtain
+one authoritative comparison/provider validation per boundary and retain exact
+input/ending/application/original-checkpoint context; no structural snapshot alone
+opens the production writer. Explicit prepare/complete/receipt APIs use the
+maintained local achievement path. A bounded matching early Ready creates no
+writer/file; explicit local prepare consumes it. Deadline polling and mini-game
+cleanup retire temporary owners/buffers. Ordinary domains remain separate.
+
+Both Ready messages precede local application, and local disk receipt plus both
+peers' receipt/ACK accounting precede exported completion. Native origin/cache
+reconciliation, generation/source conflicts, atomic local replacement and retry
+semantics are unchanged. A legitimate local write may remain when later transport
+or peer accounting fails; no distributed rollback/global atomicity is promised.
+No automatic session persistence, Game metadata/banner publication, high scores,
+reward, gameplay/RNG change, Rust rebuild or new epoch/flight authority is added.
+
+Forty-five focused executions passed, both actual Godot exits zero and no errors,
+failures, skips or orphans:
+
+- `build/replay-profile-fast-report` (44 executions): five new replay executor
+  cases; two new real ENet/backend cases plus those five inherited executor
+  cases; six original native profile cases; seven original reconciliation cases
+  plus six inherited profile cases; nine original restored executor cases; four
+  startup/build-content cases including explicit ORP1 forwarding. Other deep
+  inherited suites are excluded.
+- `build/replay-profile-native-report` (one actual native ENet/session ending
+  case): successful OTR8 completion still cannot prepare a replay writer or
+  expose a persistence receipt for the fixture's unobserved campaign prefix.
+  It also retains the original delayed-guest/final-fade and cleanup regression.
+
+New isolated native writes verify no file before comparison/both Ready, complete
+per-peer receipts, correct player/file hashes, repeated prepare/settle idempotence,
+unsaved local unlock/counter survival and ordinary save consistency. Missing/
+resealed comparisons and immediate precommit source loss cannot write. Corrupt
+profiles are preserved; missing parent directories and send failures deny
+completion; post-write source revocation hides receipts without erasing the
+legitimate file. Codec checks reject previous domains, wrong senders and nonempty
+Ready receipts. Real ENet stages slow guest Ready with no guest executor/file,
+then explicitly prepares and completes both isolated files; early-Ready timeout
+cannot create the guest file. Existing native profile/reconciliation tests cover
+disk/cache generation/origin and committed-output conflicts.
+
+Positive write tests supply controlled current Ending/run/comparison contracts,
+not a naturally earned observer or full campaign-to-profile journey. The native
+ending case is rejection evidence only. All temporary profiles and APPDATA are
+isolated under build-owned test locations; normal profiles were not modified.
+All ten changed/new GDScript files pass configured formatter/linter/resource and
+diff whitespace checks. No frontend or phone/internet/exported-package handover.
+New work stays uncommitted after the single authorized/pushed `72d543e`.
+
+Next: publish the owned per-peer completion metadata/banner bundle once after
+verified profile receipt agreement, then bind the original high-score/credits
+continuation under replay provenance. Automatic terminal/Statistics/application
+scheduling, positive earned campaign integration and original map selection
+remain pending. Existing writer completion is not permission to bypass those
+presentation/ownership steps.

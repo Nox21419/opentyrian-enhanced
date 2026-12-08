@@ -134,6 +134,8 @@ func test_agreed_replay_shop_automatically_enters_original_ending_and_session_ho
 		assert_dict(peer.restored_replay_episode_effect_descriptor()).is_empty()
 		assert_bool(peer.prepare_replay_episode_effect_comparison()).is_false()
 		assert_dict(peer.replay_episode_effect_comparison_receipt()).is_empty()
+		assert_bool(peer.prepare_replay_episode_profile()).is_false()
+		assert_dict(peer.replay_episode_profile_receipt()).is_empty()
 	checkpoint.ending.cash.clear()
 	assert_int(drivers[0].restored_replay_session_ending_checkpoint().ending.cash.size()).is_equal(2)
 	for i in 2:

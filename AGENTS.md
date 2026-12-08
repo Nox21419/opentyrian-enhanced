@@ -681,3 +681,17 @@ independent authority. Queued/real ENet, startup and native observer/ending
 rejection regressions pass. Verified replay local profile/cache application,
 per-peer write receipts and later presentation remain pending; ordinary OT2O
 writers are unchanged.
+
+
+## Verified replay local profile application addendum (2026-12-08)
+
+Read the ORP1 application plan/evidence in `docs/network-coop.md`, replay profile
+executor/flow/wire and executor/connection tests. Explicit backend persistence
+requires the actual current replay source and held OTR9 comparison. Maintained
+native reconciled profile/cache rules are reused; both Ready precede local
+writes, and per-peer receipts/ACKs gate exported completion. Bounded early Ready
+creates no writer/file. Isolated real native writes/cache/ENet and unobserved
+native-ending refusal regressions pass. No normal profile or automatic session
+write was exercised. Completion metadata/banner publication and replay high-score/
+credits continuation remain pending; legitimate local commits are not rolled
+back on later peer failure.
