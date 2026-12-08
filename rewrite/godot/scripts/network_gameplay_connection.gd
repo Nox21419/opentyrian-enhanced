@@ -125,6 +125,13 @@ var _replay_return_route: RefCounted
 var _replay_route_hint := {}
 const ReplayEnding := preload("res://scripts/network_mini_game_replay_ending.gd")
 var _replay_ending_owner: RefCounted
+const ReplayEndingWire := preload("res://scripts/network_mini_game_replay_ending_protocol.gd")
+var _replay_ending_pages: RefCounted
+var _replay_ending_source := {}
+var _replay_ending_descriptor := {}
+var _replay_ending_receipt := {}
+var _replay_ending_early := PackedByteArray()
+var _replay_ending_deadline := 0
 const ReplayShopWire := preload("res://scripts/network_mini_game_replay_shop_protocol.gd")
 const ReplayShopAgreement := preload("res://scripts/network_mini_game_replay_shop_agreement.gd")
 var _replay_shop_flow: RefCounted
@@ -632,6 +639,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_handoff()
 	_poll_replay_terminal()
 	_poll_replay_shop()
+	_poll_replay_ending()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2689,6 +2697,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayEndingWire.MAGIC.to_utf8_buffer():
+		_receive_replay_ending(packet)
+		return
 	if packet.slice(0, 4) == ReplayShopWire.MAGIC.to_utf8_buffer():
 		_receive_replay_shop(packet)
 		return
@@ -3149,6 +3160,12 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_ending_pages = null
+	_replay_ending_source.clear()
+	_replay_ending_descriptor.clear()
+	_replay_ending_receipt.clear()
+	_replay_ending_early = PackedByteArray()
+	_replay_ending_deadline = 0
 	if _replay_ending_owner != null:
 		_replay_ending_owner.clear()
 	_replay_ending_owner = null
@@ -4813,6 +4830,176 @@ func restored_replay_ending_presentation(background: String) -> Dictionary:
 	if not prepare_restored_replay_ending():
 		return {}
 	return _replay_ending_owner.presentation(_story_context, background)
+
+
+func _replay_ending_current() -> bool:
+	return (
+		running()
+		and _replay_ending_owner != null
+		and not _replay_ending_source.is_empty()
+		and restored_replay_route_current(_replay_route_hint)
+		and _replay_ending_source.source_route == _replay_route_hint.get("digest")
+		and (_replay_ending_source.source_choice.is_empty() or restored_replay_shop_start_agreed())
+	)
+
+
+func prepare_replay_ending_pages(background: String) -> bool:
+	if not Config.hex_string(background, 64) or not prepare_restored_replay_ending():
+		return false
+	var plan := restored_replay_ending_plan()
+	if plan.is_empty():
+		return false
+	var initial: Dictionary = _replay_ending_descriptor.get("context", _story_context)
+	var descriptor: Dictionary = _replay_ending_owner.presentation(initial, background)
+	if descriptor.is_empty():
+		return false
+	if _replay_ending_pages != null:
+		return (
+			plan == _replay_ending_source and descriptor == _replay_ending_descriptor
+			or _fail("changed_replay_ending_presentation")
+		)
+	var flow := StoryPages.new()
+	if not flow.configure(plan.session, plan.epoch, player_for_view(), plan.tick, 1, descriptor):
+		return _fail(flow.error)
+	_replay_ending_source = plan
+	_replay_ending_descriptor = descriptor
+	_replay_ending_pages = flow
+	if not _replay_ending_early.is_empty():
+		var early := _replay_ending_early
+		_replay_ending_early = PackedByteArray()
+		_replay_ending_deadline = 0
+		if not flow.receive(ReplayEndingWire.decode(early, 3 - player_for_view()), Time.get_ticks_msec()):
+			return _fail(flow.error)
+	return _settle_replay_ending()
+
+
+func replay_ending_for_view() -> Dictionary:
+	return _replay_ending_descriptor.duplicate(true) if _replay_ending_current() else {}
+
+
+func mark_replay_ending_ready(page: int, digest: String) -> bool:
+	if not _replay_ending_current() or _replay_ending_pages == null:
+		return false
+	if not _replay_ending_pages.ready(page, digest, Time.get_ticks_msec()):
+		return _fail(_replay_ending_pages.error)
+	return _settle_replay_ending()
+
+
+func request_replay_ending_advance(page: int, digest: String) -> bool:
+	if not _replay_ending_current() or _replay_ending_pages == null:
+		return false
+	return _replay_ending_pages.request_advance(page, digest, Time.get_ticks_msec()) and _settle_replay_ending()
+
+
+func mark_replay_ending_finished(context: Dictionary) -> bool:
+	if not _replay_ending_current() or _replay_ending_pages == null:
+		return false
+	if restored_replay_ending_plan() != _replay_ending_source or not running():
+		return false
+	if context != StoryScript.final_context(_replay_ending_descriptor.script, _replay_ending_descriptor.context):
+		return _fail("invalid_replay_ending_context")
+	if not _replay_ending_pages.finish(context, Time.get_ticks_msec()):
+		return _fail(_replay_ending_pages.error)
+	return _settle_replay_ending()
+
+
+func replay_ending_committed_page() -> int:
+	return _replay_ending_pages.committed_page() if _replay_ending_current() and _replay_ending_pages != null else 0
+
+
+func replay_ending_complete() -> bool:
+	return _replay_ending_current() and not _replay_ending_receipt.is_empty()
+
+
+func restored_replay_ending_checkpoint() -> Dictionary:
+	if not replay_ending_complete():
+		return {}
+	var plan := restored_replay_ending_plan()
+	if not running() or plan != _replay_ending_source:
+		return {}
+	var checkpoint := {
+		"domain": "restored_replay_ending_checkpoint",
+		"ending": plan,
+		"presentation": _replay_ending_descriptor.duplicate(true),
+		"receipt": _replay_ending_receipt.duplicate(true),
+		"held": true
+	}
+	checkpoint["digest"] = StoryScript.digest(checkpoint)
+	return checkpoint
+
+
+func _settle_replay_ending() -> bool:
+	var flow: RefCounted = _replay_ending_pages
+	if not _replay_ending_current() or flow == null:
+		return false
+	if not flow.error.is_empty():
+		return _fail(flow.error)
+	for message in flow.take_messages():
+		if _connection.transport.send_packet(ReplayEndingWire.encode(message)) != OK:
+			return _fail("replay_ending_send_failed")
+	if flow.complete():
+		if restored_replay_ending_plan() != _replay_ending_source or not running():
+			return false
+		var context: Dictionary = flow.final_context()
+		var receipt := StoryScript.receipt(_replay_ending_descriptor, context)
+		if receipt.is_empty():
+			return _fail("invalid_replay_ending_receipt")
+		_replay_ending_receipt = receipt
+		_story_context = context.duplicate()
+	changed.emit()
+	return running()
+
+
+func _poll_replay_ending() -> void:
+	if running() and _replay_ending_pages != null and not _replay_ending_pages.poll(Time.get_ticks_msec()):
+		_fail(_replay_ending_pages.error)
+	if running() and not _replay_ending_early.is_empty() and Time.get_ticks_msec() >= _replay_ending_deadline:
+		_fail("replay_ending_early_timeout")
+
+
+func _receive_replay_ending(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEndingWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_ending_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var plan := _replay_ending_source
+	if plan.is_empty():
+		if not prepare_restored_replay_ending():
+			if running():
+				_fail("replay_ending_before_source")
+			return
+		plan = restored_replay_ending_plan()
+	if not running() or plan.is_empty():
+		return
+	if message.epoch != plan.epoch or message.tick != plan.tick:
+		_fail("replay_ending_context_mismatch")
+		return
+	if _replay_ending_pages == null:
+		if message.kind != Wire.Kind.STORY_READY or message.sequence != (1 << 16) + 1:
+			_fail("replay_ending_before_presentation")
+			return
+		if not _replay_ending_early.is_empty() and _replay_ending_early != packet:
+			_fail("conflicting_early_replay_ending")
+			return
+		if _replay_ending_early.is_empty():
+			_replay_ending_early = packet.duplicate()
+			_replay_ending_deadline = Time.get_ticks_msec() + StoryPages.RENDER_TIMEOUT_MS
+		return
+	if not _replay_ending_current():
+		return
+	if message.kind == Wire.Kind.STORY_DONE and restored_replay_ending_plan() != plan:
+		if running():
+			_fail("replay_ending_source_changed")
+		return
+	if not running():
+		return
+	if not _replay_ending_pages.receive(message, Time.get_ticks_msec()):
+		_fail(_replay_ending_pages.error)
+		return
+	_settle_replay_ending()
 
 
 func prepare_restored_episode_ending_plan() -> bool:

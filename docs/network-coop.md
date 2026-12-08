@@ -10675,3 +10675,92 @@ agreement and bind the existing original ending scene to it. Then integrate
 session direct/post-shop ending handoff and separately bind completion/profile
 effects to retained campaign observation. Automatic replay return scheduling and
 original map-selection UI remain pending.
+
+
+### Live replay ending coordination plan (2026-12-08)
+
+Ending ledger/presentation is pushed as `ea321fc`. Add separate OTR8 72-byte
+story controls reusing the maintained StoryPages readiness/host-commit/final-
+context/both-finish model. Bind exact replay ending plan/prepared descriptor,
+replay session/epoch/terminal tick and decision one. Preserve original story,
+music, score/hint, entry/final fades and host-only advance on both phones.
+Add a typed original ending scene adapter by reusing the existing score/story
+owner behavior, with replay-specific backend APIs and no session auto-routing.
+Existing approved original both-phone/host-advance direction covers this screen.
+
+Backend explicit page preparation freezes plan, initial story context and surface
+hash. Source/route owner hints gate frame/receive/view checks without filesystem
+hashing; full current ending/Start/content verification stays at preparation,
+local/remote finish and exported final checkpoint. A single bounded early first
+Ready may wait for local presentation only after deriving the current eligible
+ending ledger; it cannot open a scene, apply saved state or create effects.
+Wrong source/context/order/future packets and conflicting early readiness fail
+closed; old/foreign packets follow existing ignore rules. Poll model/early
+render deadlines, clear all fields with mini-game ownership and retain final
+controls safely. Both final fades plus exact final story context produce a
+sealed held checkpoint retaining ending and descriptor/receipt, with no next
+epoch, profile/effect, reward, load or new native authority. Only then update
+session story context. Ordinary OT2Z and completion APIs remain separate.
+
+Tests cover fixed codec/domain/role bounds, queued page agreements/wrong context/
+timeout, backend actual ENet post-shop plan with delayed guest presentation,
+host advance waiting for guest Ready, every original page and one delayed final
+finish, identical held checkpoints and source revocation. Exercise typed owner
+binding/release and original rendering regression separately; don't claim a full
+earned phone journey. Use isolated APPDATA, stable sources during native tests,
+configured format/lint/resource/diff checks. No gameplay/RNG/profile writes,
+physical/internet/package handover or automatic session scene progression.
+New work stays uncommitted after single authorized/pushed `ea321fc`.
+
+
+### Live replay ending coordination evidence (2026-12-08)
+
+Implemented separate fixed 72-byte OTR8 controls, RUNNING startup routing,
+replay-specific backend page APIs and a typed
+`network_mini_game_replay_ending_owner.tscn` adapter reusing the original
+story/score owner. Exact ending plan, initial story context, background surface
+hash and prepared descriptor bind maintained StoryPages readiness/host advance/
+final-context/both-finish behavior. Current-route/source hints gate view/frame
+checks; full ending/Start/content validation remains at entry, local/remote
+finish and exported final checkpoint. One bounded first Ready can wait for local
+presentation only against an eligible applied ending ledger. It does not create
+a scene or apply campaign/effects. Original OT2Z remains separate. Polling and
+mini-game cleanup retire page/early state. The final held checkpoint retains
+ending, presentation and exact receipt; story context changes only after both
+finishes. No next epoch, native/flight, profile/effect writer or load is granted.
+
+Seven focused cases passed in `build/replay-ending-live-final-report`, actual
+Godot exit zero, no errors/failures/skips/orphans. Two queued cases cover OTR8
+length/sender/domain/non-story rejection, original page readiness/host gating,
+both final contexts, invalid finish and rendering timeout. One actual ENet/native
+case completes replay and OTR7, binds both typed original ending owners, delays
+guest entry, accounts early Ready, plays all original story/score pages using
+host key input and rejects guest advance. It holds the guest final fade after
+host finish, verifies no premature checkpoint, then releases it and obtains
+identical held checkpoints/valid receipts with unapplied effects and no flight
+or ordinary ending authority. Release disconnects the owner; deliberate retained
+source corruption revokes the exported checkpoint (expected fixture diagnostic).
+Four startup/actual build-content identity regressions also pass, including new
+explicit OTR8 forwarding coverage. Deep inherited suites are excluded.
+
+An initial queued run passed but was interrupted when review found the missing
+new-domain startup forwarding entry; forwarding and its regression were added
+before the counted final run. Prior campaign/terminal/presentation boundaries
+remain controlled fixtures; owner text waits are accelerated by test subclasses.
+This proves actual scene-adapter/page/ENet coordination, not automatic session
+routing or a naturally earned two-phone journey. `build/replay-live-ending.png`
+was inspected: both test views share one process-wide VGA surface, so simultaneous
+host/guest prompts overlap in this diagnostic capture. It is not per-phone pixel
+or screenshot evidence. Earlier isolated original score rendering regressions
+remain the visual reference; no painting/layout code was changed here.
+
+All seven changed/new GDScript files and the scene's resource references pass
+configured formatter/linter/resource/diff checks. Absolute isolated APPDATA was
+used; no normal profile, phones/internet or exported-package handover. New work
+is uncommitted after the single authorized/pushed `ea321fc`.
+
+Next: integrate explicit Android session direct/post-shop ending scene handoff,
+retain the both-finish checkpoint and route cleanup with generation/source guards.
+Then bind completion/profile effects to original retained campaign observation;
+automatic replay terminal/debrief/application scheduling and map-selection UI
+remain pending. Do not route this checkpoint into ordinary restored effect APIs.

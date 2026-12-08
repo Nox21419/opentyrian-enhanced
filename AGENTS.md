@@ -627,3 +627,15 @@ are source-tested, including both-role original score rendering and actual ENet
 backend agreement/source revocation. No ordinary completion provenance or effect
 writer is granted. Replay live page/both-finish protocol, original ending scene/
 session integration and observation-bound profile effects remain pending.
+
+
+## Live replay ending coordination addendum (2026-12-08)
+
+Read the OTR8 plan/evidence in `docs/network-coop.md`, replay ending codec/owner
+scene and protocol/connection tests. Replay-specific backend page APIs reuse
+original readiness/host advance/both-finish semantics, bind the current ending
+ledger/context/background and export a held fully revalidated checkpoint.
+Typed original scene adapters, delayed guest entry/final fade, real ENet and
+startup forwarding pass. Same-process VGA captures are not per-phone visual
+proof. No effect/load/epoch authority is granted; explicit session direct/post-
+shop scene handoff and observation-bound profile effects remain pending.
