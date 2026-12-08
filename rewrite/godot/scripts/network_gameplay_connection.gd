@@ -5365,6 +5365,16 @@ func replay_episode_profile_receipt() -> Dictionary:
 	return _replay_profile.receipt()
 
 
+func publish_replay_episode_profile(source: String) -> bool:
+	return running() and _replay_profile != null and _replay_profile.publish(source, _apply_episode_metadata)
+
+
+func replay_episode_publication_checkpoint() -> Dictionary:
+	if not running() or _replay_profile == null:
+		return {}
+	return _replay_profile.publication_checkpoint()
+
+
 func _settle_replay_profile() -> bool:
 	var executor: RefCounted = _replay_profile
 	if executor == null:

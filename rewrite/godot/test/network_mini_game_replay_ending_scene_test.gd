@@ -136,9 +136,13 @@ func test_agreed_replay_shop_automatically_enters_original_ending_and_session_ho
 		assert_dict(peer.replay_episode_effect_comparison_receipt()).is_empty()
 		assert_bool(peer.prepare_replay_episode_profile()).is_false()
 		assert_dict(peer.replay_episode_profile_receipt()).is_empty()
+		assert_bool(peer.publish_replay_episode_profile("00".repeat(32))).is_false()
+		assert_dict(peer.replay_episode_publication_checkpoint()).is_empty()
 	checkpoint.ending.cash.clear()
 	assert_int(drivers[0].restored_replay_session_ending_checkpoint().ending.cash.size()).is_equal(2)
 	for i in 2:
+		assert_bool(drivers[i].publish_replay_completion_metadata()).is_false()
+		assert_dict(drivers[i].restored_replay_completion_checkpoint()).is_empty()
 		assert_dict(drivers[i].restored_episode_ending_checkpoint()).is_empty()
 		assert_object(peers[i].simulation_for_view()).is_null()
 		assert_bool(drivers[i].can_ready()).is_false()

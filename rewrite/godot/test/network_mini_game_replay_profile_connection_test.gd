@@ -14,6 +14,10 @@ class ProfilePeer:
 		_poll_replay_profile()
 
 
+func _new_replay_profile_peer() -> Node:
+	return ProfilePeer.new()
+
+
 func _profile_wait(condition: Callable) -> void:
 	var deadline := Time.get_ticks_msec() + 10000
 	while not condition.call() and Time.get_ticks_msec() < deadline:
@@ -24,7 +28,7 @@ func _profile_wait(condition: Callable) -> void:
 func _replay_profile_peers() -> Array:
 	var peers := []
 	for i in 2:
-		var peer: Node = auto_free(ProfilePeer.new())
+		var peer: Node = auto_free(_new_replay_profile_peer())
 		peer.role = i + 1
 		peer.inputs = _replay_effect_inputs()
 		peer.profile_path = _replay_profile_path()

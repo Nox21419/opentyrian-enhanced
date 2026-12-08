@@ -18,6 +18,7 @@ var _replay_ending_source := ""
 var _replay_ending_backend := 0
 var _replay_ending_binding := {}
 var _replay_ending_checkpoint := {}
+var _replay_publication_checkpoint := {}
 var _replay_ending_route := {}
 var _replay_ending_queued := false
 var _replay_shop_entering := false
@@ -280,6 +281,7 @@ func _clear_restored_progress() -> void:
 	_replay_ending_binding.clear()
 	_replay_ending_route.clear()
 	_replay_ending_checkpoint.clear()
+	_replay_publication_checkpoint.clear()
 	_replay_ending_queued = false
 	_replay_shop_entering = false
 	_replay_shop_route.clear()
@@ -1727,6 +1729,7 @@ func begin_restored_replay_ending() -> bool:
 	_replay_ending_binding = binding
 	_replay_ending_route = route
 	_replay_ending_checkpoint.clear()
+	_replay_publication_checkpoint.clear()
 	var current: Node = current_scene.call()
 	if current != null and current.scene_file_path == LOBBY_SCENE:
 		current.set("_handoff", true)
@@ -1807,7 +1810,37 @@ func restored_replay_session_ending_checkpoint() -> Dictionary:
 	):
 		return {}
 	var checkpoint: Dictionary = backend.restored_replay_ending_checkpoint()
-	return _replay_ending_checkpoint.duplicate(true) if checkpoint == _replay_ending_checkpoint else {}
+	return (
+		_replay_ending_checkpoint.duplicate(true)
+		if (
+			checkpoint == _replay_ending_checkpoint
+			and checkpoint.get("ending", {}).get("digest") == _replay_ending_source
+		)
+		else {}
+	)
+
+
+func publish_replay_completion_metadata() -> bool:
+	if _stopping or platform_name.call() != "Android" or restored_replay_session_ending_checkpoint().is_empty():
+		return false
+	var source: Dictionary = backend.replay_episode_effect_application_source()
+	var descriptor: Dictionary = source.get("descriptor", {})
+	if descriptor.is_empty() or descriptor.get("ending") != _replay_ending_source:
+		return false
+	if not backend.publish_replay_episode_profile(descriptor.digest):
+		return false
+	var checkpoint: Dictionary = backend.replay_episode_publication_checkpoint()
+	if checkpoint.is_empty() or checkpoint.descriptor != descriptor:
+		return false
+	_replay_publication_checkpoint = checkpoint.duplicate(true)
+	return true
+
+
+func restored_replay_completion_checkpoint() -> Dictionary:
+	if _replay_publication_checkpoint.is_empty() or restored_replay_session_ending_checkpoint().is_empty():
+		return {}
+	var current: Dictionary = backend.replay_episode_publication_checkpoint()
+	return current.duplicate(true) if current == _replay_publication_checkpoint else {}
 
 
 func _release_replay_ending() -> void:

@@ -695,3 +695,18 @@ native-ending refusal regressions pass. No normal profile or automatic session
 write was exercised. Completion metadata/banner publication and replay high-score/
 credits continuation remain pending; legitimate local commits are not rolled
 back on later peer failure.
+
+
+## Replay completion metadata publication addendum (2026-12-08)
+
+Read the publication plan/evidence in docs/network-coop.md, replay profile
+executor checkpoint, backend/session explicit publication APIs and
+network_mini_game_replay_publication_test.gd. Current OTR9/ORP1/file receipts gate
+one-time original Completed metadata and per-peer queued banner IDs. Exact session
+ending/backend/scene/source ownership retains a separate held publication receipt;
+revocation hides authority without rolling back legitimate local events. Existing
+notification view/fade/Ready behavior is unchanged. Isolated real native profile/
+ENet controlled-positive and actual native unobserved-ending rejection plus
+original notification/executor regressions pass. No automatic persistence or
+publication scheduling, high-score/credits continuation, epoch/load/flight or
+phone/internet authority is added. Replay high-score/credits binding is next.

@@ -11162,3 +11162,94 @@ continuation under replay provenance. Automatic terminal/Statistics/application
 scheduling, positive earned campaign integration and original map selection
 remain pending. Existing writer completion is not permission to bypass those
 presentation/ownership steps.
+
+
+### Replay completion metadata publication plan (2026-12-08)
+
+Verified profile application is pushed as `4595ebf`. Add replay-specific explicit
+backend publication APIs using the existing executor publish/owned-bundle retry
+and one-time banner claim behavior. Source hash, current replay descriptor/OTR9
+comparison, local profile/file and both-peer ORP1 receipt barrier must remain valid
+before delivery. Reuse _apply_episode_metadata atomically: original Completed
+names and unique local unlock IDs enter the backend-owned notification queue;
+Game.ach_pending stays untouched. Existing original banner rendering/Ready/view
+ownership gates remain unchanged and the held ending grants no banner claim.
+The already approved existing banner-after-both-views direction is preserved;
+there is no new visible layout or immediate ending overlay.
+
+Add a sealed copied publication checkpoint from the executor after successful
+publication, retaining descriptor/comparison/profile receipt and held/published
+flags. One authoritative receipt validation suffices per checkpoint query; no
+frame filesystem polling or new packet is needed. Wrong-source/early/invalid
+publication, rejected callbacks and lost ownership cannot transfer or duplicate
+bundles. Repeated publication must not requeue already consumed IDs or overwrite
+later legitimate Game metadata. Source/disk revocation hides checkpoints without
+undoing a previously legitimate disk or metadata event.
+
+Add explicit Android session publication requiring its current ending scene,
+backend identity/source and both-finish checkpoint. Validate profile/source
+agreement before publication and retain a separate copied session checkpoint.
+Stop/replacement/source changes revoke it. Do not add automatic comparison/write/
+publication scheduling or enter high scores/credits yet; those consume this
+checkpoint in a follow-up step. No epoch/load/flight authority is added.
+
+Test isolated real profile-backed executor rejection/retry/one-time delivery;
+real ENet backend publication after both receipts with per-peer queues, wrong/
+early sources, copy isolation, no local-queue changes, no held-ending notification
+claim, unchanged disk hash and preserved later names on retry. Test session
+publication guards/current checkpoint using controlled ending/run contracts and
+actual isolated profile receipts. Extend native ending rejection to deny
+publication for its unobserved prefix. Run original publication/notification
+regressions as appropriate, configured format/lint/resource/diff checks, isolated
+APPDATA and stable source. No new renderer/mechanics/RNG/Rust code or normal
+profile/phone/internet/package handover. New work remains uncommitted after the
+single authorized commit `4595ebf`.
+
+
+### Replay completion metadata publication evidence (2026-12-08)
+
+Explicit replay backend publication now reuses the maintained executor's owned
+bundle/retry callback and atomic metadata validator. Current source/comparison,
+local disk receipt and both-peer ORP1 completion are required. Completed names
+and unique local unlock IDs are published once into the backend notification
+queue; Game.ach_pending is untouched. Repeating a successful publication cannot
+requeue consumed IDs or overwrite later names. No immediate ending overlay is
+introduced; existing player-view/Ready/fade notification gates remain intact.
+
+The executor exports a sealed copied replay_completion_publication checkpoint
+only after publication and one current receipt validation. The explicit Android
+session action requires its exact current backend, ending scene/source and
+both-finish checkpoint, then retains a separate publication checkpoint. Scene/
+backend/source loss hides it; ordinary session cleanup clears it. No automatic
+comparison, profile write, publication or high-score transition is scheduled.
+Legitimate prior local disk/metadata events are not rolled back on revocation.
+
+Final validation: build/replay-publication-final-report/report_1, actual Godot
+exit zero, 15 cases, no errors/failures/flaky/skips/orphans. These comprise two
+new publication cases, nine maintained executor cases, three existing native
+notification cases and one native ENet/session replay ending case. Ancestor
+suites are excluded. Initial discovery caught and fixed an inferred Variant
+warning; an intermediate run found and fixed the test session's unattached lobby
+cleanup. The final run is clean.
+
+New positive cases use real isolated native profile files and real OTR9/ORP1
+ENet agreement with controlled ending/run ownership. They verify early/wrong
+source refusal, copied retry delivery after callback rejection, per-peer queues,
+no Game pending mutation, unchanged disk hashes on publication, idempotence after
+queue consumption, preserved later names, copied checkpoints, held-ending claim
+refusal, session backend/scene guards and disk/source revocation. The actual
+native ending still refuses profile/publication/session receipt authority for
+its intentionally unobserved campaign prefix. Positive naturally earned campaign
+to profile integration is not claimed. Existing notification tests preserve text/
+duration, peer isolation and view/fade/Ready gates without core/profile mutation.
+
+Six changed/new GDScript files pass configured formatter/linter and resource
+reference checks; diff whitespace passes. APPDATA and temporary profiles are
+isolated under build-owned locations. No normal profile, Rust/gameplay/RNG,
+frontend renderer, phone/internet or exported-package handover. This work remains
+uncommitted after the single authorized/pushed 4595ebf.
+
+Next: bind original high-score/credits continuation to this replay publication
+checkpoint. Automatic terminal/Statistics/application scheduling, naturally
+earned positive campaign integration, original map selection and device/internet
+validation remain pending.

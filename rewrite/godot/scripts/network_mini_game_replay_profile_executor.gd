@@ -66,3 +66,21 @@ func _create_flow() -> RefCounted:
 
 func _encode_message(message: Dictionary) -> PackedByteArray:
 	return ReplayWire.encode(message)
+
+
+func publication_checkpoint() -> Dictionary:
+	if not _published:
+		return {}
+	var applied := receipt()
+	if applied.is_empty():
+		return {}
+	var result := {
+		"domain": "replay_completion_publication",
+		"descriptor": _descriptor.duplicate(true),
+		"comparison": _comparison.duplicate(true),
+		"receipt": applied,
+		"held": true,
+		"published": true,
+	}
+	result["digest"] = Data.digest(result)
+	return result
