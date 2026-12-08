@@ -614,3 +614,16 @@ Actual ENet/native scene and original menu/agreement regressions pass. Source
 corruption/cleanup revoke ownership. Automatic replay return scheduling and
 replay direct/post-shop ending/effect owners remain pending; no phone/package
 verification or new load/epoch/profile authority is implied.
+
+
+## Replay ending ledger/presentation addendum (2026-12-07)
+
+Read the plan/evidence in `docs/network-coop.md`,
+`network_mini_game_replay_ending.gd` and its ending/OTR7 tests. Explicit backend
+ending plans/prepared original presentation bind actual replay Route ownership
+and, after shop, the exact current OTR7 checkpoint; direct endings need no Start.
+Copied saved values, original scripts/music and cosmetic hint/score presentation
+are source-tested, including both-role original score rendering and actual ENet
+backend agreement/source revocation. No ordinary completion provenance or effect
+writer is granted. Replay live page/both-finish protocol, original ending scene/
+session integration and observation-bound profile effects remain pending.

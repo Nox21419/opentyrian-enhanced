@@ -10590,3 +10590,88 @@ Next: bind direct and post-shop replay endings to their own current replay
 route/Start provenance and original both-phone host-advanced ending owner.
 Automatic replay terminal/debrief/application/shop scheduling remains pending,
 as does original map-selection UI (which needs its design choice).
+
+
+### Replay ending ledger and original presentation plan (2026-12-07)
+
+Shop scene handoff is pushed as `000da43`. Add a detached replay Ending owner
+bound to the actual current Route owner. Direct ending requires no shop receipt;
+post-shop ending requires the current complete OTR7 checkpoint from a retained
+provider, with exact route/application/menu/choice/proposal/session/epoch/tick
+binding. Reject ordinary receipts, held-but-incomplete or resealed mismatches.
+Retain copied source/choice, original ending script, exact saved cash/settings/
+carry/history, replay session/epoch/terminal tick and declarative unapplied effect
+intent using the maintained ending rules. Never fabricate ordinary completion
+or mini-game Entry provenance. Revalidate route/Start providers on access and
+clear/reentrant callback cleanup. This ledger grants no effect writer or load.
+
+Reuse existing Hint/Score helpers and StoryScript preparation to expose the
+original story pages, original music order and final score/hint page, with shared
+cosmetic hint derivation and no gameplay/global RNG consumption. Backend explicit
+prepare/plan/presentation APIs retain this owner, use full source/content checks
+at boundaries, reject missing post-shop Start and clear with mini-game ownership.
+No frame-poll filesystem checks, live page protocol, automatic scene transition,
+profile write, next epoch, reward or new renderer/layout is added. The approved
+both-phone host-advance flow is retained for later live page coordination.
+
+Test direct successful TIME WAR and all three post-shop death-return endings,
+full-width cash/settings/history, original script/music and deterministic hint/
+score derivation, wrong/missing/cross-domain/resealed receipts, source/Start drift
+and cleanup. Bind the existing original detached score view to this prepared
+presentation for both roles; verify host/guest input and rendering with existing
+view regressions. Extend the actual ENet OTR7 case to verify backend refusal
+before agreement, identical plans after agreement and source-drift revocation.
+Use isolated APPDATA, exclude inherited suites and run configured format/lint/
+resource/diff checks. New work stays uncommitted after single authorized commit;
+no phone/internet/package/profile/gameplay claim.
+
+
+### Replay ending ledger and original presentation evidence (2026-12-07)
+
+`network_mini_game_replay_ending.gd` retains a current Route owner and optional
+current OTR7 checkpoint provider, revalidating both around capture and on reads.
+Post-shop plans require exact sealed application/route/menu/choice/proposal and
+session/epoch/tick receipt binding; direct endings require no shop choice. The
+copied replay-specific ledger preserves original ending scripts/music, saved
+cash/settings/carry/history and declarative unapplied ending-effect intent.
+Original Hint/Score/StoryScript helpers prepare the shared original story and
+score/hint descriptor with replay plan provenance, without ordinary completion
+or Entry impersonation. Explicit backend prepare/plan/presentation accessors
+retain/clear the owner and fully revalidate original source/content at their
+boundaries. No new frame poll, renderer, live page protocol, profile/effect write,
+reward, native tick, RNG consumption, epoch or load authority is added.
+
+Seven focused cases passed in `build/replay-ending-final-report`, actual Godot
+exit zero with no errors/failures/skips/orphans. Three new cases cover direct
+successful TIME WAR and all three post-shop death-return endings, exact saved
+values versus temporary earnings, original screens/music, deterministic cosmetic
+hint and full-width score lines, missing/wrong-domain/resealed receipts, route/
+Start drift and cleanup, copied plans, and existing original detached score
+rendering for both roles with host-only advance requests. Those use native-script,
+queued OTR7 and structural application/terminal/presentation fixtures. The final
+score-page rendering deliberately omits earlier story-page playback, which stays
+unchanged and is checked as retained script data. Controlled button flags verify
+role gating; original input adapters are covered independently.
+
+The actual ENet/native OTR7 case additionally rejects ending preparation before
+Start agreement, derives identical backend plans/prepared presentations after
+agreement, then verifies source-corruption revocation. Prior campaign/presentation
+boundaries remain fixtures; no automatic earned replay-to-ending journey is
+claimed. Three existing score-view cases also pass: original labels/limits/cash,
+normal/red frame equality and replacement-frame preservation during final fade.
+Deep inherited suites are excluded. An initial rendering fixture omitted the
+existing tests' fast warning/text wait override and timed out; that run was
+interrupted, corrected in test code only and is not counted in the final result.
+
+Both `build/replay-ending-score-1.png` and `-2.png` were visually inspected:
+original text/palette/placement, full-width scores, secret hint and host Press a
+key versus guest Waiting prompt are preserved. All four changed/new GDScript
+files pass configured format/lint/resource-reference and diff whitespace checks.
+Tests use absolute isolated APPDATA; no normal profile, phone/internet or package
+handover. New work is uncommitted after single authorized/pushed `000da43`.
+
+Next: add replay-specific live ending page/readiness/host-advance/both-finish
+agreement and bind the existing original ending scene to it. Then integrate
+session direct/post-shop ending handoff and separately bind completion/profile
+effects to retained campaign observation. Automatic replay return scheduling and
+original map-selection UI remain pending.

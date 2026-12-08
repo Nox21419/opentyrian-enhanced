@@ -123,6 +123,8 @@ const ReplayCampaign := preload("res://scripts/network_mini_game_replay_campaign
 const ReplayRoute := preload("res://scripts/network_mini_game_replay_route.gd")
 var _replay_return_route: RefCounted
 var _replay_route_hint := {}
+const ReplayEnding := preload("res://scripts/network_mini_game_replay_ending.gd")
+var _replay_ending_owner: RefCounted
 const ReplayShopWire := preload("res://scripts/network_mini_game_replay_shop_protocol.gd")
 const ReplayShopAgreement := preload("res://scripts/network_mini_game_replay_shop_agreement.gd")
 var _replay_shop_flow: RefCounted
@@ -3147,6 +3149,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	if _replay_ending_owner != null:
+		_replay_ending_owner.clear()
+	_replay_ending_owner = null
 	if _replay_shop_flow != null:
 		_replay_shop_flow.stop()
 	_replay_shop_flow = null
@@ -4777,6 +4782,37 @@ func _receive_retired_replay_terminal(message: Dictionary) -> void:
 			_fail("changed_retired_replay_terminal")
 			return
 	# Final duplicate accounting only. No target, input or application is revived.
+
+
+## Presentation ledger only. Live page agreement and effect ownership follow.
+func prepare_restored_replay_ending() -> bool:
+	if not prepare_restored_replay_route():
+		return false
+	if _replay_ending_owner != null:
+		return not _replay_ending_owner.descriptor().is_empty()
+	var route := restored_replay_route()
+	if route.is_empty():
+		return false
+	if route.kind == "shop" and restored_replay_shop_start_checkpoint().is_empty():
+		return false
+	var owner := ReplayEnding.new()
+	var provider := restored_replay_shop_start_checkpoint if route.kind == "shop" else Callable()
+	if not owner.capture(_replay_return_route, provider):
+		return false
+	_replay_ending_owner = owner
+	return true
+
+
+func restored_replay_ending_plan() -> Dictionary:
+	if not running() or _replay_ending_owner == null:
+		return {}
+	return _replay_ending_owner.descriptor()
+
+
+func restored_replay_ending_presentation(background: String) -> Dictionary:
+	if not prepare_restored_replay_ending():
+		return {}
+	return _replay_ending_owner.presentation(_story_context, background)
 
 
 func prepare_restored_episode_ending_plan() -> bool:
