@@ -13,6 +13,12 @@ const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const REPLAY_ENDING_SCENE := "res://scenes/network_mini_game_replay_ending_owner.tscn"
+const REPLAY_HIGH_SCORE_SCENE := "res://scenes/network_mini_game_replay_high_score_owner.tscn"
+var _replay_high_score_scene: Node
+var _replay_score_entry := {}
+var _replay_score_backend := 0
+var _replay_score_checkpoint := {}
+var _replay_score_entering := false
 var _replay_ending_scene: Node
 var _replay_ending_source := ""
 var _replay_ending_backend := 0
@@ -275,6 +281,11 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_release_replay_high_scores()
+	_replay_score_entry.clear()
+	_replay_score_checkpoint.clear()
+	_replay_score_backend = 0
+	_replay_score_entering = false
 	_release_replay_ending()
 	_replay_ending_source = ""
 	_replay_ending_backend = 0
@@ -447,11 +458,17 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
-	if _replay_shop_entering:
+	if _replay_shop_entering or _replay_score_entering:
 		return
 	if _restored_player_loading:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
+		return
+	if is_instance_valid(_replay_high_score_scene):
+		if not backend.running():
+			_replay_high_score_failed(
+				"replay_high_score_disconnected", _replay_high_score_scene.get_instance_id(), _progress_generation
+			)
 		return
 	if is_instance_valid(_replay_ending_scene):
 		if not backend.running():
@@ -557,6 +574,9 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if is_instance_valid(_replay_high_score_scene):
+		_drive_replay_high_scores()
 		return
 	if is_instance_valid(_replay_ending_scene):
 		_drive_replay_ending()
@@ -1700,6 +1720,8 @@ func _open_replay_ending(expected_backend: int, generation: int, choice: String)
 
 
 func begin_restored_replay_ending() -> bool:
+	if is_instance_valid(_replay_high_score_scene):
+		return false
 	if platform_name.call() != "Android" or _stopping or not is_instance_valid(backend) or not backend.running():
 		return false
 	_replay_shop_entering = true
@@ -2880,3 +2902,122 @@ func _drive_restored_player_load() -> void:
 	_returning = false
 	last_player_exit = "restored_episode_continued"
 	changed.emit()
+
+
+func begin_replay_high_scores() -> bool:
+	if _stopping or platform_name.call() != "Android" or not is_instance_valid(backend) or not backend.running():
+		return false
+	if is_instance_valid(_replay_high_score_scene):
+		return _replay_score_owner_current()
+	var publication := restored_replay_completion_checkpoint()
+	if publication.is_empty():
+		return false
+	var inputs: Dictionary = backend.replay_high_score_inputs()
+	if inputs.get("ending") != _replay_ending_checkpoint or inputs.get("publication") != publication:
+		return false
+	_replay_score_entry = inputs.duplicate(true)
+	_replay_score_backend = backend.get_instance_id()
+	_replay_score_checkpoint.clear()
+	_progress_generation += 1
+	continuing = true
+	_progress = Progress.RESTORED_HIGH_SCORES
+	_replay_score_entering = true
+	_release_replay_ending()
+	var scene: Node = scene_change.call(REPLAY_HIGH_SCORE_SCENE, _prepare_replay_high_score_owner)
+	_replay_score_entering = false
+	if scene == null:
+		_release_replay_high_scores()
+		_end_progress("replay_high_score_scene_failed")
+		return false
+	last_player_exit = "replay_high_scores_entered"
+	changed.emit()
+	return true
+
+
+func _prepare_replay_high_score_owner(scene: Node) -> bool:
+	if not _replay_score_source_current() or not scene.bind(backend, 1):
+		return false
+	_replay_high_score_scene = scene
+	scene.completed.connect(_replay_high_scores_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_replay_high_score_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _replay_score_source_current() -> bool:
+	return (
+		not _stopping
+		and not _replay_score_entry.is_empty()
+		and is_instance_valid(backend)
+		and backend.running()
+		and backend.get_instance_id() == _replay_score_backend
+		and _replay_score_entry.ending.ending.digest == _replay_ending_source
+		and backend.replay_high_score_inputs() == _replay_score_entry
+	)
+
+
+func _replay_score_owner_current() -> bool:
+	return (
+		is_instance_valid(_replay_high_score_scene)
+		and current_scene.call() == _replay_high_score_scene
+		and _replay_score_source_current()
+	)
+
+
+func _replay_high_scores_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not _replay_score_owner_current()
+		or _replay_high_score_scene.get_instance_id() != owner
+	):
+		return
+	var checkpoint: Dictionary = _replay_high_score_scene.checkpoint()
+	if checkpoint.is_empty() or backend.replay_high_score_checkpoint() != checkpoint:
+		_replay_high_score_failed("replay_high_score_receipt_missing", owner, generation)
+		return
+	_replay_score_checkpoint = checkpoint.duplicate(true)
+	_progress = Progress.RESTORED_HIGH_SCORES_WAIT
+	last_player_exit = "replay_high_scores_agreed"
+	changed.emit()
+
+
+func replay_session_high_score_checkpoint() -> Dictionary:
+	if _replay_score_checkpoint.is_empty() or not _replay_score_owner_current():
+		return {}
+	var checkpoint: Dictionary = _replay_high_score_scene.checkpoint()
+	return (
+		checkpoint.duplicate(true)
+		if checkpoint == _replay_score_checkpoint and backend.replay_high_score_checkpoint() == checkpoint
+		else {}
+	)
+
+
+func _replay_high_score_failed(reason: String, owner: int, generation: int) -> void:
+	_end_replay_high_scores.call_deferred(reason, owner, generation, _replay_score_backend)
+
+
+func _end_replay_high_scores(reason: String, owner: int, generation: int, expected_backend: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_replay_high_score_scene)
+		and _replay_high_score_scene.get_instance_id() == owner
+		and current_scene.call() == _replay_high_score_scene
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == expected_backend
+		and _replay_score_backend == expected_backend
+	):
+		_end_progress(reason)
+
+
+func _drive_replay_high_scores() -> void:
+	if backend.get_instance_id() != _replay_score_backend:
+		_end_progress("replay_high_score_backend_replaced")
+	elif current_scene.call() != _replay_high_score_scene:
+		_end_progress("replay_high_score_scene_replaced")
+	elif not backend.running() or not backend.restored_replay_route_current(_replay_ending_route):
+		_end_progress("replay_high_score_source_changed")
+
+
+func _release_replay_high_scores() -> void:
+	if is_instance_valid(_replay_high_score_scene):
+		_replay_high_score_scene.release()
+	_replay_high_score_scene = null

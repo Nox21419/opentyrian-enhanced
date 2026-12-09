@@ -11552,3 +11552,111 @@ New work is uncommitted after pushed f429619.
 Next: guarded explicit Android session ending-to-score handoff and retained
 scene/backend/source/generation checkpoint, then replay credits continuation.
 A detached scene's completion is not yet a live session continuation authority.
+
+
+### Android replay ending-to-high-score session plan (2026-12-09)
+
+Original replay score scene is pushed as d423fce. Add an explicit Android session
+entry method requiring the exact current replay ending scene/backend/source,
+both-finish ending checkpoint and session-owned published completion checkpoint.
+Compare current backend score inputs to both retained receipts before releasing
+the ending; capture the full entry tuple and backend identity separately. Bind
+the typed original replay score scene through scene_change initialization. Retain
+existing host-only names/advance and both-fade behavior without view changes.
+
+Give active replay score scene priority over replay shop/ordinary progress in
+backend-change/process routing. Guard callbacks and deferred failures by exact
+scene ID, backend ID, source and progress generation. Completion requires the
+owner's current scene checkpoint to equal the current backend score checkpoint;
+retain a separate copied session checkpoint tied to the frozen entry tuple.
+Read access revalidates current scene/backend/provider/owner receipt. Repeated
+entry is idempotent only for that current scene. Stop clears scene, entry, receipt
+and entering flags. Scene replacement/disconnect/source loss cannot continue.
+Cheap process ownership/route checks must not add full filesystem checks every
+frame; full receipt checks occur at explicit entry/completion/access boundaries.
+
+Do not auto-prepare comparison, profiles or publication, auto-enter scores,
+route credits, allocate an epoch or resume flight. Existing black ending-to-score
+frame and original scene are approved; no new frontend direction/artwork/input
+change. Test actual ENet backend/profile receipts with controlled completed-ending
+session authority and actual typed score scene: refusal before session publication,
+slow guest entry, both-finish receipt, exact-once scene transition, copied results,
+release/stop cleanup, stale generation/backend/scene failure callbacks and scene
+creation failure. Positive original names/fades already have detached scene tests;
+reuse them as regression, and do not imply naturally earned campaign observation.
+Use isolated APPDATA, stable source, configured format/lint/resource/diff checks.
+Leave new work uncommitted after single authorized commit d423fce.
+
+
+Session investigation adjustment before implementation: the first real delayed
+scene test exposed a live routing gap. An original no-qualification owner sends
+Open followed immediately by Ready/Finish; buffering only Open rejects those
+valid controls before guest scene entry. Extend early staging with at most 64
+follow-up Ready/Edit/Finish packets, bound to the exact first current input tuple
+and original deadline. Reconstruct a detached guest probe from Open plus retained
+controls to validate ordering/stage/context before appending. Exact duplicate
+bytes do not consume capacity or extend time; commits/advance remain forbidden
+before actual local readiness. Explicit preparation revalidates source, consumes
+Open and follow-ups in order, then settles the real owner. Cleanup drops all
+snapshots/packets; no file/owner or automatic guest publication is created by
+staging. Add delayed no-qualification scene and existing live buffer regressions.
+
+
+### Android replay ending-to-high-score session evidence (2026-12-09)
+
+Explicit begin_replay_high_scores now requires Android, the exact current ending
+scene/backend/source and both session-owned ending/publication receipts. It
+captures a full current entry tuple, releases the ending, initializes the typed
+original replay score owner and gives it process/backend-change priority. Entry
+is idempotent only for the same current owner; ending re-entry is denied while
+scores are active. Callbacks/deferred failures check scene/backend/generation;
+completion compares the original owner's current receipt to backend agreement.
+replay_session_high_score_checkpoint returns a copied current held receipt;
+source/scene/backend loss revokes it and stop clears entry/scene/checkpoint.
+The original screen/layout/input/fade implementations are unchanged. No automatic
+comparison/profile/publication/score entry or credits transition is scheduled.
+
+The delayed original no-qualification scene exposed and fixed the previous live
+Open-only staging gap. Guest staging now binds the exact current published input
+pair, retains Open plus at most 64 validated Ready/Edit/Finish controls, and
+reconstructs a detached original guest flow to check every appended packet.
+Duplicate bytes neither consume slots nor extend the first deadline. Host commit/
+advance before actual guest readiness remains invalid. Explicit guest preparation
+revalidates, replays the retained controls in order and settles its actual owner.
+No pre-entry score owner/file or auto-publication is created. Cleanup clears the
+entire queue/source snapshot. Queued Finish still grants no local readiness or
+completion before the original local view/fade finishes.
+
+Final build/replay-score-session-verified-report/report_1: actual Godot exit zero,
+35 executions, no errors/failures/flaky/skips/orphans. Suite counts are 14 session,
+eight connection, eleven scene and two publication executions; these include
+inherited repetition, not 35 distinct cases. Three new session cases use actual
+typed score scenes/ENet/profile receipts with controlled completed-ending session
+authority, testing publication prerequisite, delayed guest/early Ready+Finish,
+exactly-once scene entry, copied completion, process priority, stale generation/
+backend/replaced-scene callbacks, source/stop cleanup, creation failure and
+Back/disconnect through normal session polling. A new direct routed-handler case
+fills all 64 edit slots, checks duplicate/deadline behavior and overflow without
+creating a guest writer/file. Existing scene cases retain original keyboard names,
+real host files, guest final-fade hold and release/disconnect checks; publication
+and other connection regressions pass unchanged.
+
+Investigation first corrected a test type inference error, then traced actual
+Open/Ready/Finish rejection and fixed the production staging gap. A Back test
+initially disabled both the fixture's inherited transport-change notification
+and session polling; enabling normal session polling for that case fixed its
+missing guest disconnect observation. The final run is clean. Controlled positive
+cash/history and completed-ending contracts remain structural fixtures, not a
+naturally earned campaign observer journey. Same-process VGA is not independent
+physical-phone visual proof. APPDATA/temp profiles are build-isolated and shared
+metadata/score memory restored.
+
+All four changed/new GDScript files pass configured formatter/linter/resource
+reference and diff whitespace checks. No Rust/gameplay/RNG/timing, new epoch/
+flight, normal profile or phone/internet/exported-package handover. New work stays
+uncommitted after pushed d423fce.
+
+Next: source-bound replay credits/post-score routing using the retained session
+score checkpoint and approved original both-phone/host-skip credits, preserving
+both final fades. Automatic terminal/Statistics/application/comparison/profile
+scheduling and naturally earned campaign integration remain later work.

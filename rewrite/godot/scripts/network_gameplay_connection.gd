@@ -135,6 +135,9 @@ const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profi
 const ReplayScoreConnection := preload("res://scripts/network_mini_game_replay_high_score_connection.gd")
 const ReplayScoreWire := preload("res://scripts/network_mini_game_replay_high_score_wire.gd")
 var _replay_scores: RefCounted
+const MAX_EARLY_REPLAY_SCORE_CONTROLS := 64
+var _replay_score_controls: Array[PackedByteArray] = []
+var _replay_score_early_inputs := {}
 var _replay_score_early := PackedByteArray()
 var _replay_score_deadline := 0
 var _replay_profile: RefCounted
@@ -3191,6 +3194,8 @@ func _settle_mini_game() -> bool:
 func _clear_mini_game() -> void:
 	_replay_scores = null
 	_replay_score_early = PackedByteArray()
+	_replay_score_controls.clear()
+	_replay_score_early_inputs.clear()
 	_replay_score_deadline = 0
 	_replay_profile = null
 	_replay_profile_early = PackedByteArray()
@@ -6993,11 +6998,17 @@ func prepare_replay_high_scores() -> bool:
 	if not _replay_scores.begin_replay(context, replay_high_score_inputs, _replay_high_score_path()):
 		return _fail(_replay_scores.error)
 	if not _replay_score_early.is_empty():
-		var packet := _replay_score_early
+		if inputs != _replay_score_early_inputs:
+			return _fail("replay_high_score_early_source_changed")
+		var packets: Array[PackedByteArray] = [_replay_score_early]
+		packets.append_array(_replay_score_controls)
 		_replay_score_early = PackedByteArray()
+		_replay_score_controls.clear()
+		_replay_score_early_inputs.clear()
 		_replay_score_deadline = 0
-		if not _replay_scores.receive_packet(packet):
-			return _fail(_replay_scores.error)
+		for packet in packets:
+			if not _replay_scores.receive_packet(packet):
+				return _fail(_replay_scores.error)
 	return _settle_replay_high_scores()
 
 
@@ -7064,25 +7075,47 @@ func _receive_replay_high_scores(packet: PackedByteArray) -> void:
 		return
 	if _replay_scores == null:
 		var inputs := replay_high_score_inputs()
-		if context.player != 2 or message.kind != "open" or message.serial != 1 or inputs.is_empty():
+		if context.player != 2 or message.serial != 1 or inputs.is_empty():
 			_fail("replay_high_score_before_publication")
+			return
+		if _replay_score_early.is_empty() and message.kind != "open":
+			_fail("replay_high_score_open_required")
+			return
+		if not _replay_score_early.is_empty() and inputs != _replay_score_early_inputs:
+			_fail("replay_high_score_early_source_changed")
 			return
 		var probe := preload("res://scripts/network_mini_game_replay_high_score_flow.gd").new()
 		context["tick"] = inputs.ending.ending.tick
 		context["decision"] = 1
-		if (
-			not probe.configure_replay(context, inputs, [], Time.get_ticks_msec())
-			or not probe.receive(message, Time.get_ticks_msec())
-		):
+		var now := Time.get_ticks_msec()
+		if not probe.configure_replay(context, inputs, [], now):
 			_fail("mismatched_early_replay_high_score")
 			return
-		if not _replay_score_early.is_empty() and _replay_score_early != packet:
-			_fail("conflicting_early_replay_high_score")
+		if not _replay_score_early.is_empty():
+			var retained: Array[PackedByteArray] = [_replay_score_early]
+			retained.append_array(_replay_score_controls)
+			for previous in retained:
+				if not probe.receive(ReplayScoreWire.decode(previous, 1), now):
+					_fail("invalid_retained_replay_high_score")
+					return
+		if not probe.receive(message, now):
+			_fail("mismatched_early_replay_high_score")
 			return
 		if _replay_score_early.is_empty():
 			_replay_score_early = packet.duplicate()
-			_replay_score_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+			_replay_score_early_inputs = inputs.duplicate(true)
+			_replay_score_deadline = now + EpisodeLoadAgreement.TIMEOUT_MS
+		elif packet == _replay_score_early or packet in _replay_score_controls:
+			return
+		elif (
+			message.kind not in ["ready", "edit", "finish"]
+			or _replay_score_controls.size() >= MAX_EARLY_REPLAY_SCORE_CONTROLS
+		):
+			_fail("replay_high_score_early_control_limit")
+		else:
+			_replay_score_controls.append(packet.duplicate())
 		return
+
 	if not _replay_scores.receive(message):
 		_fail(_replay_scores.error)
 		return

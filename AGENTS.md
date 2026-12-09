@@ -763,3 +763,19 @@ disconnect cleanup and original pixel/input regressions pass over real ENet
 with controlled qualifying provenance. Same-process VGA is not per-phone proof.
 No session transition/automatic scheduling or credits yet; explicit Android
 session ending-to-score ownership is next. No epoch/flight/device/build authority.
+
+
+## Android replay score session handoff addendum (2026-12-09)
+
+Read the session plan/evidence and staging investigation in docs/network-coop.md,
+network_session.gd replay score APIs and network_mini_game_replay_high_score_session_test.gd.
+Explicit Android ending/publication receipts now own the typed original score
+scene and retained copied both-finish checkpoint, guarded by current scene/backend/
+source/generation. Live guest staging also accepts at most 64 validated original
+Ready/Edit/Finish controls after Open, without creating an owner/file; explicit
+preparation consumes them, duplicates do not extend deadlines and cleanup clears
+all retained inputs. Real ENet typed scene/session, host files, original fade and
+bounded-queue regressions pass with controlled provenance; no earned observer or
+physical-phone proof is claimed. Next is replay credits/post-score routing.
+No automatic comparison/profile/publication/score entry scheduling, credits,
+epoch/flight or exported-package authority added.

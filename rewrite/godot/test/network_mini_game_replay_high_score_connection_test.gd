@@ -164,3 +164,30 @@ func test_early_replay_open_ignores_stale_context_and_rejects_changed_current_st
 	assert_object(peers[1].get("_replay_scores")).is_null()
 	for peer in peers:
 		peer.stop()
+
+
+func test_early_replay_control_queue_is_bounded_and_duplicates_do_not_extend_deadline() -> void:
+	var peers := await _live_score_peers(true)
+	assert_bool(peers[0].prepare_replay_high_scores()).is_true()
+	await _profile_wait(func(): return not peers[1].get("_replay_score_early").is_empty())
+	var open: PackedByteArray = peers[1].get("_replay_score_early").duplicate()
+	var message := ReplayScoreWire.decode(open, 1)
+	message.kind = "edit"
+	var deadline: int = peers[1].get("_replay_score_deadline")
+	for index in 64:
+		message.payload = [index + 1, "EDIT %d" % index]
+		var packet := ReplayScoreWire.encode(message)
+		peers[1]._receive_replay_high_scores(packet)
+		assert_str(peers[1].error).is_empty()
+		peers[1]._receive_replay_high_scores(packet)
+		assert_int(peers[1].get("_replay_score_controls").size()).is_equal(index + 1)
+		assert_int(peers[1].get("_replay_score_deadline")).is_equal(deadline)
+	message.payload = [65, "OVER LIMIT"]
+	peers[1]._receive_replay_high_scores(ReplayScoreWire.encode(message))
+	assert_str(peers[1].error).is_equal("replay_high_score_early_control_limit")
+	assert_object(peers[1].get("_replay_scores")).is_null()
+	assert_bool(FileAccess.file_exists(peers[1].score_path)).is_false()
+	for peer in peers:
+		peer.stop()
+		assert_array(peer.get("_replay_score_controls")).is_empty()
+		assert_dict(peer.get("_replay_score_early_inputs")).is_empty()
