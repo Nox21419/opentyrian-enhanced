@@ -11,7 +11,7 @@ func _init() -> void:
 	super(ReplayWire)
 
 
-static func source_valid(value: Dictionary) -> bool:
+static func source_valid(value: Dictionary, projection: RefCounted = null) -> bool:
 	if (
 		value.size() != 3
 		or not value.get("prerequisite") is Dictionary
@@ -22,8 +22,11 @@ static func source_valid(value: Dictionary) -> bool:
 	var prerequisite: Dictionary = value.prerequisite
 	if not NextAgreement.source_valid(prerequisite):
 		return false
-	var builder := NextAgreement.ReplayNext.new(Game.data_dir)
-	if not builder.valid(value.plan, prerequisite.source, prerequisite.reward):
+	var builder: RefCounted = NextAgreement.ReplayNext.new(Game.data_dir) if projection == null else projection
+	if (
+		not builder is NextAgreement.ReplayNext
+		or not builder.valid(value.plan, prerequisite.source, prerequisite.reward)
+	):
 		return false
 	var expected := {
 		"domain": "replay_next_episode_agreement",

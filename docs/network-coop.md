@@ -12559,3 +12559,89 @@ equipment/settings application or epoch/runner/load authority. Work remains
 uncommitted after pushed fd952bb. Next: source-bound replay entry routing/loading
 from the held announcement receipt, then automatic orchestration and earned-run/
 device/internet validation.
+
+### Replay receipt-gated episode entry ledger plan (2026-12-09)
+
+Announcement handoff is pushed as c59eeab. Before live entry/loading, derive a held
+replay-specific entry ledger from the exact current reward/next-plan agreement tuple
+and completed original announcement receipt. Pure model validates full local reward
+agreement evidence, independently rebuilds the native replay plan and checks exact
+sealed next-plan receipt. Announcement receipt must match its original descriptor.
+Preserve shared actual plan digest as story/route source, all native script inputs,
+settings, carry/history, map, music and replay application/effect/checkpoint lineage.
+No canonical/fabricated receipt remapping and no ordinary loader request authority.
+
+Factor the existing restored held-entry router into an internal domain-parameterized
+helper, leaving its public restored behavior unchanged. Reuse its original story,
+shop/direct-level and blocked-effect rules for replay, then seal added replay local
+agreement/application provenance. Default route.request stays empty for every stage.
+Autosave, nested mini-game, unsupported story, unplayed songs and unapplied direct-
+level maps remain blocked. Story receipt checks are pure validation of supplied
+receipts only, not proof that a live view ran or permission to apply its effects.
+
+Expose read-only backend replay_episode_entry_preview(initial context/background)
+after current completed replay announcement; no story receipt argument on the live
+backend API before owned story controls exist. Recheck full source/announcement
+before return and copy output. Do not mutate session, render, choose another seed,
+write profile/settings, create a runner/epoch, prepare or adopt native content.
+No automatic scene transition or new frontend this step.
+
+Tests: native-derived current local tuples yield held routing with original exact
+fields and distinct local receipts/common destination; pure synthetic sealed plans
+exercise direct level, story gate/receipt, shop and each blocked-effect rule against
+the shared maintained held router. Reject stale/missing/forged plan/announcement/
+reward/agreement/source/context/background. Inject campaign oracle where needed for
+synthetic native outputs; distinguish these fixtures from shipped native paths.
+Actual ENet backend refuses preview before both announcement finishes, then returns
+copied current route and revokes it on source loss/stop without files/RNG/live state
+changes. Run restored entry routing regressions, isolated APPDATA and stable source,
+format/lint/resources/diff. Next owned replay entry story/shop selection and loading/
+adoption, then automatic orchestration and performance/earned/device validation.
+Leave new work uncommitted after single commit c59eeab.
+
+### Replay receipt-gated episode entry ledger evidence (2026-12-09)
+
+Implemented network_mini_game_replay_episode_entry.gd and read-only backend
+replay_episode_entry_preview(context/background). Full current reward and next-plan
+receipt evidence is validated through the existing announcement source validator,
+with optional genuine replay projector injection for controlled native-output tests;
+production callers retain actual native projection by default. The maintained
+restored held-entry derive wrapper now delegates to a domain-parameterized internal
+helper; restored public behavior remains unchanged. Replay shares those exact held
+story/shop/level/effect guards, retaining actual replay plan/story source digest,
+all native inputs/settings/carry/history and added local agreement/application/
+effect/checkpoint lineage. Local receipt IDs may differ while shared destination
+fields match; the full local route digest is not a shared peer-agreement digest.
+Every route keeps request empty. No ordinary native loader authority is produced.
+
+Backend preview requires both completed announcement finish receipts and rechecks
+current full source/announcement before returning a copied initial route. It accepts
+no story receipt argument: future live story effects need an owned story flow.
+Pure model can validate supplied story receipts without claiming a view ran.
+Autosave, unplayed music, unsupported story and unapplied direct-level maps remain
+blocked; nested mini-game native projection refuses before ledger construction.
+No timer/frame polling, scene/session transition, profile/settings/equipment
+application, seed choice, native runner/epoch/preparation/adoption was added.
+
+build/replay-entry-report/report_1: actual Godot exit zero, 19 executions representing
+15 distinct cases (four new, seven restored-entry regressions, four announcement
+regressions). Announcement cases ran once inherited and once explicitly selected;
+those four repeats are not extra coverage. No errors/failures/flaky/skips/orphans,
+2m26s. New native-derived cases verify exact original fields/local lineage/common
+destination, empty requests, unchanged sources and global RNG. Synthetic native
+campaign oracle outputs verify direct level/shop, story receipt gating, blocked
+unaccounted effects and rejection of missing/resealed/changed plan/announcement/
+agreement, invalid story context/background and unavailable native episode. These
+forced script outputs are not shipped-campaign traversal proof. Actual ENet verifies
+preview refusal before both finishes, copied stable route, unchanged profile/score
+files/RNG/seed counts/live campaign state, source revocation and stop cleanup.
+
+Positive application/observer/reward provenance remains controlled, wrap synthetic;
+actual native parser and ENet are exercised. No naturally earned whole-campaign,
+physical-phone, internet, performance or exported package handover proof. APPDATA
+is build/replay-entry-profile. All five changed/new GDScript files pass configured
+format/lint/resource-reference checks and diff whitespace. Validation cost still
+needs measurement before automatic scheduling. Work remains uncommitted after
+pushed c59eeab. Next owned replay entry-story flow, original shop/direct-level route
+consumption and loading/adoption; automatic orchestration/earned/device validation
+remain pending.

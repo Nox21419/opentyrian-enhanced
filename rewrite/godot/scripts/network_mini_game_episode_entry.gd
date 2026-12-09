@@ -15,8 +15,22 @@ static func derive(
 	context: Dictionary = {},
 	background := ""
 ) -> Dictionary:
+	return _derive(
+		plan, announcement, story_receipt, context, background, "restored_next_episode", "restored_episode_entry"
+	)
+
+
+static func _derive(
+	plan: Dictionary,
+	announcement: Dictionary,
+	story_receipt: Dictionary,
+	context: Dictionary,
+	background: String,
+	plan_domain: String,
+	route_domain: String
+) -> Dictionary:
 	if (
-		plan.get("domain") != "restored_next_episode"
+		plan.get("domain") != plan_domain
 		or not Config.hex_string(plan.get("prerequisite"), 64)
 		or not Config.hex_string(plan.get("source_campaign"), 64)
 		or not plan.get("script_inputs") is Dictionary
@@ -40,7 +54,7 @@ static func derive(
 	if script.get("stop") != plan.kind or not script.get("screens") is Array:
 		return {}
 	var route := {
-		"domain": "restored_episode_entry",
+		"domain": route_domain,
 		"source": plan.digest,
 		"prerequisite": plan.prerequisite,
 		"source_campaign": plan.source_campaign,

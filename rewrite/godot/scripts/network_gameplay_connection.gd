@@ -7706,3 +7706,19 @@ func _receive_replay_announcement(packet: PackedByteArray) -> void:
 		_fail(owner.error)
 		return
 	_settle_replay_announcement()
+
+
+## Read-only initial entry preview; no supplied story receipt or loader authority.
+func replay_episode_entry_preview(context: Dictionary = {}, background := "") -> Dictionary:
+	var ReplayEntry := preload("res://scripts/network_mini_game_replay_episode_entry.gd")
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	if source.is_empty() or announcement.is_empty():
+		return {}
+	var builder := ReplayEntry.new()
+	var route: Dictionary = builder.derive(source, announcement, {}, context, background)
+	return (
+		route
+		if running() and replay_announcement_source() == source and replay_announcement_receipt() == announcement
+		else {}
+	)

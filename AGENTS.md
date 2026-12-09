@@ -933,3 +933,17 @@ scene/backend/generation, Back/focus/disconnect/factory/stop cleanup are guarded
 Validation cost and timing still need investigation; production deadlines unchanged.
 Next is source-bound entry/loading, then automatic orchestration/device validation.
 No live settings/profile/equipment, epoch/runner/load authority added.
+
+## Replay receipt-gated episode entry ledger addendum (2026-12-09)
+
+Read the replay entry ledger plan/evidence in docs/network-coop.md,
+network_mini_game_replay_episode_entry.gd, backend replay_episode_entry_preview and
+network_mini_game_replay_episode_entry_test.gd. Full current reward/next agreement
+and both-finish announcement bind read-only native-validated held routing. Restored
+entry rules are shared through an internal domain helper with unchanged public
+restored behavior. Replay local receipts differ, common destination remains shared;
+requests stay empty. Four new plus eleven distinct restored/announcement regressions
+pass (19 executions due four inherited repeats), with controlled provenance/forced
+script fixtures explicitly limited. No live scene/settings/profile/epoch/runner/load
+authority. Next owned entry story/shop/direct-level consumption and loading/adoption;
+performance, earned campaign and device/internet validation still pending.
