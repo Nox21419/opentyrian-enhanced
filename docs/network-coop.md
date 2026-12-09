@@ -11750,3 +11750,77 @@ Next: replay-owned adapter for the approved original both-phone host-skip credit
 scene with both final fades, then guarded session score-to-credits/no-credits
 handoff and retained post-score receipt. Automatic campaign/profile scheduling,
 reward/next-episode continuation and earned observer integration remain pending.
+
+
+### Original replay credits scene ownership plan (2026-12-09)
+
+Route/agreement is pushed as 0fb6032. Add a typed replay credits owner subclass
+using the original CreditsOwner's existing virtual connection hooks. Bind exactly
+one current required replay post-score route and decision one, rejecting released,
+failed/rebound/noneligible inputs. Override only descriptor/prepare/action/page/
+completion mapping to replay backend APIs; no copied renderer or generic overlay.
+Every hook remains tied to the captured local route, including publication/score
+receipts, so replaced ownership cannot silently rebind an in-flight credits view.
+
+Expose a copied held scene checkpoint only after this owner's actual local final
+fade/finish and both peer finish receipts, retaining route identity and validated
+original credits receipt. A protocol-only receipt cannot bypass local view state.
+Release/Back/source loss/disconnect cancels input, signals and receipt access;
+stale callbacks must not republish completion. Existing source owner behavior
+provides this lifetime; keep base/original classes unchanged. Preserve the already
+approved original both-phone scrolling credits with host-only skip and both fades.
+
+Test real ENet replay backend and actual original scrolling renderer/input with
+controlled synthetic wrap provenance and isolated real profile/score files. Hold
+the guest final fade while host finishes, assert neither scene checkpoint reports
+early, then let the original fade finish and compare current receipts/copies.
+Check host-only skip, guest release during final fade, source/disconnect cleanup,
+no-credits/pre-score rejection and signal/input release. Instantiate the typed
+packed scene for coverage; test subclasses may hold the fade but call original
+fade/render methods. Run original credits frame/fade tests, source-bound backend
+regressions, format/lint/resource/diff checks and stable isolated APPDATA. No
+session transition, automatic scheduling, reward/epoch/flight or device/build
+handover. Leave new work uncommitted after single authorized commit 0fb6032.
+
+
+### Original replay credits scene ownership evidence (2026-12-09)
+
+The typed network_mini_game_replay_credits_owner scene now subclasses the original
+CreditsOwner through its virtual connection hooks. It binds one current required
+replay post-score route/decision, rejects rebind/released/noneligible sources and
+maps preparation, descriptor, actions, page commits and completion to replay APIs.
+No renderer, scrolling, palette, ship artwork, fonts, input or fade implementation
+was copied or changed. Host skip and guest wait retain the approved original flow.
+The copied replay_credits_scene_checkpoint requires local original final fade/
+finish, reported completion, current route and the exact backend credits receipt.
+A protocol-only receipt grants no early scene checkpoint. Release/source loss/
+Back/disconnect suppress later completion and preserve original input/signal cleanup.
+
+Final build/replay-credits-scene-final-report/report_1: actual Godot exit zero,
+nine cases, no errors/failures/flaky/skips/orphans. Four new real ENet typed scene
+cases exercise actual original scroll/input and host skip, a held guest final fade
+blocking both scene checkpoints, unchanged isolated native/score file hashes,
+copied receipts, release/rebind refusal, cancellation during the guest final fade,
+noneligible route refusal, source revocation and explicit disconnect cleanup.
+Five maintained credits cases also pass, covering all original episode conditions,
+seeded original frame parity, both-ready skip/final fades, missing assets/invalid
+commits and release during fade. Ancestor suites are excluded; these nine cases
+are not inherited repetitions. An initial test expected source_changed, while
+maintained validation correctly closes the backend first and reports session_closed;
+that assertion was corrected before the clean final run.
+
+The production packed scene is instantiated directly; the held guest test changes
+only fade waiting and calls the original fade afterward. Positive wrap inputs
+remain controlled synthetic ending/publication contracts over real isolated native
+profile evidence/host score files, not naturally earned campaign observation.
+Same-process VGA is not independent phone visual proof. APPDATA/temp files are
+build-isolated and shared score/metadata restored; queued view cleanup gets two
+frames before teardown. Both new GDScript files pass configured format/lint;
+scene/script resource references and diff whitespace pass.
+
+No session credits transition, automatic scheduling, reward/next-episode/profile
+effect, new epoch/flight, mechanics/RNG/timing/Rust, normal profile or device/
+internet/exported-package handover. New work remains uncommitted after pushed
+0fb6032. Next: explicit guarded session score-to-credits/no-credits handoff using
+the retained score scene checkpoint, then a held post-score receipt after both
+credits fades. Reward/next-episode and automatic campaign scheduling remain later.

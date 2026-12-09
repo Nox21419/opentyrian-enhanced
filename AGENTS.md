@@ -793,3 +793,16 @@ checks. Actual ENet isolated controlled-wrap, startup and original frame/fade
 regressions pass. No replay credits scene/session handoff or automatic scheduling,
 reward/epoch/flight/device/build authority yet. Original replay credits scene
 ownership then guarded score-to-credits session routing are next.
+
+
+## Original replay credits scene ownership addendum (2026-12-09)
+
+Read the original replay credits scene plan/evidence in docs/network-coop.md,
+network_mini_game_replay_credits_owner.gd/tscn and its scene test. The typed owner
+uses original rendering/input/fades through virtual hooks, binds one current
+replay post-score route and exposes copied scene completion only after local fade
+and both backend finish receipts. Actual ENet host skip/guest held fade, original
+frame regressions, release/noneligible/source/disconnect cleanup pass with controlled
+wrap provenance. No naturally earned observer or per-phone visual proof. Guarded
+session score-to-credits/no-credits handoff is next; no automatic scheduling,
+reward/epoch/flight or device/build authority added.
