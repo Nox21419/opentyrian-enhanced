@@ -132,6 +132,12 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayRewardAgreement := preload("res://scripts/network_mini_game_replay_reward_agreement.gd")
+const ReplayRewardWire := preload("res://scripts/network_mini_game_replay_reward_protocol.gd")
+var _replay_reward: RefCounted
+var _replay_reward_early := PackedByteArray()
+var _replay_reward_early_source := {}
+var _replay_reward_deadline := 0
 const ReplayPostScores := preload("res://scripts/network_mini_game_replay_post_scores.gd")
 const ReplayCreditsWire := preload("res://scripts/network_mini_game_replay_credits_protocol.gd")
 var _replay_credits: RefCounted
@@ -671,6 +677,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_profile()
 	_poll_replay_high_scores()
 	_poll_replay_credits()
+	_poll_replay_reward()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2728,6 +2735,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayRewardWire.MAGIC.to_utf8_buffer():
+		_receive_replay_reward(packet)
+		return
 	if packet.slice(0, 4) == ReplayCreditsWire.MAGIC.to_utf8_buffer():
 		_receive_replay_credits(packet)
 		return
@@ -3203,6 +3213,10 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_reward = null
+	_replay_reward_early = PackedByteArray()
+	_replay_reward_early_source.clear()
+	_replay_reward_deadline = 0
 	_replay_credits = null
 	_replay_credits_route.clear()
 	_replay_credits_early = PackedByteArray()
@@ -7289,3 +7303,115 @@ func replay_reward_context() -> Dictionary:
 	return (
 		source if running() and _replay_application == application and _mini_campaign_state == application.state else {}
 	)
+
+
+func _replay_reward_entropy() -> PackedByteArray:
+	return Crypto.new().generate_random_bytes(32)
+
+
+func prepare_replay_episode_reward() -> bool:
+	var source := replay_reward_context()
+	if source.is_empty():
+		return false
+	if _replay_reward != null:
+		return _settle_replay_reward()
+	if not _replay_reward_early.is_empty() and source != _replay_reward_early_source:
+		return _fail("replay_reward_early_source_changed")
+	var context := _gameplay_context()
+	context.epoch = source.original.ending.epoch
+	context["tick"] = source.original.ending.tick
+	context["decision"] = 1
+	var agreement := ReplayRewardAgreement.new()
+	if not agreement.begin_replay(context, replay_reward_context):
+		return _fail(agreement.error)
+	_replay_reward = agreement
+	if context.player == 1:
+		var roll := -1
+		if source.original.ending.script.jump_back_to_episode1:
+			roll = Reward.roll_from_bytes(_replay_reward_entropy())
+			if roll < 0:
+				return _fail("replay_reward_entropy_failed")
+		if not agreement.propose(roll):
+			return _fail(agreement.error)
+	if not _replay_reward_early.is_empty():
+		var packet := _replay_reward_early
+		_replay_reward_early = PackedByteArray()
+		_replay_reward_early_source.clear()
+		_replay_reward_deadline = 0
+		if not agreement.receive(packet):
+			return _fail(agreement.error)
+	return _settle_replay_reward()
+
+
+func replay_episode_reward_result() -> Dictionary:
+	var agreement: RefCounted = _replay_reward
+	return agreement.result() if running() and agreement != null else {}
+
+
+func replay_episode_reward_checkpoint() -> Dictionary:
+	var agreement: RefCounted = _replay_reward
+	return agreement.checkpoint() if running() and agreement != null else {}
+
+
+func _settle_replay_reward() -> bool:
+	var agreement: RefCounted = _replay_reward
+	if not running() or agreement == null:
+		return false
+	if not agreement.settle(_connection.transport):
+		return _fail(agreement.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_reward() -> void:
+	if not running():
+		return
+	if not _replay_reward_early.is_empty() and Time.get_ticks_msec() >= _replay_reward_deadline:
+		_fail("replay_reward_early_timeout")
+	elif _replay_reward != null and not _replay_reward.poll():
+		_fail(_replay_reward.error)
+
+
+func _receive_replay_reward(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayRewardWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_reward_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := replay_reward_context()
+	if (
+		source.is_empty()
+		or message.epoch != source.original.ending.epoch
+		or message.tick != source.original.ending.tick
+		or message.ending != source.shared.digest
+	):
+		_fail("replay_reward_prerequisite_missing")
+		return
+	if _replay_reward == null:
+		if message.kind != "offer" or context.player != 2:
+			_fail("replay_reward_before_preparation")
+			return
+		context["tick"] = source.original.ending.tick
+		context["decision"] = 1
+		var probe := ReplayRewardAgreement.new()
+		if not probe.begin_replay(context, replay_reward_context) or not probe.receive(packet):
+			_fail("mismatched_early_replay_reward")
+			return
+		if (
+			not _replay_reward_early.is_empty()
+			and (_replay_reward_early != packet or _replay_reward_early_source != source)
+		):
+			_fail("conflicting_early_replay_reward")
+			return
+		if _replay_reward_early.is_empty():
+			_replay_reward_early = packet.duplicate()
+			_replay_reward_early_source = source.duplicate(true)
+			_replay_reward_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var agreement: RefCounted = _replay_reward
+	if not agreement.receive(packet):
+		_fail(agreement.error)
+		return
+	_settle_replay_reward()

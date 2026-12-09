@@ -835,3 +835,17 @@ Native-derived controlled/synthetic-wrap proposals and original reward regressio
 pass; no new frozen c-final/earned observer proof. Replay-specific peer reward
 agreement is next, then session binding/next-episode continuation. No new actual
 reward draw/application, wire, profile, epoch/flight or device/build authority.
+
+
+## Replay reward peer agreement addendum (2026-12-09)
+
+Read the reward peer agreement plan/evidence in docs/network-coop.md,
+network_mini_game_replay_reward_agreement.gd, replay reward protocol and agreement
+test. ORR1/backend explicit preparation captures independent current local sources,
+compares a common outcome and retains one host wrap choice using maintained unbiased
+Crypto selection; guest/non-wrap draw nothing. Bounded verified early offer waits
+for explicit guest preparation; source/send/context/timeout guards and cleanup are
+tested over queued/actual ENet controlled contexts. Copied results/checkpoints stay
+held; no live application/observer/UI proof or equipment/profile mutation. Session
+post-score binding then next-episode continuation are next. No new frontend,
+epoch/flight or device/build authority added.

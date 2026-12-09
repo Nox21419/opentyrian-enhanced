@@ -11997,3 +11997,90 @@ normal profile or device/internet/exported-package handover. New work remains
 uncommitted after pushed 83915ab. Next: replay-specific peer reward agreement with
 one retained host roll/common proposal and independent current local provenance,
 then session post-score binding and source-bound next-episode continuation.
+
+
+### Replay reward peer agreement plan (2026-12-09)
+
+Reward proposal is pushed as 19a2603. Add replay-specific agreement/codec/backend
+APIs reusing maintained original offer/ack/commit and unbiased roll_from_bytes.
+Use ORR1 fixed 96-byte framing distinct from ordinary/restored rewards. Agreement
+binds independent current local reward-context providers, validates role/session/
+epoch/tick/decision one and uses the shared replay prerequisite as wire identity.
+Revalidate exact local provenance before propose/receive/send/result/checkpoint;
+copy held outcome/receipt only after original commit/send boundaries. Poll only
+timers, not files. No peer-local receipt hash may diverge the shared proposal.
+
+Backend explicit preparation retains one owner/choice: host wraps draw Crypto
+entropy once through maintained unbiased selector, non-wrap uses -1 without a
+draw, guest never draws. Invalid/rejected entropy fails without fallback. Repeated
+prepare must not reroll. One validated source-bound early guest offer may wait
+without creating an agreement or drawing entropy; duplicates keep the original
+deadline, explicit guest preparation consumes it. Require matching current source
+before routing. Ignore foreign session/prior epochs; reject malformed/future/
+conflicting/premature traffic. Clean owner/source/early state on stop/reset and
+route fixed-size ORR1 through startup/gameplay. Source loss/send/timeout denies
+outcome export; no live equipment/profile/state application or epoch/flight change.
+
+Test queued and actual ENet backend agreement with independently supplied valid
+local replay contexts, different local receipts/common outcome, slow guest offer,
+all send boundaries, first-roll retention, wrong role/domain/context/source,
+source revocation, timeout, invalid entropy and no-wrap zero draws. Positive live
+providers are controlled contracts; actual application/observer authority remains
+covered by prior refusal tests, not claimed by these handshake fixtures. Preserve
+metadata/cache/source and global RNG, isolate APPDATA/files, run original reward
+and startup regressions plus configured format/lint/resource/diff checks with
+stable source. Next step binds actual session post-score checkpoints and then
+source-bound next-episode preparation. Leave new work uncommitted after 19a2603.
+
+
+### Replay reward peer agreement evidence (2026-12-09)
+
+Replay reward agreement/ORR1 codec/backend APIs now reuse the maintained original
+offer/ack/commit and send boundaries. Each agreement captures an independent
+validated current local replay reward-context provider; wire identity is the common
+shared prerequisite rather than a player-local receipt. Exact local provenance is
+rechecked before propose/receive/send/result/checkpoint. Copied agreement receipts
+retain local source/context plus shared outcome identity and held state.
+
+Explicit backend preparation draws Crypto entropy once only for the host's wrap,
+using maintained unbiased roll_from_bytes; non-wrap uses -1 without entropy and
+the guest never draws. Repeated preparation settles the retained choice without
+rerolling. Invalid/rejected entropy has no fallback. One locally validated early
+guest offer retains exact source/bytes/deadline without an owner or draw; explicit
+guest preparation consumes it. Exact duplicates do not extend the deadline.
+ORR1 routes separately through fixed 96-byte startup/gameplay forwarding. Polling
+only checks timers; stop/reset clears owner/early source/packet/deadline. Source
+loss/send failure/timeouts deny outcome export. No equipment/state application,
+profile write, next-episode preparation or epoch/flight activation is added.
+
+Final build/replay-reward-agreement-final-report/report_1: actual Godot exit zero,
+sixteen cases, no errors/failures/flaky/skips/orphans. Five new queued/actual ENet
+replay cases verify different local receipt contexts/common outcomes, all original
+send boundaries and copied held checkpoints, wrong role/domain/context/premature
+ACK and send refusal, slow guest explicit preparation, duplicate early offer and
+first-roll retention. Host wrap draws once, guest/non-wrap never draw; invalid
+entropy/source revocation/early timeout cannot export a result. Direct routed
+handler checks ignore foreign/prior context, reject a future epoch and preserve
+early deadline/state without guest draw. Global RNG, Game metadata/local pending
+queue and empty live campaign state remain unchanged during agreement. Seven
+maintained original reward cases and four startup cases also pass, including
+ORR1 96-byte forwarding. Ancestor suites are excluded; no inherited repetitions.
+An initial discovery error from a test constant colliding with an ancestor was
+fixed before the clean runs.
+
+Positive replay handshake providers are controlled valid independent contexts
+built from native-derived/synthetic-wrap fixtures with isolated profile evidence;
+they override live context acquisition and do not prove actual application/observer
+ownership or UI/session traversal. Prior production accessor refusal tests retain
+that boundary. Actual ENet is used for backend packet delivery, not a physical
+phone/internet test. APPDATA/profile files are build-isolated and shared metadata/
+cache restored. Six changed/new GDScript files pass configured format/lint/resource
+reference and diff whitespace checks.
+
+No session-owned post-score-to-reward handoff, live equipment application, new
+frontend, Rust/mechanics/timing changes, normal profile, device/internet or exported
+package handover. The approved reward equipment rule and unavailable frozen
+c-final caveat are unchanged. New work remains uncommitted after pushed 19a2603.
+Next: explicit current session post-score receipt binding to this held reward
+agreement, then source-bound next-episode proposal/load progression. Automatic
+campaign/profile scheduling and earned observer integration remain pending.
