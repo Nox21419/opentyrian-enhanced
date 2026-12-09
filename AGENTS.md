@@ -918,3 +918,18 @@ startup regressions pass with controlled replay provenance; actual replay scene/
 fade and phone performance proof remain pending. Stop/source guards and held copied
 receipt add no settings/profile/epoch/load authority. Next attach the approved
 original scene to the current session held plan, then entry/loading.
+
+## Replay original announcement scene/session handoff addendum (2026-12-09)
+
+Read the original announcement handoff plan/evidence in docs/network-coop.md,
+network_mini_game_replay_announcement_owner.gd, its typed scene,
+network_session.gd begin_replay_announcement/replay_session_announcement_checkpoint
+and network_mini_game_replay_announcement_scene_test.gd. Explicit Android handoff
+captures current held plan/source before releasing prior owners; original both-phone
+host-advance view and both actual fades gate a copied held receipt. Four new actual
+ENet/typed-scene cases plus two session binding regressions pass. Prior held plan/
+owner contracts are supplied fixtures, not earned whole-campaign traversal. Source/
+scene/backend/generation, Back/focus/disconnect/factory/stop cleanup are guarded.
+Validation cost and timing still need investigation; production deadlines unchanged.
+Next is source-bound entry/loading, then automatic orchestration/device validation.
+No live settings/profile/equipment, epoch/runner/load authority added.

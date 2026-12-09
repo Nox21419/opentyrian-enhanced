@@ -14,6 +14,12 @@ const EpisodeTransition := preload("res://scripts/network_episode_transition.gd"
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
 const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+const REPLAY_ANNOUNCEMENT_SCENE := "res://scenes/network_mini_game_replay_announcement_owner.tscn"
+const ReplayAnnouncementOwner := preload("res://scripts/network_mini_game_replay_announcement_owner.gd")
+var _replay_announcement_scene: Node
+var _replay_announcement_binding := {}
+var _replay_announcement_checkpoint := {}
+var _replay_announcement_entering := false
 var _replay_next_binding := {}
 var _replay_next_checkpoint := {}
 var _replay_next_observation_queued := false
@@ -294,6 +300,10 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_release_replay_announcement()
+	_replay_announcement_binding.clear()
+	_replay_announcement_checkpoint.clear()
+	_replay_announcement_entering = false
 	_replay_next_binding.clear()
 	_replay_next_checkpoint.clear()
 	_replay_next_observation_queued = false
@@ -481,7 +491,13 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
-	if _replay_shop_entering or _replay_score_entering or _replay_credits_entering:
+	if _replay_shop_entering or _replay_score_entering or _replay_credits_entering or _replay_announcement_entering:
+		return
+	if is_instance_valid(_replay_announcement_scene):
+		if not backend.running():
+			_replay_announcement_failed(
+				"replay_announcement_disconnected", _replay_announcement_scene.get_instance_id(), _progress_generation
+			)
 		return
 	_queue_replay_session_reward()
 	_queue_replay_session_next_episode()
@@ -605,6 +621,10 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if is_instance_valid(_replay_announcement_scene):
+		if current_scene.call() != _replay_announcement_scene or not backend.running():
+			_end_progress("replay_announcement_owner_changed")
 		return
 	if is_instance_valid(_replay_credits_scene):
 		_drive_replay_credits()
@@ -3466,3 +3486,132 @@ func _refresh_replay_session_next_episode(expected_backend: int, owner: int, gen
 		return
 	_replay_next_observation_queued = false
 	_record_replay_session_next_episode()
+
+
+func begin_replay_announcement() -> bool:
+	if (
+		_stopping
+		or platform_name.call() != "Android"
+		or not continuing
+		or not is_instance_valid(backend)
+		or not backend.running()
+	):
+		return false
+	if is_instance_valid(_replay_announcement_scene):
+		return _replay_announcement_owner_current()
+	var checkpoint := replay_session_next_episode_checkpoint()
+	if checkpoint.is_empty():
+		return false
+	var source: Dictionary = backend.replay_announcement_source()
+	if source.is_empty() or source.plan != checkpoint.plan or source.agreement != checkpoint.agreement:
+		return false
+	_replay_announcement_binding = {
+		"backend": backend.get_instance_id(),
+		"generation": _progress_generation + 1,
+		"source": source.duplicate(true),
+		"checkpoint": checkpoint.duplicate(true),
+	}
+	_progress_generation += 1
+	_replay_announcement_entering = true
+	_release_replay_credits()
+	_release_replay_high_scores()
+	_replay_next_binding.clear()
+	_replay_next_checkpoint.clear()
+	_replay_next_observation_queued = false
+	_replay_reward_binding.clear()
+	_replay_reward_checkpoint.clear()
+	_replay_reward_observation_queued = false
+	var scene: Node = scene_change.call(REPLAY_ANNOUNCEMENT_SCENE, _prepare_replay_announcement_owner)
+	_replay_announcement_entering = false
+	if scene == null or scene != _replay_announcement_scene or not _replay_announcement_owner_current():
+		_end_progress("replay_announcement_scene_failed")
+		return false
+	last_player_exit = "replay_announcement_entered"
+	changed.emit()
+	return true
+
+
+func _prepare_replay_announcement_owner(scene: Node) -> bool:
+	if not scene is ReplayAnnouncementOwner or not scene.bind(backend, 1):
+		return false
+	_replay_announcement_scene = scene
+	scene.completed.connect(_replay_announcement_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_replay_announcement_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _replay_announcement_owner_current() -> bool:
+	var binding := _replay_announcement_binding.duplicate(true)
+	if binding.is_empty() or _stopping or _progress_generation != binding.generation:
+		return false
+	if (
+		not is_instance_valid(backend)
+		or not backend.running()
+		or backend.get_instance_id() != binding.backend
+		or not is_instance_valid(_replay_announcement_scene)
+		or current_scene.call() != _replay_announcement_scene
+	):
+		return false
+	return backend.replay_announcement_source() == binding.source
+
+
+func _replay_announcement_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_replay_announcement_scene)
+		or _replay_announcement_scene.get_instance_id() != owner
+		or not _replay_announcement_scene.get("_finished_here")
+		or not _replay_announcement_owner_current()
+	):
+		return
+	if not _replay_announcement_checkpoint.is_empty():
+		return
+	var receipt: Dictionary = backend.replay_announcement_receipt()
+	var source: Dictionary = _replay_announcement_binding.source
+	var descriptor := Gameplay.Announcement.build(source.plan)
+	if (
+		receipt != StoryData.receipt(descriptor, StoryData.final_context(descriptor.script, descriptor.context))
+		or not _replay_announcement_owner_current()
+	):
+		_end_progress("replay_announcement_receipt_missing")
+		return
+	var value := {
+		"domain": "replay_session_announcement",
+		"next_episode": _replay_announcement_binding.checkpoint.digest,
+		"plan": source.plan.duplicate(true),
+		"receipt": receipt.duplicate(true),
+		"held": true
+	}
+	value["digest"] = StoryData.digest(value)
+	_replay_announcement_checkpoint = value
+	last_player_exit = "replay_announcement_agreed"
+	changed.emit()
+
+
+func replay_session_announcement_checkpoint() -> Dictionary:
+	if _replay_announcement_checkpoint.is_empty() or not _replay_announcement_owner_current():
+		return {}
+	var owned := _replay_announcement_checkpoint.duplicate(true)
+	return owned if backend.replay_announcement_receipt() == owned.receipt else {}
+
+
+func _replay_announcement_failed(reason: String, owner: int, generation: int) -> void:
+	_end_replay_announcement.call_deferred(reason, owner, generation, _replay_announcement_binding.get("backend", 0))
+
+
+func _end_replay_announcement(reason: String, owner: int, generation: int, expected_backend: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == expected_backend
+		and is_instance_valid(_replay_announcement_scene)
+		and _replay_announcement_scene.get_instance_id() == owner
+		and current_scene.call() == _replay_announcement_scene
+	):
+		_end_progress(reason)
+
+
+func _release_replay_announcement() -> void:
+	if is_instance_valid(_replay_announcement_scene):
+		_replay_announcement_scene.release()
+	_replay_announcement_scene = null

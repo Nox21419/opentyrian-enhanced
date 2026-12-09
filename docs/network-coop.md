@@ -12469,3 +12469,93 @@ reward draw, profile/settings/equipment application, epoch or native load author
 New work remains uncommitted after pushed fb72eec. Next: attach the approved original
 both-phone host-advance announcement scene to the current session's held plan, with
 both actual final fades and guarded cleanup before entry/loading.
+
+### Replay original announcement scene/session handoff plan (2026-12-09)
+
+Controls are pushed as fd952bb. Reuse the approved original palette-5 announcement
+on both phones, host advance and both final fades; no new frontend direction.
+Create a replay-specific subclass of the maintained original announcement owner
+and typed scene, adapting only its owned backend API methods. Reuse artwork/font/
+palette/input/navigation/fade implementation unchanged. Test original indexed pixels
+and palette against the maintained original view and held-final-fade behavior.
+
+Add explicit Android begin_replay_announcement requiring the current session held
+next-plan checkpoint and exact backend announcement source/plan/agreement. Capture
+full source plus prior session checkpoint and backend ID before releasing prior
+score/credits owner. Advance generation once; enter only the typed new owner, with
+reentrant scene/backend signals suppressed during scene creation. Retire the old
+scene-bound reward/plan observation bindings after capture. The announcement owns
+its new scene/generation; old callbacks must not regain authority. Retry succeeds
+only for that same current scene/source, never enters a second scene. Failed scene
+creation/bind ends progress with guarded cleanup; original score/credits release
+happens only after prerequisite verification.
+
+Completion callback requires current backend/scene/generation, current exact source,
+backend both-finish receipt bound to plan/descriptor and local finished ownership.
+Retain copied sealed session announcement checkpoint; public read revalidates it.
+No entry/loading/automatic transition or settings/reward/profile/epoch mutation.
+Backend changes/disconnect/Back/focus/scene replacement/stop use existing progress
+cleanup and source checks. Per-frame driver checks only liveness/scene identity;
+full native/source validation remains at event/API boundaries. Reset releases typed
+owner and clears binding/checkpoint/entering state, stale completion/failure ignored.
+
+Tests use actual ENet/native-derived controlled plan provenance and original typed
+announcement scene: host/guest input, exact pixels/palette, slow guest, both actual
+fades, copied receipt and no live state/file/seed changes; release/disconnect/source
+change cleanup. Session handoff tests may supply the already separately tested held
+session-plan contract to isolate scene ownership, and must label that limitation.
+Exercise scene factory failure, exact-once handoff, stale callbacks, generation/
+backend/current-scene revocation, stop and final receipt checks. Run existing
+session binding regressions with isolated APPDATA/stable source; format/lint/
+resources/diff and record real evidence/performance limits. Next entry/loading;
+leave all new work uncommitted after single commit fd952bb.
+
+### Replay original announcement scene/session handoff evidence (2026-12-09)
+
+Added network_mini_game_replay_announcement_owner.gd and its typed scene by adapting
+only the maintained original owner's backend API calls. Original palette-5 drawing,
+font, music, navigation/input and fades remain inherited. Explicit Android session
+begin_replay_announcement requires the current held next-plan checkpoint and exact
+backend source/plan/agreement, captures them before releasing score/credits, advances
+generation once and validates the returned typed scene/source. Old scene-bound
+reward/plan observations are retired. Reentrant creation signals are suppressed.
+Completion requires current backend/scene/generation/source, local final fade and
+both-finish backend receipt matching the original descriptor. A sealed copied
+session checkpoint stays held; retries do not enter another scene. Cleanup covers
+factory failure, source loss, Back, focus, disconnect and stop. Frame checks inspect
+liveness/current scene only, with full validation at event/API boundaries.
+
+build/replay-announcement-handoff-report/report_1: actual Godot exit zero, six
+distinct cases, no errors/failures/flaky/skips/orphans, 4m45s. Four new scene/handoff
+cases and two existing held-plan binding regressions; ancestors excluded without
+inherited repetition. Real ENet/native-derived agreed plans and original typed
+announcement scene verify host indexed pixels/RGBA palette and guest indexed pixels
+against maintained original rendering, guest advance refusal, host advance, both
+actual final fades before receipt, copied checkpoint/exact-once retry, unchanged
+profile/score files, retained seed counts and live campaign state. Scene/backend/
+generation revocation, prerequisite refusal before old owner release, source loss,
+stale callbacks, factory failure, deferred focus cleanup, guest Back and remote
+disconnect all pass. Existing session binding regressions retain prerequisite,
+source/receipt ownership and cleanup checks.
+
+Scene tests explicitly supply the already separately tested held session-plan
+contract; the prior owner is a release-tracking fixture. This is not naturally
+earned observer/campaign evidence or one uninterrupted production score/credits/
+plan-to-announcement traversal. Actual original announcement rendering, key events,
+fades, peer control protocol and session scene ownership are exercised. No physical
+phones, OS-delivered touch, internet, responsiveness or exported package proof.
+
+Earlier runs found fixture cleanup of an already freed backend, an immediate
+assertion against deferred focus cleanup, and disabled session frame checks in a
+fixture suppressing normal disconnect signals; tests now reflect those lifetimes.
+One later prerequisite run exceeded inherited waits before scene entry; diagnostic
+rerun passed, and final fixture waits allow 60 seconds while production deadlines
+are unchanged. Tracing removed. Validation remains expensive; investigate live
+responsiveness/timing before automatic orchestration, not a performance acceptance.
+APPDATA is build/replay-announcement-handoff-profile. Three changed/new GDScript
+files pass configured format/lint; four script/scene resource checks and diff
+whitespace pass. No Rust/mechanics/timing/RNG change, new seed/reward draw, profile/
+equipment/settings application or epoch/runner/load authority. Work remains
+uncommitted after pushed fd952bb. Next: source-bound replay entry routing/loading
+from the held announcement receipt, then automatic orchestration and earned-run/
+device/internet validation.
