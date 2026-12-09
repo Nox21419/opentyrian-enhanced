@@ -12743,3 +12743,93 @@ profile/settings/equipment application, new frontend/session transition, epoch/r
 or loader/adoption authority. Validation cost remains pending before automatic
 orchestration. Work remains uncommitted after pushed bcc4729. Next attach approved
 original entry-story view/session handoff, then shop/direct-level loading/adoption.
+
+### Replay original entry-story view/session handoff plan (2026-12-09)
+
+Controls are pushed as 997b293. Reuse the approved original both-phone story view
+with host advance and both final fades. Add replay-specific original entry-story
+owner subclass and typed scene by adapting only maintained backend API hooks; no
+new drawing/fonts/palettes/input behavior. The original entry owner clears/captures
+its starting surface and supplies its background hash to explicit preparation.
+
+Explicit Android begin_replay_entry_story requires the current session announcement
+checkpoint and exact current backend source/announcement. Independently obtain the
+initial supported story-stage route and current story context before releasing its
+prior scene. Capture full provenance, initial context, prior checkpoint and route;
+advance generation once, suppress reentrant creation signals, retire old announcement
+ownership, and admit only the typed new scene with post-creation source/scene guards.
+Retries must keep the same current owner/source and cannot enter twice. No automatic
+route scheduling or shop/level scene yet.
+
+Completion requires the actual local finished flag, current scene/backend/generation/
+source/context, owned both-finish receipt, descriptor matching captured script/source/
+initial context, and current backend held route containing that exact receipt and
+original plan inputs/settings/carry/history. Hold shop/level/blocked destination with
+empty request, preserving blocked-effect rules. Copy/seal session checkpoint and
+revalidate on read. Per-frame driver checks liveness/current-scene identity only;
+full source checks stay at event/API boundaries. Cleanup handles stale callbacks,
+source/context/backend/scene/generation replacement, factory failure, guest Back,
+focus/disconnect and stop, including release during a final fade. No profile/settings/
+equipment application, new seed, epoch, runner, preparation or native load/adoption.
+
+Test actual ENet/ORI1 and original typed story scene using supplied prior-session
+announcement authority and genuine synthetic native-story projection (clearly not
+naturally earned full campaign). Compare original rendering where practical, host/
+guest input, initial background capture and both actual fades, copied exact-once
+held route and no live state/seed changes; direct/blocked/no-story prerequisite
+refusal, source/late callback/factory/Back/focus/disconnect cleanup. Pin/restore
+Capture rng-seed for inherited wall-clock default-score fixtures. Run existing
+entry-story controls/restored-view regressions, isolated APPDATA/stable source and
+format/lint/resource/diff. Next consume held original shop/direct-level destination
+and implement loading/adoption; performance/earned/device validation pending. Leave
+new work uncommitted after single commit 997b293.
+
+### Replay original entry-story view/session handoff evidence (2026-12-09)
+
+Added network_mini_game_replay_entry_story_owner.gd and typed scene by changing only
+maintained original entry-owner backend hooks. Original clearing/background capture,
+fonts/palettes/artwork, host prompt/guest waiting prompt, navigation and fades remain
+inherited. Explicit Android session begin_replay_entry_story verifies the current
+session announcement and backend source/receipt plus supported story-stage route
+before release, captures initial context/provenance/route, advances generation once
+and admits only the typed returned scene. Old announcement ownership is retired;
+reentrant scene construction signals are suppressed. Completion requires actual
+local finished ownership, current backend/scene/generation/source/context, exact
+original descriptor and both-finish receipt, matching backend held route and original
+plan settings/inputs/carry/history. A copied sealed session checkpoint holds the
+shop/level/blocked destination with empty request. Retries do not enter twice.
+Frame checks inspect liveness/scene only; full validation stays at event/API boundaries.
+
+Source-stable final runs both exited Godot zero:
+- build/replay-entry-view-clean-report/report_1: four new cases, no errors/failures/
+  flaky/skips/orphans, 36s. Real ENet/ORI1, genuine synthetic native entry projection
+  and typed original entry scene verify serialized host indexed pixels and RGBA
+  palette against the original renderer, captured common background, guest advance
+  refusal/host input, both actual fades before held receipt, copied exact-once
+  destination, retained seed counts/no live campaign application, generation/scene/
+  context revocation, missing/no-story/blocked prerequisite refusal, stale callbacks,
+  source loss, factory failure and focus during final fade/guest Back/disconnect.
+- build/replay-entry-view-regression-report/report_1: five existing replay controls
+  and seven restored entry/view-owner cases pass cleanly, 45s. Sixteen distinct
+  final cases total; ancestors excluded in separate invocations, no inherited repeats.
+
+Initial pixel fixture incorrectly compared the shared in-process VGA surface after
+both views rendered different prompts. It now compares the host serially before
+starting the guest; concurrent peers test ownership/fades, not surface isolation.
+A boundary fixture also aliased its saved announcement dictionary while mutating
+negative inputs; restoring deep copies fixed the test without weakening guards.
+Inherited Capture rng-seed pin/restore keeps wall-clock default-score fixtures stable.
+These earlier failed runs are not final passing evidence.
+
+Positive prior-session announcement/owner authority is supplied by fixtures, not
+naturally earned whole-campaign or uninterrupted announcement-to-entry traversal.
+Native story outputs are synthetic; actual original renderer, key events, fade and
+peer/session ownership are exercised. No OS-delivered Android touch, physical-phone,
+internet, responsiveness/performance or exported-package handover proof. APPDATA
+profiles are build/replay-entry-view-profile and build/replay-entry-view-regression-
+profile. All three changed/new GDScript files pass configured format/lint; four
+script/scene resource-reference checks and diff whitespace pass. No Rust/mechanics/
+timing/RNG change, extra seed, profile/settings/equipment application, automatic
+route scheduling, epoch/runner/preparation/load/adoption authority. Work remains
+uncommitted after pushed 997b293. Next consume held original shop/direct-level
+routing and loading/adoption, then automatic/earned/device validation.

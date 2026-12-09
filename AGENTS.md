@@ -962,3 +962,19 @@ rng-seed: wall-clock default high-score tables can otherwise differ between peer
 Timer-only polling, source/context/send/timeout/packet/stop guards add no frontend,
 settings/profile/epoch/runner/load authority. Next original entry-story view/session
 handoff, then shop/direct-level loading/adoption; device/performance proof pending.
+
+## Replay original entry-story view/session handoff addendum (2026-12-09)
+
+Read the original entry-story handoff plan/evidence in docs/network-coop.md,
+network_mini_game_replay_entry_story_owner.gd/typed scene, network_session.gd
+begin_replay_entry_story/replay_session_entry_story_checkpoint and
+network_mini_game_replay_entry_story_scene_test.gd. Explicit Android handoff captures
+current announcement/source/context before release; inherited original both-phone
+host-advance story and both actual fades gate copied held destination. Four new
+actual ENet/typed-scene cases and twelve control/restored regressions pass. Prior
+announcement authority and synthetic native scripts are fixtures; host pixel
+comparison is serialized because in-process VGA is shared, not phone-isolation proof.
+Source/context/scene/backend/generation, stale callback/factory/Back/focus/disconnect/
+stop guards add no settings/profile/epoch/runner/load authority. Next held original
+shop/direct-level routing/loading/adoption; automatic/earned/device/performance
+validation remains pending.
