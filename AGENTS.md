@@ -947,3 +947,18 @@ pass (19 executions due four inherited repeats), with controlled provenance/forc
 script fixtures explicitly limited. No live scene/settings/profile/epoch/runner/load
 authority. Next owned entry story/shop/direct-level consumption and loading/adoption;
 performance, earned campaign and device/internet validation still pending.
+
+## Owned replay entry-story control addendum (2026-12-09)
+
+Read the entry-story control plan/evidence in docs/network-coop.md,
+network_mini_game_replay_entry_story_connection.gd, ORI1 protocol and
+network_mini_game_replay_entry_story_test.gd. Explicit backend preparation freezes
+full current source/announcement/context/background; maintained original page
+agreement and both-finish receipt advance only a held destination. Bounded early
+first READY waits for explicit captured-background validation. Five new controlled
+native/ENet cases plus eleven restored/startup regressions pass, without a live
+replay entry view or earned traversal claim. These fixtures must pin/restore Capture
+rng-seed: wall-clock default high-score tables can otherwise differ between peers.
+Timer-only polling, source/context/send/timeout/packet/stop guards add no frontend,
+settings/profile/epoch/runner/load authority. Next original entry-story view/session
+handoff, then shop/direct-level loading/adoption; device/performance proof pending.

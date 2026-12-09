@@ -132,6 +132,11 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayEntryStory := preload("res://scripts/network_mini_game_replay_entry_story_connection.gd")
+const ReplayEntryStoryWire := preload("res://scripts/network_mini_game_replay_entry_story_protocol.gd")
+var _replay_entry_story: RefCounted
+var _replay_entry_binding := {}
+var _replay_entry_early := {}
 const ReplayAnnouncement := preload("res://scripts/network_mini_game_replay_announcement_connection.gd")
 const ReplayAnnouncementWire := preload("res://scripts/network_mini_game_replay_announcement_protocol.gd")
 var _replay_announcement: RefCounted
@@ -692,6 +697,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_reward()
 	_poll_replay_next_episode()
 	_poll_replay_announcement()
+	_poll_replay_entry_story()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2749,6 +2755,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayEntryStoryWire.MAGIC.to_utf8_buffer():
+		_receive_replay_entry_story(packet)
+		return
 	if packet.slice(0, 4) == ReplayAnnouncementWire.MAGIC.to_utf8_buffer():
 		_receive_replay_announcement(packet)
 		return
@@ -3233,6 +3242,9 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_entry_story = null
+	_replay_entry_binding.clear()
+	_replay_entry_early.clear()
 	_replay_announcement = null
 	_replay_announcement_early = PackedByteArray()
 	_replay_announcement_source.clear()
@@ -7710,15 +7722,169 @@ func _receive_replay_announcement(packet: PackedByteArray) -> void:
 
 ## Read-only initial entry preview; no supplied story receipt or loader authority.
 func replay_episode_entry_preview(context: Dictionary = {}, background := "") -> Dictionary:
-	var ReplayEntry := preload("res://scripts/network_mini_game_replay_episode_entry.gd")
 	var source := replay_announcement_source()
 	var announcement := replay_announcement_receipt()
 	if source.is_empty() or announcement.is_empty():
 		return {}
-	var builder := ReplayEntry.new()
+	var builder: RefCounted = _replay_entry_builder()
+	if not builder is ReplayEntryStory.Entry:
+		return {}
 	var route: Dictionary = builder.derive(source, announcement, {}, context, background)
 	return (
 		route
 		if running() and replay_announcement_source() == source and replay_announcement_receipt() == announcement
 		else {}
 	)
+
+
+func _replay_entry_prerequisite() -> Dictionary:
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	return (
+		{"source": source, "announcement": announcement}
+		if not source.is_empty() and not announcement.is_empty()
+		else {}
+	)
+
+
+func _replay_entry_story_source() -> Dictionary:
+	if not running() or _replay_entry_binding.is_empty():
+		return {}
+	var value := _replay_entry_prerequisite()
+	if value.is_empty():
+		return {}
+	value["context"] = _replay_entry_binding.context.duplicate()
+	value["background"] = _replay_entry_binding.background
+	return value
+
+
+func _replay_entry_builder() -> RefCounted:
+	return ReplayEntryStory.Entry.new()
+
+
+func replay_episode_entry() -> Dictionary:
+	if not running():
+		return {}
+	return _replay_entry_story.entry() if _replay_entry_story != null else replay_episode_entry_preview(story_context())
+
+
+func prepare_replay_entry_story(background: String) -> bool:
+	if not running() or not Config.hex_string(background, 64):
+		return false
+	if _replay_entry_story != null:
+		if background != _replay_entry_binding.background:
+			return _fail("changed_replay_entry_story_background")
+		return _settle_replay_entry_story()
+	var value := _replay_entry_prerequisite()
+	if value.is_empty():
+		return false
+	value["context"] = story_context()
+	if not _replay_entry_early.is_empty() and _replay_entry_early.source != value:
+		return _fail("replay_entry_story_early_source_changed")
+	value["background"] = background
+	_replay_entry_binding = value.duplicate(true)
+	var owner := ReplayEntryStory.new()
+	if not owner.begin_replay(_replay_entry_story_source, _replay_entry_builder()):
+		return _fail(owner.error)
+	_replay_entry_story = owner
+	if not _replay_entry_early.is_empty():
+		var early := _replay_entry_early.duplicate(true)
+		_replay_entry_early.clear()
+		if Time.get_ticks_msec() >= early.deadline or not owner.receive(early.packet):
+			return _fail("replay_entry_story_early_invalid")
+	return _settle_replay_entry_story()
+
+
+func replay_entry_story_for_view() -> Dictionary:
+	return _replay_entry_story.descriptor() if running() and _replay_entry_story != null else {}
+
+
+func replay_entry_story_committed_page() -> int:
+	return _replay_entry_story.pages.committed_page() if running() and _replay_entry_story != null else 0
+
+
+func replay_entry_story_complete() -> bool:
+	return running() and _replay_entry_story != null and _replay_entry_story.complete()
+
+
+func replay_entry_story_receipt() -> Dictionary:
+	return _replay_entry_story.receipt() if replay_entry_story_complete() else {}
+
+
+func replay_entry_story_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not running() or _replay_entry_story == null:
+		return false
+	var owner: RefCounted = _replay_entry_story
+	var accepted := false
+	match action:
+		"ready":
+			accepted = owner.ready(page, digest)
+		"advance":
+			accepted = owner.advance(page, digest)
+		"finish":
+			accepted = owner.finish(context)
+	if not owner.error.is_empty():
+		return _fail(owner.error)
+	return _settle_replay_entry_story() if accepted else false
+
+
+func _settle_replay_entry_story() -> bool:
+	if not running() or _replay_entry_story == null:
+		return false
+	var owner: RefCounted = _replay_entry_story
+	if not owner.settle(_connection.transport):
+		return _fail(owner.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_entry_story() -> void:
+	if not running():
+		return
+	if not _replay_entry_early.is_empty() and Time.get_ticks_msec() >= _replay_entry_early.deadline:
+		_fail("replay_entry_story_early_timeout")
+	elif _replay_entry_story != null and not _replay_entry_story.poll():
+		_fail(_replay_entry_story.error)
+
+
+func _receive_replay_entry_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEntryStoryWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_entry_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var value := _replay_entry_prerequisite()
+	if (
+		value.is_empty()
+		or message.epoch != value.source.agreement.context.epoch
+		or message.tick != value.source.agreement.context.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("replay_entry_story_context_mismatch")
+		return
+	if _replay_entry_story == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("replay_entry_story_before_preparation")
+			return
+		value["context"] = story_context()
+		if not _replay_entry_early.is_empty():
+			if _replay_entry_early.packet != packet or _replay_entry_early.source != value:
+				_fail("conflicting_early_replay_entry_story")
+			return
+		var route: Dictionary = _replay_entry_builder().derive(value.source, value.announcement, {}, value.context)
+		if route.get("stage") != "story":
+			_fail("replay_entry_story_route_missing")
+			return
+		_replay_entry_early = {
+			"packet": packet.duplicate(),
+			"source": value.duplicate(true),
+			"deadline": Time.get_ticks_msec() + StoryPages.RENDER_TIMEOUT_MS
+		}
+		return
+	var owner: RefCounted = _replay_entry_story
+	if not owner.receive(packet):
+		_fail(owner.error)
+		return
+	_settle_replay_entry_story()

@@ -12645,3 +12645,101 @@ needs measurement before automatic scheduling. Work remains uncommitted after
 pushed c59eeab. Next owned replay entry-story flow, original shop/direct-level route
 consumption and loading/adoption; automatic orchestration/earned/device validation
 remain pending.
+
+### Owned replay entry-story control plan (2026-12-09)
+
+Entry ledger is pushed as bcc4729. Add a source-bound adapter over the maintained
+entry-story page agreement and distinct ORI1 exact 72-byte controls. Explicit backend
+prepare captures current full replay plan/reward/next agreement source, completed
+announcement receipt, current original story context and caller-captured background.
+Require a supported story-stage ledger and a valid background hash. Bind the exact
+local source tuple; independently derive the descriptor through the replay ledger.
+Freeze context/background through all pages, retries and receipt checks. Revalidate
+source before/after derivation and at action/receive/send/result boundaries. Reuse
+host advance, both-ready per-page agreement and both-finish receipt/send boundaries.
+No frame polling of native projections/hashes: timer polling only.
+
+One bounded first-page READY may arrive before explicit preparation. Validate wire,
+role/session/epoch/tick/decision, current announcement and supported local story route;
+retain full source/announcement/initial context and original deadline. Background
+and page digest cannot be verified before local capture: defer that check until
+explicit prepare rather than claim early render proof. Reject conflicting early
+traffic, source/context change, timeout and premature controls. Exact duplicate does
+not extend deadline. Prepare consumes only after current independent captured
+background/descriptor matches the peer page hash. No remote-triggered preparation.
+
+Expose initial/owned entry route, explicit story prepare, descriptor/action/
+committed/complete/receipt APIs. Only the owned both-finish story receipt may advance
+the backend ledger to shop/direct-level, with loader request still empty. Reset/stop
+clears owner, frozen binding and early state. Route ORI1 separately through startup/
+gameplay and preserve all restored protocols. No new frontend/scene/session route,
+profile/settings/equipment mutation, seed choice, epoch, runner or loader/adoption.
+
+Test queued and actual ENet source-bound synthetic native story scripts (clearly
+not shipped traversal): per-page ready/host advance, frozen context/background,
+send boundaries/both finish, copied receipt/held destination, source loss and wrong
+receipt/domain/role/context/background; explicit slow guest/duplicate deadline,
+early source/timeout/premature controls and cleanup. Use genuine replay projector
+with controlled campaign oracle; completed announcement contract may be supplied
+for this layer, with actual prior protocol coverage recorded separately. Run existing
+restored entry-story/startup regressions, isolated APPDATA/stable source and format/
+lint/resources/diff. Next attach approved original entry-story view/session handoff,
+then original shop/direct-level routing and loading/adoption. Document real evidence
+and performance/earned/device limits; leave changes uncommitted after bcc4729.
+
+Entry-story validation investigation: the inherited _pure_completion fixture calls
+Bank.default_high_scores separately for peer evidence. That default uses current
+Unix seconds XOR process ID unless Capture's rng-seed option is set; crossing a
+second boundary creates different score tables/shared reward digests. This explains
+prerequisite failures before the new story protocol. Pin only the new test suite's
+Capture rng-seed to zero before fixture creation and restore its complete options
+after each case. Production default score generation/RNG remain unchanged. Retain
+single verified synthetic prerequisite per negative-packet loop and fresh peers.
+
+### Owned replay entry-story control evidence (2026-12-09)
+
+Implemented network_mini_game_replay_entry_story_connection.gd, distinct ORI1
+72-byte protocol and explicit gameplay prepare/action/descriptor/committed/complete/
+receipt/entry APIs. The initial preview now uses the same genuine replay entry
+builder as owned preparation. Frozen current source/announcement/context/background
+independently derive the original descriptor. Actions/receive/send/receipt/route
+boundaries revalidate it; poll checks timers without native/hash work. Only the
+owned both-finish receipt advances the held ledger; requests remain empty. Local
+finish must match the descriptor's exact final context. One bounded early first-page
+READY retains current provenance/context without remote preparation, deferring
+background/page-hash proof to explicit local capture. Duplicate keeps deadline;
+source/context/background conflicts, timeout, future/premature controls and malformed
+traffic fail closed. Stop clears owner/binding/early state.
+
+build/replay-entry-story-deterministic-report/report_1: actual Godot exit zero,
+16 distinct cases, no errors/failures/flaky/skips/orphans, 1m11s. Five new controlled
+queued/native-oracle/actual ENet cases plus seven restored entry-story and four
+startup regressions. All ancestors excluded without inherited repeats. New cases
+cover common descriptor with independent local receipts, per-page ready/host-only
+advance, exact finish context and send/both-finish boundaries, copied receipt/held
+shop with empty request, native/source loss, wrong domain/role/size, failed sends,
+timer-only polling, explicit slow guest/duplicate deadline, frozen inputs despite
+later global context change, background hash mismatch/retry, early timeout/context
+change/conflict, ignored foreign/prior context, refused future/premature controls,
+no extra seed draw/live campaign application and stop cleanup. ORI1 exact-size
+startup forwarding and maintained restored view/fade ownership regressions pass.
+
+Earlier discovery rejected a nonconstant test String.repeat expression; fixed to a
+literal. An intermediate 15-case run passed before preview alignment/additional
+packet cases. Later prerequisite failures were traced to wall-clock default score
+tables in the inherited fixture: separately generated peer tables could cross a
+Unix-second boundary and disagree before story preparation. New suite pins Capture
+rng-seed only during each test and restores all options afterward; production
+high-score randomness is unchanged. Negative packet cases reuse one verified
+synthetic prerequisite with fresh ENet peers. Final report supersedes earlier runs.
+
+Positive application/observer/reward/announcement authority is controlled; synthetic
+native entry scripts are not shipped campaign traversal. Actual native projection
+and ENet are exercised, not a replay-specific rendered entry view, naturally earned
+whole campaign, phone/internet/performance or exported package handover. APPDATA is
+build/replay-entry-story-profile. All six changed/new GDScript files pass configured
+format/lint/resource checks and diff whitespace. No Rust/mechanics/timing change,
+profile/settings/equipment application, new frontend/session transition, epoch/runner
+or loader/adoption authority. Validation cost remains pending before automatic
+orchestration. Work remains uncommitted after pushed bcc4729. Next attach approved
+original entry-story view/session handoff, then shop/direct-level loading/adoption.
