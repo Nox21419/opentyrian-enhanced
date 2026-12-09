@@ -820,3 +820,18 @@ stop cleanup pass over actual ENet with controlled score/wrap provenance. Previo
 score session regressions pass; no naturally earned observer or per-phone proof.
 Replay reward/next-episode continuation is next. No automatic scheduling, new
 reward effect, epoch/flight or device/exported-package authority added.
+
+
+## Replay reward provenance/proposal addendum (2026-12-09)
+
+Read the reward audit/plan/evidence in docs/network-coop.md,
+network_mini_game_replay_reward.gd and network_mini_game_replay_reward_test.gd.
+Detached reward context validates replay application/state plus current score/
+profile/credits lineage; a shared prerequisite separates common proposal identity
+from local peer receipts. Supplied-roll outcomes reuse the approved maintained
+original equipment rule without entropy draws or live application. Read-only
+backend replay_reward_context refuses missing actual application/installed state.
+Native-derived controlled/synthetic-wrap proposals and original reward regressions
+pass; no new frozen c-final/earned observer proof. Replay-specific peer reward
+agreement is next, then session binding/next-episode continuation. No new actual
+reward draw/application, wire, profile, epoch/flight or device/build authority.

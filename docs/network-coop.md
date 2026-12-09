@@ -11908,3 +11908,92 @@ source-bound replay reward/next-episode continuation from the held post-score
 checkpoint, reusing the maintained approved original reward rules after source/
 parity audit. Automatic campaign/comparison/profile scheduling and naturally
 earned observer integration remain pending.
+
+
+### Replay reward provenance/proposal plan and rule audit (2026-12-09)
+
+Session post-score ownership is pushed as 83915ab. Maintained
+network_episode_reward.equipment_outcome remains the approved rule: explicit wrap
+roll 0..5, win only on zero; P1 first five equipment bytes [2,23,1,24,1], P2 rear
+weapon byte 24 only. P1 rear power is co-op lives and becomes one; P2 powers/lives,
+other equipment, cash and carry remain unchanged. Prior express approval covered
+this original adaptation, including unavailable frozen c-final equivalence. This
+step reuses that exact pure function and adds no entropy draw or live mechanics
+application; no new reference-parity claim is made.
+
+Implement a detached replay reward context requiring a valid full replay campaign
+application/state, current replay high-score input tuple/completion and required
+credits receipt. Validate ReplayPostScores.build and plan/application/state linkage,
+then reuse maintained RestoredReward.context with the canonical original post-score
+route. Retain full local evidence separately, but derive a shared prerequisite
+from common ending/application/effect/stage/credits identities. Player-local profile
+and score receipt hashes must not diverge the shared reward proposal across peers.
+Build an immutable replay-domain outcome for a supplied roll using maintained
+RestoredReward.build/equipment_outcome and explicit replay shared prerequisite/
+application/effect/original-campaign lineage. Validate by exact recomputation.
+
+Add only a read-only backend context accessor: actual current campaign application,
+installed state, score/input/credits receipts and running/source identity must all
+remain valid. Structural dictionaries alone grant no live authority. No agreement
+wire, random draw, profile write, saved-state mutation, reward application, scene,
+next-episode load or epoch/flight change. Next steps add peer comparison and bind
+actual session post-score receipts before any future application.
+
+Test native-derived controlled no-wrap/resealed wrap sources, all six outcomes,
+original byte equivalence, full-width signed cash/carry preservation, independent
+peer-local receipts yielding identical shared outcomes, source/copy/receipt/application
+rejections and unchanged global RNG. Test the actual backend refuses when current
+replay application/installed state is missing; keep positive ownership caveats
+explicit. Run maintained original reward regressions, isolated native profile files
+and APPDATA, configured format/lint/resource/diff checks with source stable. Leave
+new work uncommitted after the single authorized commit 83915ab.
+
+
+### Replay reward provenance/proposal evidence (2026-12-09)
+
+network_mini_game_replay_reward.gd now requires full valid replay application/
+installed campaign values, validated replay high-score inputs/completion and
+accounted credits. It derives the canonical original post-score context through
+maintained RestoredReward.context while retaining full local replay evidence.
+A separate shared prerequisite excludes player-local profile/score receipt hashes
+but binds common ending/application/effect/original-campaign/stage/credits lineage.
+Replay-domain immutable outcomes reuse maintained RestoredReward.build and exact
+approved equipment_outcome for a supplied roll. No RNG/entropy is drawn, saved
+state is not changed and no agreement/application/load authority is granted.
+
+The read-only backend replay_reward_context accessor requires current actual
+replay campaign application and matching installed state, live profile/input/
+score/credits receipts and retained application/state identity. Missing application
+cannot be bypassed by an already completed score route. Pure seals alone do not
+supply that ownership. Peer reward comparison will consume the common prerequisite;
+local context remains distinct for each peer's verified profile/score evidence.
+
+build/replay-reward-report/report_1: actual Godot exit zero, eleven cases, no errors/
+failures/flaky/skips/orphans. Four new replay cases verify all supplied wrap rolls
+and no-wrap sentinel against maintained original outcomes, exact approved winning
+bytes including P1 rear-power/lives one and unchanged P2 powers/lives, full-width
+signed cash/carry preservation, source/copy isolation and unchanged global RNG.
+Different player-local profile hashes/score receipts yield distinct local context
+hashes but identical shared prerequisites and all six outcomes. Rehashed wrong
+application/state/completion/credits/source/outcome proposals are rejected. An
+actual ENet/profile-backed completed score fixture still cannot export a reward
+context without owned actual replay application/installed state, and its files
+stay unchanged. Seven existing original reward tests also pass, covering original
+roll/equipment, unbiased entropy handling, retained-choice/send agreement, actual
+ENet, timeout/conflicts/stale traffic and equipment/life-byte boundaries. Ancestors
+are excluded; eleven distinct cases, no inherited repetition.
+
+Positive replay contexts are native-derived controlled application/ending fixtures;
+wrap provenance is synthetic and positive live backend ownership/earned observer
+integration is not claimed. Frozen c-final remains unavailable as recorded in the
+prior approved audit; these tests establish maintained-rule reuse, not new frozen
+C parity. APPDATA/profile files are build-isolated and shared metadata/score/cache
+state restored. All three changed/new GDScript files pass configured format/lint,
+resource reference and diff whitespace checks.
+
+No actual replay draw, wire/peer reward agreement, live reward/state/profile
+application, next-episode load, UI change, new epoch/flight, Rust/mechanics/timing,
+normal profile or device/internet/exported-package handover. New work remains
+uncommitted after pushed 83915ab. Next: replay-specific peer reward agreement with
+one retained host roll/common proposal and independent current local provenance,
+then session post-score binding and source-bound next-episode continuation.

@@ -7271,3 +7271,21 @@ func _receive_replay_credits(packet: PackedByteArray) -> void:
 		_fail("replay_credits_source_changed" if _replay_credits.error.is_empty() else _replay_credits.error)
 		return
 	_settle_replay_credits()
+
+
+## Read-only replay reward source; no draw, agreement, mutation or load permission.
+func replay_reward_context() -> Dictionary:
+	var application := restored_replay_campaign_application()
+	if application.is_empty() or _mini_campaign_state != application.state:
+		return {}
+	var inputs := replay_high_score_inputs()
+	var completion := replay_high_score_checkpoint()
+	var route := replay_post_score_route()
+	if inputs.is_empty() or completion.is_empty() or route.is_empty():
+		return {}
+	var credits := replay_credits_receipt() if route.credits_required else {}
+	var ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+	var source := ReplayReward.context(application, inputs, completion, credits)
+	return (
+		source if running() and _replay_application == application and _mini_campaign_state == application.state else {}
+	)
