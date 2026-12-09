@@ -11824,3 +11824,87 @@ internet/exported-package handover. New work remains uncommitted after pushed
 0fb6032. Next: explicit guarded session score-to-credits/no-credits handoff using
 the retained score scene checkpoint, then a held post-score receipt after both
 credits fades. Reward/next-episode and automatic campaign scheduling remain later.
+
+
+### Replay session score-to-credits/no-credits plan (2026-12-09)
+
+Original replay credits scene is pushed as 3f459b1. Add explicit Android session
+begin_replay_post_scores requiring its exact current score scene/backend/source,
+retained entry tuple and scene-owned score completion matching backend agreement.
+Capture the current source-bound backend route. For no-credits endings, retain
+the existing original score scene and publish a held no-credits post-score checkpoint
+without creating a credits owner/scene. For credits endings, increment generation,
+release the score view, initialize the typed original replay credits scene and
+retain the score entry/checkpoint as its prerequisite. Existing black frame and
+approved original host-skip/both-phone scrolling presentation stay unchanged.
+
+Give replay credits priority in process/backend-change handling. Guard callbacks,
+deferred failures and receipt getters with exact scene/backend/source/generation.
+Credits completion must include the scene-owned actual final-fade checkpoint and
+current matching backend receipt/route. Copied held post-score output binds route,
+score receipt and credits scene receipt (empty only when not required). Explicit
+entry/retry must be exactly-once/idempotent; source/scene/backend replacement,
+Back/disconnect and stop revoke/clear authority. Preserve cheap existing route
+hints in frame polling; full input/file receipt checks remain at explicit boundaries.
+Prevent backward ending/score re-entry after post-score routing. No automatic
+entry, reward application, next episode, new epoch or resumed flight yet.
+
+Test actual ENet/typed scene session routing for both branches, publication/score
+receipt prerequisite, slow guest, held final fade, exact-once entry, copied held
+output, stale callbacks and scene creation failure. Bootstrap the already completed
+score protocol using controlled source contracts and actual typed score owner;
+do not claim full UI score entry/earned observer traversal. Credits tests use
+original renderer/fades with only a guest hold. Include Back/disconnect cleanup
+and retained no-credits scene/source revocation. Use isolated APPDATA/native and
+score files, restore shared state, stable source, configured format/lint/resource/
+diff checks and existing credits/score session regressions where appropriate.
+Leave new work uncommitted after the single authorized commit 3f459b1.
+
+
+### Replay session score-to-credits/no-credits evidence (2026-12-09)
+
+Explicit Android begin_replay_post_scores now consumes the current scene-owned
+score checkpoint and current replay route. A no-credits route retains the exact
+original score scene and creates no credits owner/view. A credits route increments
+generation, releases that score owner and initializes the typed original replay
+credits scene, retaining source/score prerequisites. Repeated entry is idempotent
+only for the exact current route/scene. Backward score/ending entry is blocked after
+routing. Credits has process/backend-change priority and uses existing cheap
+route hints for frame scheduling, with full receipt validation at explicit boundaries.
+
+replay_session_post_score_checkpoint binds copied route/high-score/credits-scene
+receipts and held state. Credits output requires the scene's actual local fade
+checkpoint and matching current backend finish receipt; no-credits output requires
+the still-current retained score owner and empty credits evidence. Scene/backend/
+source/generation guards cover completion and deferred failure; stop clears all
+post-score state. Old score completion callbacks cannot overwrite the new held
+status. No automatic entry, reward/next-episode effect, new epoch or flight resumes.
+
+Validation passed with both actual Godot exits zero and no errors/failures/flaky/
+skips/orphans: build/replay-credits-session-report/report_1 has four new cases;
+build/replay-credits-session-regression-report/report_1 has three existing score
+session cases. Ancestor suites are excluded; seven distinct cases, no inherited
+repetition. New cases use actual ENet, typed score and credits scenes, held guest
+final fade and isolated native/score files. They verify score prerequisite and
+Android gate, no-credits exact scene retention/no credits owner, delayed guest
+entry, both-fade completion, exact-once/retry/copy behavior, process priority,
+stale generation/backend/replaced-scene callbacks, scene creation failure and
+Back/disconnect cleanup. Existing tests preserve prior ending/publication-to-score
+entry, failure, copied receipts and Back behavior.
+
+The test bootstraps controlled already-completed score protocol, then instantiates
+its actual typed score owner; it does not replay full UI name entry or naturally
+earned campaign observation in the new session case. Positive wrap provenance is
+synthetic over real isolated profile/score evidence. Original renderer/input/fades
+remain unchanged; the guest test only holds its final fade before calling the
+original fade. Same-process VGA is not independent phone visual proof. APPDATA/
+files are build-isolated, shared score/metadata restored and queued teardown allowed
+two frames. Both changed/new GDScript files pass configured format/lint/resource
+reference and diff whitespace checks.
+
+No renderer/layout, mechanics/RNG/timing/Rust, normal profile, device/internet or
+exported-package handover. New work stays uncommitted after pushed 3f459b1. Next:
+source-bound replay reward/next-episode continuation from the held post-score
+checkpoint, reusing the maintained approved original reward rules after source/
+parity audit. Automatic campaign/comparison/profile scheduling and naturally
+earned observer integration remain pending.

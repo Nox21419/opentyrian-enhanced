@@ -14,6 +14,11 @@ const EpisodeTransition := preload("res://scripts/network_episode_transition.gd"
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const REPLAY_ENDING_SCENE := "res://scenes/network_mini_game_replay_ending_owner.tscn"
 const REPLAY_HIGH_SCORE_SCENE := "res://scenes/network_mini_game_replay_high_score_owner.tscn"
+const REPLAY_CREDITS_SCENE := "res://scenes/network_mini_game_replay_credits_owner.tscn"
+var _replay_credits_scene: Node
+var _replay_post_route := {}
+var _replay_post_checkpoint := {}
+var _replay_credits_entering := false
 var _replay_high_score_scene: Node
 var _replay_score_entry := {}
 var _replay_score_backend := 0
@@ -281,6 +286,10 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_release_replay_credits()
+	_replay_post_route.clear()
+	_replay_post_checkpoint.clear()
+	_replay_credits_entering = false
 	_release_replay_high_scores()
 	_replay_score_entry.clear()
 	_replay_score_checkpoint.clear()
@@ -458,11 +467,17 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
-	if _replay_shop_entering or _replay_score_entering:
+	if _replay_shop_entering or _replay_score_entering or _replay_credits_entering:
 		return
 	if _restored_player_loading:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
+		return
+	if is_instance_valid(_replay_credits_scene):
+		if not backend.running():
+			_replay_credits_failed(
+				"replay_credits_disconnected", _replay_credits_scene.get_instance_id(), _progress_generation
+			)
 		return
 	if is_instance_valid(_replay_high_score_scene):
 		if not backend.running():
@@ -574,6 +589,9 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if is_instance_valid(_replay_credits_scene):
+		_drive_replay_credits()
 		return
 	if is_instance_valid(_replay_high_score_scene):
 		_drive_replay_high_scores()
@@ -1720,7 +1738,7 @@ func _open_replay_ending(expected_backend: int, generation: int, choice: String)
 
 
 func begin_restored_replay_ending() -> bool:
-	if is_instance_valid(_replay_high_score_scene):
+	if is_instance_valid(_replay_high_score_scene) or not _replay_post_route.is_empty():
 		return false
 	if platform_name.call() != "Android" or _stopping or not is_instance_valid(backend) or not backend.running():
 		return false
@@ -2905,6 +2923,8 @@ func _drive_restored_player_load() -> void:
 
 
 func begin_replay_high_scores() -> bool:
+	if not _replay_post_route.is_empty():
+		return false
 	if _stopping or platform_name.call() != "Android" or not is_instance_valid(backend) or not backend.running():
 		return false
 	if is_instance_valid(_replay_high_score_scene):
@@ -2964,6 +2984,8 @@ func _replay_score_owner_current() -> bool:
 
 
 func _replay_high_scores_finished(owner: int, generation: int) -> void:
+	if not _replay_post_route.is_empty():
+		return
 	if (
 		generation != _progress_generation
 		or not _replay_score_owner_current()
@@ -3021,3 +3043,143 @@ func _release_replay_high_scores() -> void:
 	if is_instance_valid(_replay_high_score_scene):
 		_replay_high_score_scene.release()
 	_replay_high_score_scene = null
+
+
+func begin_replay_post_scores() -> bool:
+	if _stopping or platform_name.call() != "Android" or not is_instance_valid(backend) or not backend.running():
+		return false
+	if not _replay_post_route.is_empty():
+		return _replay_post_owner_current()
+	if replay_session_high_score_checkpoint().is_empty():
+		return false
+	var route: Dictionary = backend.replay_post_score_route()
+	if (
+		route.is_empty()
+		or route.ending != _replay_ending_source
+		or route.high_score_checkpoint != _replay_score_checkpoint.digest
+	):
+		return false
+	_replay_post_route = route.duplicate(true)
+	_replay_post_checkpoint.clear()
+	if not route.credits_required:
+		_hold_replay_post_scores({})
+		return true
+	_progress_generation += 1
+	_progress = Progress.RESTORED_CREDITS
+	_replay_credits_entering = true
+	_release_replay_high_scores()
+	var scene: Node = scene_change.call(REPLAY_CREDITS_SCENE, _prepare_replay_credits_owner)
+	_replay_credits_entering = false
+	if scene == null:
+		_release_replay_credits()
+		_end_progress("replay_credits_scene_failed")
+		return false
+	last_player_exit = "replay_credits_entered"
+	changed.emit()
+	return true
+
+
+func _replay_post_source_current() -> bool:
+	return (
+		not _replay_post_route.is_empty()
+		and _replay_score_source_current()
+		and backend.replay_high_score_checkpoint() == _replay_score_checkpoint
+		and backend.replay_post_score_route() == _replay_post_route
+	)
+
+
+func _replay_post_owner_current() -> bool:
+	if not _replay_post_source_current():
+		return false
+	if _replay_post_route.credits_required:
+		return is_instance_valid(_replay_credits_scene) and current_scene.call() == _replay_credits_scene
+	return _replay_score_owner_current() and not _replay_post_checkpoint.is_empty()
+
+
+func _prepare_replay_credits_owner(scene: Node) -> bool:
+	if not _replay_post_source_current() or not scene.bind(backend, 1):
+		return false
+	_replay_credits_scene = scene
+	scene.completed.connect(_replay_credits_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_replay_credits_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _replay_credits_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_replay_credits_scene)
+		or not _replay_post_owner_current()
+		or _replay_credits_scene.get_instance_id() != owner
+	):
+		return
+	var checkpoint: Dictionary = _replay_credits_scene.checkpoint()
+	if (
+		checkpoint.is_empty()
+		or checkpoint.route != _replay_post_route.digest
+		or checkpoint.credits != backend.replay_credits_receipt()
+	):
+		_replay_credits_failed("replay_credits_receipt_missing", owner, generation)
+		return
+	_hold_replay_post_scores(checkpoint)
+
+
+func _hold_replay_post_scores(credits: Dictionary) -> void:
+	_replay_post_checkpoint = {
+		"domain": "replay_session_post_scores",
+		"route": _replay_post_route.duplicate(true),
+		"high_scores": _replay_score_checkpoint.duplicate(true),
+		"credits_scene": credits.duplicate(true),
+		"held": true,
+	}
+	_replay_post_checkpoint["digest"] = StoryData.digest(_replay_post_checkpoint)
+	_progress = Progress.RESTORED_POST_SCORES_WAIT
+	last_player_exit = "replay_post_scores_agreed"
+	changed.emit()
+
+
+func replay_session_post_score_checkpoint() -> Dictionary:
+	if _replay_post_checkpoint.is_empty() or not _replay_post_owner_current():
+		return {}
+	var owned := _replay_post_checkpoint.duplicate(true)
+	if owned.route != _replay_post_route or owned.high_scores != _replay_score_checkpoint:
+		return {}
+	if owned.route.credits_required:
+		var checkpoint: Dictionary = _replay_credits_scene.checkpoint()
+		if checkpoint != owned.credits_scene or checkpoint.get("credits") != backend.replay_credits_receipt():
+			return {}
+	elif not owned.credits_scene.is_empty() or replay_session_high_score_checkpoint().is_empty():
+		return {}
+	return owned.duplicate(true)
+
+
+func _replay_credits_failed(reason: String, owner: int, generation: int) -> void:
+	_end_replay_credits.call_deferred(reason, owner, generation, _replay_score_backend)
+
+
+func _end_replay_credits(reason: String, owner: int, generation: int, expected_backend: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(_replay_credits_scene)
+		and _replay_credits_scene.get_instance_id() == owner
+		and current_scene.call() == _replay_credits_scene
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == expected_backend
+		and _replay_score_backend == expected_backend
+	):
+		_end_progress(reason)
+
+
+func _drive_replay_credits() -> void:
+	if backend.get_instance_id() != _replay_score_backend:
+		_end_progress("replay_credits_backend_replaced")
+	elif current_scene.call() != _replay_credits_scene:
+		_end_progress("replay_credits_scene_replaced")
+	elif not backend.running() or not backend.restored_replay_route_current(_replay_ending_route):
+		_end_progress("replay_credits_source_changed")
+
+
+func _release_replay_credits() -> void:
+	if is_instance_valid(_replay_credits_scene):
+		_replay_credits_scene.release()
+	_replay_credits_scene = null

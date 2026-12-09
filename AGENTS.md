@@ -806,3 +806,17 @@ frame regressions, release/noneligible/source/disconnect cleanup pass with contr
 wrap provenance. No naturally earned observer or per-phone visual proof. Guarded
 session score-to-credits/no-credits handoff is next; no automatic scheduling,
 reward/epoch/flight or device/build authority added.
+
+
+## Replay session credits/no-credits handoff addendum (2026-12-09)
+
+Read the session handoff plan/evidence in docs/network-coop.md, network_session.gd
+begin_replay_post_scores/replay_session_post_score_checkpoint and
+network_mini_game_replay_credits_session_test.gd. Explicit Android routing consumes
+current scene-owned score receipts; no-credits retains the original score scene,
+credits owns the typed original view and both-fade checkpoint. Scene/backend/
+source/generation guards, exact-once retry, stale callbacks and Back/disconnect/
+stop cleanup pass over actual ENet with controlled score/wrap provenance. Previous
+score session regressions pass; no naturally earned observer or per-phone proof.
+Replay reward/next-episode continuation is next. No automatic scheduling, new
+reward effect, epoch/flight or device/exported-package authority added.
