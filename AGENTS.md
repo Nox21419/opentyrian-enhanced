@@ -779,3 +779,17 @@ bounded-queue regressions pass with controlled provenance; no earned observer or
 physical-phone proof is claimed. Next is replay credits/post-score routing.
 No automatic comparison/profile/publication/score entry scheduling, credits,
 epoch/flight or exported-package authority added.
+
+
+## Replay post-score credits route/agreement addendum (2026-12-09)
+
+Read the route/agreement plan/evidence in docs/network-coop.md,
+network_mini_game_replay_post_scores.gd, network_mini_game_replay_credits_protocol.gd
+and network_mini_game_replay_credits_test.gd. Current replay input/score receipts
+bind original credits eligibility and shared descriptor to explicit replay
+lineage. ORC1 backend/startup routing reuses original Ready/host skip/both-finish
+agreement with a bounded verified early Ready and safe source-revocation owner
+checks. Actual ENet isolated controlled-wrap, startup and original frame/fade
+regressions pass. No replay credits scene/session handoff or automatic scheduling,
+reward/epoch/flight/device/build authority yet. Original replay credits scene
+ownership then guarded score-to-credits session routing are next.

@@ -11660,3 +11660,93 @@ Next: source-bound replay credits/post-score routing using the retained session
 score checkpoint and approved original both-phone/host-skip credits, preserving
 both final fades. Automatic terminal/Statistics/application/comparison/profile
 scheduling and naturally earned campaign integration remain later work.
+
+
+### Replay post-score credits route/agreement plan (2026-12-09)
+
+Replay score session ownership is pushed as 2982757. Implement the next backend
+boundary before scene/session routing: a pure replay post-score builder requires
+the validated replay high-score input tuple and sealed local both-finish score
+checkpoint (context/role/ending/publication/stage match). Reuse maintained original
+post-score eligibility: credits only for episode >2 and jump_back_to_episode1;
+reuse the original descriptor/cosmetic seed. Bind route to local score/publication
+and shared replay effect/application/ending provenance, retain held/no-reward flags.
+Local receipt identities must not alter the shared credits descriptor/control hash.
+Pure seals grant no live authority: backend getter must fetch current score and
+input receipts, including native profile/file and host score-file ownership.
+
+Add ORC1 fixed 72-byte credits framing and bounded startup/gameplay dispatch.
+Reuse maintained CreditsConnection/Pages for both Ready, host skip, and both final
+finish receipts. Explicit preparation owns a current local route; current route
+comparison gates actions/readback/receipt/settle. Allow one validated early Ready
+for an explicitly completed local score route, retaining exact route/bytes and
+original bounded deadline with idempotent duplicates. It creates no credits owner,
+view or persistence; explicit preparation consumes it. Reject wrong context/domain/
+page/source, timeout, or pre-score controls. Poll only deadlines/flow timers; clear
+owner/route/early state on stop/mini-game cleanup. No session transition, credits
+view, reward, next episode or new epoch/flight authority in this step.
+
+Test pure prerequisite/role/resealed mismatch and original credits/no-credits
+condition, deterministic descriptor/copy behavior without RNG consumption. Use
+actual ENet backend/native-profile/high-score completion with controlled synthetic
+wrap inputs to exercise slow guest preparation, early Ready, host-only skip,
+committed page and both finish receipts; no-credits and source revocation refuse
+activation, early timeout creates no guest owner. Test ORC1 isolation and startup
+fixed-size forwarding. Restore score/metadata, isolate APPDATA, keep source stable,
+run relevant score/credits regressions, format/lint/resource/diff checks. Positive
+wrap provenance remains structural, not a naturally earned observer campaign.
+Use the approved original both-phone/host-skip direction when later wiring scenes.
+Leave new work uncommitted after the single authorized commit 2982757.
+
+
+### Replay post-score credits route/agreement evidence (2026-12-09)
+
+network_mini_game_replay_post_scores.gd now binds validated replay score inputs
+to sealed local score completion/context/role/stage and reuses maintained original
+post-score eligibility/credits descriptor composition. The route retains original
+episode >2 plus jump-back condition, shared cosmetic seed and held/no-reward state,
+with explicit replay ending/effect/application/publication/score-checkpoint lineage.
+Local publication identities stay outside the shared credits descriptor. Backend
+replay_post_score_route fetches actual current receipts; seals alone do not grant
+live source or persistence authority.
+
+Explicit backend replay credits APIs reuse maintained CreditsConnection/Pages with
+ORC1 fixed 72-byte startup/gameplay routing. Current local route gates prepare,
+actions, committed page, settlement and copied finish receipt. One matching early
+Ready is staged without owner/view/file; duplicates keep the original deadline
+and explicit preparation consumes it. Timeout/stop clears early route/packet and
+owner. Host skip requires both readiness; completion waits for both finish
+receipts. Polling only advances timers. A source query may synchronously invalidate
+and clear the owner; _replay_credits_current retains/rechecks owner identity and
+nonempty current route to return safely on that cleanup path.
+
+Final build/replay-credits-final-report/report_1: actual Godot exit zero, twelve
+cases, no errors/failures/flaky/skips/orphans. Three new replay cases cover pure
+receipt/context/role mismatch and original credits/no-credits condition without
+RNG consumption, actual ENet slow guest explicit preparation/early Ready/host-only
+skip/both finish receipts, copy/source-loss behavior and no-credits/early timeout.
+Four startup cases include fixed 72-byte ORC1 forwarding. Five maintained credits
+cases cover all five original endings, original seeded scroll frames, host skip/
+both final fades, wrong/early commits/assets and release during final fade.
+Ancestor suites are excluded; these twelve cases are not inherited repetitions.
+
+An initial task-specific run was stopped to correct a test's private readiness
+field name. The next run exposed the owner-cleared-during-validation edge case,
+which was fixed before the clean final run. The replay wrap is a deliberately
+synthetic qualifying ending/publication provider over real isolated native
+profile evidence and host score files, not naturally earned observer provenance.
+New replay tests drive backend finish receipts, not a live replay credits scene;
+maintained original credits tests supply frame/fade regression evidence. No
+per-phone visuals or full campaign completion are claimed. APPDATA/files are
+build-isolated and shared score/metadata state restored.
+
+All six changed/new GDScript files pass configured formatter/linter/resource
+reference and diff whitespace checks. No credits scene/session transition,
+renderer/layout, reward/profile effect, new epoch/flight, Rust/gameplay/RNG/timing,
+normal profile or physical-phone/internet/exported-package handover. New work
+stays uncommitted after pushed 2982757.
+
+Next: replay-owned adapter for the approved original both-phone host-skip credits
+scene with both final fades, then guarded session score-to-credits/no-credits
+handoff and retained post-score receipt. Automatic campaign/profile scheduling,
+reward/next-episode continuation and earned observer integration remain pending.

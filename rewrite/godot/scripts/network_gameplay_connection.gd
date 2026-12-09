@@ -132,6 +132,13 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayPostScores := preload("res://scripts/network_mini_game_replay_post_scores.gd")
+const ReplayCreditsWire := preload("res://scripts/network_mini_game_replay_credits_protocol.gd")
+var _replay_credits: RefCounted
+var _replay_credits_route := {}
+var _replay_credits_early := PackedByteArray()
+var _replay_credits_early_route := {}
+var _replay_credits_deadline := 0
 const ReplayScoreConnection := preload("res://scripts/network_mini_game_replay_high_score_connection.gd")
 const ReplayScoreWire := preload("res://scripts/network_mini_game_replay_high_score_wire.gd")
 var _replay_scores: RefCounted
@@ -663,6 +670,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_effect_comparison()
 	_poll_replay_profile()
 	_poll_replay_high_scores()
+	_poll_replay_credits()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2720,6 +2728,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayCreditsWire.MAGIC.to_utf8_buffer():
+		_receive_replay_credits(packet)
+		return
 	if packet.slice(0, 4) == ReplayScoreWire.MAGIC.to_utf8_buffer():
 		_receive_replay_high_scores(packet)
 		return
@@ -3192,6 +3203,11 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_credits = null
+	_replay_credits_route.clear()
+	_replay_credits_early = PackedByteArray()
+	_replay_credits_early_route.clear()
+	_replay_credits_deadline = 0
 	_replay_scores = null
 	_replay_score_early = PackedByteArray()
 	_replay_score_controls.clear()
@@ -7120,3 +7136,138 @@ func _receive_replay_high_scores(packet: PackedByteArray) -> void:
 		_fail(_replay_scores.error)
 		return
 	_settle_replay_high_scores()
+
+
+func replay_post_score_route() -> Dictionary:
+	var completion := replay_high_score_checkpoint()
+	if completion.is_empty():
+		return {}
+	return ReplayPostScores.build(replay_high_score_inputs(), completion)
+
+
+func replay_credits_descriptor() -> Dictionary:
+	return replay_post_score_route().get("credits", {}).duplicate(true)
+
+
+func prepare_replay_credits() -> bool:
+	var route := replay_post_score_route()
+	if route.is_empty() or not route.credits_required:
+		return false
+	if _replay_credits != null:
+		return route == _replay_credits_route or _fail("replay_credits_source_changed")
+	if not _replay_credits_early.is_empty() and route != _replay_credits_early_route:
+		return _fail("replay_credits_early_source_changed")
+	var context := _gameplay_context()
+	context.epoch = route.epoch
+	context["tick"] = route.tick
+	context["decision"] = 1
+	var owner := CreditsConnection.new(ReplayCreditsWire)
+	if not owner.begin(context, route.credits):
+		return _fail(owner.error)
+	_replay_credits = owner
+	_replay_credits_route = route.duplicate(true)
+	if not _replay_credits_early.is_empty():
+		var packet := _replay_credits_early
+		_replay_credits_early = PackedByteArray()
+		_replay_credits_early_route.clear()
+		_replay_credits_deadline = 0
+		if not owner.receive(packet):
+			return _fail(owner.error)
+	return _settle_replay_credits()
+
+
+func _replay_credits_current() -> bool:
+	if not running() or _replay_credits == null:
+		return false
+	var owner: RefCounted = _replay_credits
+	var retained := _replay_credits_route.duplicate(true)
+	var current := replay_post_score_route()
+	return running() and _replay_credits == owner and not current.is_empty() and current == retained
+
+
+func replay_credits_committed_page() -> int:
+	return _replay_credits.pages.committed_page() if _replay_credits_current() else 0
+
+
+func replay_credits_receipt() -> Dictionary:
+	return _replay_credits.receipt() if _replay_credits_current() else {}
+
+
+func replay_credits_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not _replay_credits_current():
+		return false
+	var accepted := false
+	match action:
+		"ready":
+			accepted = _replay_credits.ready(page, digest)
+		"advance":
+			accepted = _replay_credits.advance(page, digest)
+		"finish":
+			accepted = _replay_credits.finish(context)
+	if not _replay_credits.error.is_empty():
+		return _fail(_replay_credits.error)
+	return _settle_replay_credits() if accepted else false
+
+
+func _settle_replay_credits() -> bool:
+	if not _replay_credits_current():
+		return _fail("replay_credits_source_changed")
+	if not _replay_credits.settle(_connection.transport):
+		return _fail(_replay_credits.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_credits() -> void:
+	if not running():
+		return
+	if not _replay_credits_early.is_empty() and Time.get_ticks_msec() >= _replay_credits_deadline:
+		_fail("replay_credits_early_timeout")
+	elif _replay_credits != null and not _replay_credits.poll():
+		_fail(_replay_credits.error)
+
+
+func _receive_replay_credits(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayCreditsWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_credits_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var route := replay_post_score_route()
+	if (
+		route.is_empty()
+		or not route.credits_required
+		or message.epoch != route.epoch
+		or message.tick != route.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("replay_credits_context_mismatch")
+		return
+	if _replay_credits == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("replay_credits_before_preparation")
+			return
+		var probe := CreditsConnection.new(ReplayCreditsWire)
+		context.epoch = route.epoch
+		context["tick"] = route.tick
+		context["decision"] = 1
+		if not probe.begin(context, route.credits) or not probe.receive(packet):
+			_fail("mismatched_early_replay_credits")
+			return
+		if (
+			not _replay_credits_early.is_empty()
+			and (_replay_credits_early != packet or _replay_credits_early_route != route)
+		):
+			_fail("conflicting_early_replay_credits")
+			return
+		if _replay_credits_early.is_empty():
+			_replay_credits_early = packet.duplicate()
+			_replay_credits_early_route = route.duplicate(true)
+			_replay_credits_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	if not _replay_credits_current() or not _replay_credits.receive(packet):
+		_fail("replay_credits_source_changed" if _replay_credits.error.is_empty() else _replay_credits.error)
+		return
+	_settle_replay_credits()
