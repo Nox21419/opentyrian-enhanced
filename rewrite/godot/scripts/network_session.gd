@@ -12,6 +12,10 @@ const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
+const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+var _replay_reward_binding := {}
+var _replay_reward_checkpoint := {}
+var _replay_reward_observation_queued := false
 const REPLAY_ENDING_SCENE := "res://scenes/network_mini_game_replay_ending_owner.tscn"
 const REPLAY_HIGH_SCORE_SCENE := "res://scenes/network_mini_game_replay_high_score_owner.tscn"
 const REPLAY_CREDITS_SCENE := "res://scenes/network_mini_game_replay_credits_owner.tscn"
@@ -286,6 +290,9 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_replay_reward_binding.clear()
+	_replay_reward_checkpoint.clear()
+	_replay_reward_observation_queued = false
 	_release_replay_credits()
 	_replay_post_route.clear()
 	_replay_post_checkpoint.clear()
@@ -469,6 +476,7 @@ func _backend_changed() -> void:
 	changed.emit()
 	if _replay_shop_entering or _replay_score_entering or _replay_credits_entering:
 		return
+	_queue_replay_session_reward()
 	if _restored_player_loading:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
@@ -3125,6 +3133,8 @@ func _replay_credits_finished(owner: int, generation: int) -> void:
 
 
 func _hold_replay_post_scores(credits: Dictionary) -> void:
+	if not _replay_post_checkpoint.is_empty():
+		return
 	_replay_post_checkpoint = {
 		"domain": "replay_session_post_scores",
 		"route": _replay_post_route.duplicate(true),
@@ -3183,3 +3193,130 @@ func _release_replay_credits() -> void:
 	if is_instance_valid(_replay_credits_scene):
 		_replay_credits_scene.release()
 	_replay_credits_scene = null
+
+
+func prepare_replay_session_reward() -> bool:
+	if _stopping or platform_name.call() != "Android":
+		return false
+	var post := replay_session_post_score_checkpoint()
+	if post.is_empty():
+		return false
+	var source: Dictionary = backend.replay_reward_context()
+	var credits: Dictionary = post.credits_scene.get("credits", {}) if post.route.credits_required else {}
+	if (
+		not ReplayReward.valid_context(source)
+		or source.inputs != _replay_score_entry
+		or source.completion != post.high_scores
+		or source.credits != credits
+		or ReplayReward.Post.build(source.inputs, source.completion) != post.route
+	):
+		return false
+	var scene: Node = current_scene.call()
+	var binding := {
+		"backend": backend.get_instance_id(),
+		"scene": scene.get_instance_id(),
+		"generation": _progress_generation,
+		"post_scores": post,
+		"source": source,
+	}
+	if not _replay_reward_binding.is_empty() and _replay_reward_binding != binding:
+		return false
+	_replay_reward_binding = binding.duplicate(true)
+	if not backend.prepare_replay_episode_reward():
+		return false
+	_record_replay_session_reward()
+	return _replay_session_reward_binding_current()
+
+
+func _replay_session_reward_binding_current() -> bool:
+	var binding := _replay_reward_binding.duplicate(true)
+	if binding.is_empty() or _stopping or _progress_generation != binding.generation:
+		return false
+	var scene: Node = current_scene.call()
+	if (
+		not is_instance_valid(backend)
+		or not backend.running()
+		or backend.get_instance_id() != binding.backend
+		or not is_instance_valid(scene)
+		or scene.get_instance_id() != binding.scene
+		or replay_session_post_score_checkpoint() != binding.post_scores
+	):
+		return false
+	return backend.replay_reward_context() == binding.source
+
+
+func _replay_session_reward_value() -> Dictionary:
+	if not _replay_session_reward_binding_current():
+		return {}
+	var binding := _replay_reward_binding.duplicate(true)
+	var outcome: Dictionary = backend.replay_episode_reward_result()
+	if not ReplayReward.valid(outcome, binding.source):
+		return {}
+	var agreement: Dictionary = backend.replay_episode_reward_checkpoint()
+	var ending: Dictionary = binding.source.original.ending
+	var expected := {
+		"domain": "replay_reward_agreement",
+		"source": binding.source.digest,
+		"shared": binding.source.shared.digest,
+		"outcome": outcome.digest,
+		"context":
+		{
+			"player": backend.player_for_view(),
+			"session": ending.session,
+			"epoch": ending.epoch,
+			"tick": ending.tick,
+			"decision": 1
+		},
+		"held": true,
+	}
+	expected["digest"] = StoryData.digest(expected)
+	if agreement != expected:
+		return {}
+	var value := {
+		"domain": "replay_session_reward",
+		"post_scores": binding.post_scores.digest,
+		"source": binding.source.digest,
+		"shared": binding.source.shared.digest,
+		"outcome": outcome.duplicate(true),
+		"agreement": agreement.duplicate(true),
+		"held": true,
+	}
+	value["digest"] = StoryData.digest(value)
+	return value
+
+
+func _record_replay_session_reward() -> void:
+	var value := _replay_session_reward_value()
+	if value.is_empty() or not _replay_reward_checkpoint.is_empty():
+		return
+	_replay_reward_checkpoint = value
+	last_player_exit = "replay_reward_agreed"
+	changed.emit()
+
+
+func replay_session_reward_checkpoint() -> Dictionary:
+	if _replay_reward_checkpoint.is_empty():
+		return {}
+	var value := _replay_session_reward_value()
+	return value.duplicate(true) if value == _replay_reward_checkpoint else {}
+
+
+func _queue_replay_session_reward() -> void:
+	if _replay_reward_observation_queued or _replay_reward_binding.is_empty():
+		return
+	_replay_reward_observation_queued = true
+	_refresh_replay_session_reward.call_deferred(
+		_replay_reward_binding.backend, _replay_reward_binding.scene, _replay_reward_binding.generation
+	)
+
+
+func _refresh_replay_session_reward(expected_backend: int, owner: int, generation: int) -> void:
+	if (
+		_replay_reward_binding.is_empty()
+		or _replay_reward_binding.backend != expected_backend
+		or _replay_reward_binding.scene != owner
+		or _replay_reward_binding.generation != generation
+	):
+		return
+	_replay_reward_observation_queued = false
+	_record_replay_session_reward()

@@ -849,3 +849,17 @@ tested over queued/actual ENet controlled contexts. Copied results/checkpoints s
 held; no live application/observer/UI proof or equipment/profile mutation. Session
 post-score binding then next-episode continuation are next. No new frontend,
 epoch/flight or device/build authority added.
+
+
+## Session replay reward binding addendum (2026-12-09)
+
+Read the session reward binding plan/evidence in docs/network-coop.md,
+network_session.gd prepare_replay_session_reward/replay_session_reward_checkpoint
+and network_mini_game_replay_reward_session_test.gd. Explicit Android preparation
+requires current actual post-score scene/fade receipts and exact local reward
+provenance. Deferred backend observation captures scene/backend/generation and
+retains copied current agreement/outcome only; no frame hashing, reroll or scene
+transition. Actual ENet/typed scene and earlier credits-session regressions pass
+with controlled application/wrap evidence, not earned observer or physical-phone
+proof. Replay next-episode proposal is next; no live reward/profile application,
+automatic scheduling, epoch/flight or device/build authority added.

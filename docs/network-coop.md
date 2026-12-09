@@ -12084,3 +12084,91 @@ c-final caveat are unchanged. New work remains uncommitted after pushed 19a2603.
 Next: explicit current session post-score receipt binding to this held reward
 agreement, then source-bound next-episode proposal/load progression. Automatic
 campaign/profile scheduling and earned observer integration remain pending.
+
+
+### Session replay post-score-to-reward binding plan (2026-12-09)
+
+Peer reward agreement is pushed as e9b7ada. Add explicit Android session reward
+preparation requiring the actual current session post-score checkpoint (including
+original credits scene/fades when required). Validate current reward context and
+its exact local inputs/completion/credits against the retained score entry and
+post-score route; a common shared hash alone is insufficient. Capture backend ID,
+current owner scene ID, progress generation, full local source and post-score
+checkpoint before calling existing backend preparation. Retry is idempotent for
+that exact binding only and must not reroll.
+
+Observe backend changes through a guarded deferred refresh rather than adding
+filesystem validation to frame polling. Refresh only the captured backend/scene/
+generation and current source/post-score binding. Build a copied held session
+reward checkpoint containing post-score/source/shared identities, exact backend
+agreement receipt and independently validated immutable outcome. Reject receipt
+or outcome mismatch; getters revalidate current ownership and backend result.
+Stop clears binding/checkpoint/queued observation, stale callbacks cannot recreate
+it, source/scene/backend replacement revokes readback. Preserve the existing held
+original score/credits scene; no automatic preparation, new UI, equipment/profile
+application, next-episode load or new epoch/flight. Duplicate old post-score finish
+callbacks must not overwrite later reward status.
+
+Test real ENet/session with typed retained score/credits scenes and independent
+valid reward providers assembled from controlled replay application evidence.
+No-wrap requires explicit preparation/no draws; credits path refuses during held
+guest final fade and draws once only after both completed session checkpoints.
+Test alternate valid local receipt rejection despite same shared lineage, slow
+guest, retry/copy behavior, stale generation/backend/scene observation, source
+revocation, stop and old callback guards. Positive application ownership remains
+controlled; no earned observer/full campaign claim. Run existing credits-session
+and reward-agreement regressions as appropriate; use isolated APPDATA/files,
+restore shared state, stable source, configured format/lint/resource/diff checks.
+Leave new work uncommitted after the single authorized commit e9b7ada.
+
+
+### Session replay post-score-to-reward binding evidence (2026-12-09)
+
+Explicit Android prepare_replay_session_reward now requires the current session
+post-score scene/checkpoint and an independently valid reward context whose exact
+local inputs, score completion, credits and route match that checkpoint. Alternate
+valid local profile evidence with the same shared lineage is rejected before
+backend preparation. Binding captures backend/scene/generation, full local source
+and copied post-score evidence. Retry preserves that exact binding and retained
+backend choice, without rerolling or replacing the original held scene.
+
+Backend changes schedule a generation/backend/scene-guarded deferred observation,
+not per-frame filesystem checks. replay_session_reward_checkpoint exports copied
+held data only after the current immutable outcome validates and the backend
+agreement receipt exactly matches source/shared/outcome/context identity. Source/
+scene/backend replacement denies readback; stop clears binding/checkpoint/queued
+observation and stale callbacks cannot recreate them. Existing post-score finish
+is retained once so duplicate old credits completion cannot overwrite reward status.
+No new screen, automatic reward preparation, equipment/profile application,
+next-episode loading or epoch/flight activation is introduced.
+
+Validation passed with both actual Godot exits zero and no errors/failures/flaky/
+skips/orphans: build/replay-reward-session-report/report_1 has three new cases;
+build/replay-reward-session-regression-report/report_1 has four existing credits
+session cases. Ancestors are excluded; seven distinct cases, no inherited repeats.
+New actual ENet/typed scene/session cases test no-wrap explicit preparation/zero
+draws, alternate local receipt refusal, slow guest, retry/copy behavior and held
+outcomes without installed campaign mutation. Wrap preparation is denied during
+the guest's original final fade, then allows exactly one host draw after both
+session post-score checkpoints; global RNG and Game metadata/pending queue stay
+unchanged. Stale observer generation/backend/scene, scene replacement, source
+revocation, stop and late old credits completion cannot recreate/overwrite the
+held receipt. Existing no-credits/credits entry, both fades, stale callbacks,
+creation failure and Back/disconnect cases remain green.
+
+The replay application source is deliberately supplied from native-derived
+controlled application evidence rather than actual owned live backend application;
+wrap presentation is synthetic while saved cash/history stay unchanged. Positive
+results prove session/receipt/protocol coupling, not a naturally earned observer
+or full campaign journey. Actual original credits renderer/fades are used, with
+only a guest final hold; same-process VGA is not independent phone visual proof.
+APPDATA/native/score files are build-isolated and shared state restored. Both
+changed/new GDScript files pass configured formatter/linter/resource reference and
+diff whitespace checks.
+
+No live reward/equipment/profile mutation, new frontend, Rust/mechanics/timing,
+normal profile, phone/internet or exported-package handover. New work stays
+uncommitted after pushed e9b7ada. Next: source-bound replay next-episode proposal
+from this held session reward checkpoint, followed by peer agreement and original
+next-episode entry/loading. Automatic campaign/profile scheduling and earned
+observer integration remain pending.
