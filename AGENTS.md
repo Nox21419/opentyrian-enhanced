@@ -905,3 +905,16 @@ Validation is expensive in this harness: measure responsiveness before automatic
 scheduling; production agreement timeout remains unchanged. Next is approved
 original announcement ownership, then entry/loading. No scene/settings/profile,
 epoch/flight or device/build authority added.
+
+## Replay announcement control ownership addendum (2026-12-09)
+
+Read the replay announcement control plan/evidence in docs/network-coop.md,
+network_mini_game_replay_announcement_connection.gd, its ORA1 protocol and
+network_mini_game_replay_announcement_test.gd. Independent current local reward/
+next-plan receipts bind maintained original announcement controls. Explicit backend
+preparation consumes bounded verified early READY; one shared page uses host advance
+and both-finish receipts. Four new queued/native/ENet cases plus nine announcement/
+startup regressions pass with controlled replay provenance; actual replay scene/
+fade and phone performance proof remain pending. Stop/source guards and held copied
+receipt add no settings/profile/epoch/load authority. Next attach the approved
+original scene to the current session held plan, then entry/loading.

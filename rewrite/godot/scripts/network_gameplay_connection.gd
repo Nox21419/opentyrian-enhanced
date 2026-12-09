@@ -132,6 +132,12 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayAnnouncement := preload("res://scripts/network_mini_game_replay_announcement_connection.gd")
+const ReplayAnnouncementWire := preload("res://scripts/network_mini_game_replay_announcement_protocol.gd")
+var _replay_announcement: RefCounted
+var _replay_announcement_early := PackedByteArray()
+var _replay_announcement_source := {}
+var _replay_announcement_deadline := 0
 const ReplayNextAgreement := preload("res://scripts/network_mini_game_replay_next_episode_agreement.gd")
 const ReplayNextWire := preload("res://scripts/network_mini_game_replay_next_episode_protocol.gd")
 var _replay_next_episode: RefCounted
@@ -685,6 +691,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_credits()
 	_poll_replay_reward()
 	_poll_replay_next_episode()
+	_poll_replay_announcement()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2742,6 +2749,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayAnnouncementWire.MAGIC.to_utf8_buffer():
+		_receive_replay_announcement(packet)
+		return
 	if packet.slice(0, 4) == ReplayNextWire.MAGIC.to_utf8_buffer():
 		_receive_replay_next_episode(packet)
 		return
@@ -3223,6 +3233,10 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_announcement = null
+	_replay_announcement_early = PackedByteArray()
+	_replay_announcement_source.clear()
+	_replay_announcement_deadline = 0
 	_replay_next_episode = null
 	_replay_next_early = PackedByteArray()
 	_replay_next_early_source.clear()
@@ -7564,3 +7578,131 @@ func _receive_replay_next_episode(packet: PackedByteArray) -> void:
 		_fail(agreement.error)
 		return
 	_settle_replay_next_episode()
+
+
+func replay_announcement_source() -> Dictionary:
+	var value := {
+		"prerequisite": replay_next_episode_agreement_source(),
+		"plan": replay_next_episode_result(),
+		"agreement": replay_next_episode_checkpoint(),
+	}
+	return value if running() and ReplayAnnouncement.source_valid(value) else {}
+
+
+func replay_announcement_descriptor() -> Dictionary:
+	var source := replay_announcement_source()
+	return Announcement.build(source.plan) if not source.is_empty() else {}
+
+
+func prepare_replay_announcement() -> bool:
+	if _replay_announcement != null:
+		return _settle_replay_announcement()
+	var source := replay_announcement_source()
+	if source.is_empty():
+		return false
+	if not _replay_announcement_early.is_empty() and _replay_announcement_source != source:
+		return _fail("replay_announcement_early_source_changed")
+	var owner := ReplayAnnouncement.new()
+	if not owner.begin_replay(replay_announcement_source):
+		return _fail(owner.error)
+	_replay_announcement = owner
+	if not _replay_announcement_early.is_empty():
+		var packet := _replay_announcement_early
+		_replay_announcement_early = PackedByteArray()
+		_replay_announcement_source.clear()
+		_replay_announcement_deadline = 0
+		if not owner.receive(packet):
+			return _fail(owner.error)
+	return _settle_replay_announcement()
+
+
+func replay_announcement_for_view() -> Dictionary:
+	return _replay_announcement.descriptor() if running() and _replay_announcement != null else {}
+
+
+func replay_announcement_committed_page() -> int:
+	return _replay_announcement.pages.committed_page() if running() and _replay_announcement != null else 0
+
+
+func replay_announcement_complete() -> bool:
+	return running() and _replay_announcement != null and _replay_announcement.complete()
+
+
+func replay_announcement_receipt() -> Dictionary:
+	return _replay_announcement.receipt() if replay_announcement_complete() else {}
+
+
+func replay_announcement_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not running() or _replay_announcement == null:
+		return false
+	var owner: RefCounted = _replay_announcement
+	var accepted := false
+	match action:
+		"ready":
+			accepted = owner.ready(page, digest)
+		"advance":
+			accepted = owner.advance(page, digest)
+		"finish":
+			accepted = owner.finish(context)
+	if not owner.error.is_empty():
+		return _fail(owner.error)
+	return _settle_replay_announcement() if accepted else false
+
+
+func _settle_replay_announcement() -> bool:
+	if not running() or _replay_announcement == null:
+		return false
+	var owner: RefCounted = _replay_announcement
+	if not owner.settle(_connection.transport):
+		return _fail(owner.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_announcement() -> void:
+	if not running():
+		return
+	if not _replay_announcement_early.is_empty() and Time.get_ticks_msec() >= _replay_announcement_deadline:
+		_fail("replay_announcement_early_timeout")
+	elif _replay_announcement != null and not _replay_announcement.poll():
+		_fail(_replay_announcement.error)
+
+
+func _receive_replay_announcement(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayAnnouncementWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_announcement_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := replay_announcement_source()
+	if (
+		source.is_empty()
+		or message.epoch != source.agreement.context.epoch
+		or message.tick != source.agreement.context.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("replay_announcement_context_mismatch")
+		return
+	if _replay_announcement == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("replay_announcement_before_preparation")
+			return
+		if not _replay_announcement_early.is_empty():
+			if _replay_announcement_early != packet or _replay_announcement_source != source:
+				_fail("conflicting_early_replay_announcement")
+			return
+		var probe := ReplayAnnouncement.new()
+		if not probe.begin_replay(replay_announcement_source) or not probe.receive(packet):
+			_fail("mismatched_early_replay_announcement")
+			return
+		_replay_announcement_early = packet.duplicate()
+		_replay_announcement_source = source.duplicate(true)
+		_replay_announcement_deadline = Time.get_ticks_msec() + EpisodeLoadAgreement.TIMEOUT_MS
+		return
+	var owner: RefCounted = _replay_announcement
+	if not owner.receive(packet):
+		_fail(owner.error)
+		return
+	_settle_replay_announcement()

@@ -12401,3 +12401,71 @@ No Rust/mechanics/timing, live settings/reward/profile application, new frontend
 announcement, load/adoption or epoch/flight authority. Work stays uncommitted after
 pushed 0057bf3. Next: approved original replay next-episode announcement ownership,
 then entry/loading and automatic orchestration; retain performance investigation.
+
+### Replay announcement control ownership plan (2026-12-09)
+
+Session binding is pushed as fb72eec. Split announcement work at a reviewable
+backend boundary before attaching the approved original scene. Add ORA1 exact
+72-byte control codec reusing maintained announcement/story controls and a
+provider-bound announcement connection. The independent local source tuple binds
+current replay reward provenance, agreed next plan and exact local next agreement
+receipt. Validate its sealed receipt and independently derive native plan on begin;
+context must match the local role/session/epoch/tick/decision. Derive the unchanged
+original announcement descriptor from the shared plan. Revalidate full current
+source at prepare, action, receive, settle, complete/receipt boundaries; results
+copied and held, no settings/profile/load/epoch authority. Timer polling must not
+hash/project native state.
+
+Expose explicit backend prepare/action/view/committed/complete/receipt APIs. One
+verified source-bound early READY may wait without constructing a retained owner;
+exact duplicate keeps deadline, conflict/source change/timeout fail. Explicit
+preparation consumes it. Route ORA1 only at exact 72 bytes through startup/gameplay;
+foreign/prior context ignored, malformed/future/wrong role denied. Stop/reset clears
+owner and early source/deadline. No automatic scene or session transition yet.
+
+Test queued and actual ENet independent native-derived controlled sources: initial
+readiness, guest advance refusal, host advance only after both ready, send boundaries,
+both finish receipts, copied descriptor/receipt, source/receipt/context/domain/role
+refusal, slow guest explicit preparation, duplicate deadline, early timeout and stop.
+Run existing announcement/startup regressions, isolated APPDATA and stable source.
+Format/lint/resources/diff and document actual results and controlled provenance/
+performance limits. Next attach the approved original both-phone host-advance scene
+to current session binding, then entry/loading; leave work uncommitted.
+
+### Replay announcement control ownership evidence (2026-12-09)
+
+Implemented network_mini_game_replay_announcement_connection.gd, separate ORA1
+72-byte protocol and explicit network_gameplay_connection.gd source/prepare/action/
+view/committed/complete/receipt APIs. Local providers bind full current reward and
+next-plan agreement evidence. Begin validates exact sealed local receipt and native
+projection; actions/receive/send/results recheck current provider identity. The
+unchanged maintained announcement descriptor/pages supply readiness, host advance
+and both finish agreement. Copied receipt remains held and disappears on source
+loss. Timer polling checks page/early deadlines only. Startup forwards ORA1 only
+at exact size. One independently verified early READY retains source and deadline;
+explicit preparation consumes it, duplicate does not extend it, and reset clears
+owner/early state. No scene was attached and no session transition was added.
+
+build/replay-announcement-report/report_1: actual Godot exit zero, 13 distinct cases,
+no errors/failures/flaky/skips/orphans; four new replay-control cases, five maintained
+announcement connection/view-owner cases and four startup regressions. Ancestor
+suites excluded. Native-derived queued cases cover independent common descriptor,
+host request held until both ready, guest advance refusal, send boundaries and both
+finish receipts, copied receipt/source loss, resealed receipt mutation, wrong domain/
+role/size/future context and failed send. Actual ENet covers prerequisite refusal,
+explicit slow guest preparation, duplicate deadline, host advance/both finish,
+unchanged retained seed counts/live campaign state, source loss, early timeout,
+foreign/stale packet handling and stop cleanup. Existing owner tests retain their
+original fade and scene ownership regressions; replay-specific original scene/fades
+are not yet attached or proven. All six changed/new GDScript files pass configured
+format/lint/resource-reference and diff whitespace checks.
+
+Positive replay application/observer/reward provenance remains controlled, wrap
+synthetic, with actual native campaign projection and ENet. No earned full campaign,
+per-phone visual/performance, internet, APK or exported-package handover proof.
+APPDATA is build/replay-announcement-profile. Validation remains expensive and no
+production timeout was extended. No Rust/mechanics/timing/RNG changes, new seed or
+reward draw, profile/settings/equipment application, epoch or native load authority.
+New work remains uncommitted after pushed fb72eec. Next: attach the approved original
+both-phone host-advance announcement scene to the current session's held plan, with
+both actual final fades and guarded cleanup before entry/loading.
