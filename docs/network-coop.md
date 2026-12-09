@@ -11475,3 +11475,80 @@ Next: bind the approved original host-operated name/table views and both-finish
 fades to these replay APIs, retaining scene/backend/source/generation ownership;
 then add replay credits continuation. Protocol completion alone is not a fade
 receipt or permission to advance those screens.
+
+
+### Replay original high-score scene ownership plan (2026-12-08)
+
+Live backend routing is pushed as f429619. Implement one detached original
+name/table owner scene before Android session handoff. Reuse the existing
+network_high_score_owner and exact NameView/TableView through a replay-specific
+Node adapter exposing their existing connection contract. The adapter binds one
+backend, role and ending source plus local publication identity; forwards changed
+with guarded lifetime; maps only replay prepare/stage/action/completion APIs;
+returns copied story context; releases signals on owner exit/release. It never
+redirects the backend's ordinary/restored APIs or starts effects/publication.
+
+A replay owner binds only current published high-score inputs, delegates the
+original name/table/Ready/host-advance machinery unchanged and exposes a copied
+held checkpoint only after its own completion report and current backend score
+receipt. Original per-view final fades precede view completion; the final done
+stage requires both phones' finishes, so no early scene completion while a guest
+final fade is held. Retain exact backend/source/publication ownership, reject
+rebinding and guard released/deferred callbacks. Scene stays on the existing
+black final frame without new artwork/widgets. This reuses the approved original
+both-phone host-name/table flow and existing black-frame handoff. No new frontend
+direction, gameplay/mechanics or original view layout change.
+
+Test real ENet backend with detached typed original owner/views: controlled
+qualifying profile sources, original keyboard host names, guest no submit and
+host-only advance, real host files, held guest final fade, no early checkpoint,
+both completed checkpoint and copy/release/source/disconnect guards. Override
+only wait durations in test renderers as existing suites do; retain original
+rendering/fade code. Include no-qualification and released owner refusal as
+appropriate. Use isolated APPDATA, restore score/metadata, run original owner/
+view regressions where useful, format/lint/resource/diff checks and stable source.
+No session automatic scheduling/high-score entry, credits, epoch or device/build
+handover yet. Next step binds the scene to exact Android session ending ownership.
+Leave new work uncommitted after the single authorized commit f429619.
+
+
+### Replay original high-score scene ownership evidence (2026-12-08)
+
+A typed detached replay high-score owner scene and replay-specific Node adapter
+now reuse the unmodified original network high-score owner/name/table rendering
+and input paths. Adapter binding retains exact backend/source/local publication
+identity, maps only replay controls, and disconnects signals on release/exit.
+The owner binds only published current inputs, rejects rebinding, guards deferred
+generation/source callbacks and exports current copied completion only after its
+own original view sequence reports complete. It does not start publication.
+No new fonts/artwork/widgets or original view/layout changes were introduced.
+
+Final build/replay-score-scene-clean-report/report_1: actual Godot exit zero,
+20 executions, no errors/failures/flaky/skips/orphans. Three new actual ENet scene
+cases cover both original name/table pairs and host keyboard names/file saves,
+held guest final fade blocking both owner checkpoints, release/copy/source-loss
+and typed no-qualification scene, and disconnect while original name input is
+active. Seventeen existing owner/name/table cases also pass, including original
+pixel comparisons, guest input restrictions and release/fade behavior. Counts
+include inherited owner cases. An intermediate run passed all assertions but
+reported queued removed view nodes as orphans in the disconnect test; teardown
+now waits two frames for queued cleanup, and the final run is clean.
+
+Test renderers change wait durations and hold the guest's final table fade, while
+calling the original fade/render/input implementations. They use controlled
+qualifying ending/publication providers with real isolated native profile/host
+score files and real ENet; this is not earned observer/campaign completion or
+per-phone visual proof. Both same-process views share VGA, so source/pixel tests
+and held-fade assertions are not independent physical phone screenshots. The
+no-qualification case instantiates the actual packed replay scene. Shared score
+memory/metadata are restored and APPDATA/profile paths are isolated under build.
+
+Three new GDScript files pass configured format/lint; scene/script resource
+references and diff whitespace pass. No ordinary source view code changed.
+No Android session transition/scheduler, credits, new epoch/flight, mechanics/
+RNG/timing/Rust, normal profile or device/internet/exported-package handover.
+New work is uncommitted after pushed f429619.
+
+Next: guarded explicit Android session ending-to-score handoff and retained
+scene/backend/source/generation checkpoint, then replay credits continuation.
+A detached scene's completion is not yet a live session continuation authority.

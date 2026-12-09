@@ -750,3 +750,16 @@ controlled synthetic contracts, not earned observer evidence. No auto-publicatio
 or scene/session activation. Next is the approved original name/table scene and
 both-fade ownership, then credits; protocol completion grants no fade/epoch/
 flight authority. No phone/internet or exported-package handover.
+
+
+## Replay original high-score scene ownership addendum (2026-12-08)
+
+Read the scene ownership plan/evidence in docs/network-coop.md, replay score
+adapter/owner scene and network_mini_game_replay_high_score_scene_test.gd.
+Detached typed original name/table reuse now binds current replay publication
+and source; guarded completion waits for both original final fades/finishes.
+Host keyboard names and host-only files, guest fade hold, source/release/
+disconnect cleanup and original pixel/input regressions pass over real ENet
+with controlled qualifying provenance. Same-process VGA is not per-phone proof.
+No session transition/automatic scheduling or credits yet; explicit Android
+session ending-to-score ownership is next. No epoch/flight/device/build authority.
