@@ -12259,3 +12259,71 @@ next-episode peer agreement with one retained host seed/proposal and independent
 current source/reward verification, then session-owned original announcement and
 entry/loading. Automatic campaign/profile scheduling and earned observer
 integration remain pending.
+
+
+### Replay next-episode seed/plan agreement plan (2026-12-09)
+
+Proposal is pushed as 99924e3. Add replay-specific next-episode agreement and ORJ1
+fixed 104-byte codec using maintained offer/ack/commit/send boundaries. Independent
+current local providers must supply valid replay reward context, exact agreed reward
+and sealed current reward agreement receipt matching role/context/source/shared/
+outcome. Bind full local tuple but compare only shared reward/proposal identity.
+Reuse the actual replay native projector. Validate source before/after native build
+and before propose/receive/send/result/checkpoint; result rederives the native plan.
+Polling must remain timer-only.
+
+Backend explicit preparation retains one owner and host seed: Crypto eight bytes
+once, guest none, invalid entropy fails without fallback. Repeat preparation cannot
+redraw. Add read-only agreed plan/checkpoint APIs. One verified source-bound early
+guest Offer may wait without an owner/seed draw; exact duplicate keeps deadline,
+conflicts/source loss/timeout fail and explicit guest preparation consumes it.
+Route ORJ1 only at exact 104 bytes through startup/gameplay; ignore foreign/prior
+contexts and reject future/malformed/premature traffic. Reset/stop clears agreement,
+builder lifetime and early state. No session handoff, announcement, settings/reward
+application, loader/adoption, new epoch or flight in this step.
+
+Test queued native-derived agreements and actual ENet backend with controlled local
+reward providers: distinct local receipts/common plan, all send boundaries, first
+seed retention, explicit slow guest, duplicate deadline, invalid entropy/no guest
+draw, source/reward/receipt/domain/role/context refusal, native rederivation failure,
+timeout and send failure. Keep controlled application/observer caveat explicit.
+Run maintained next-episode/startup regressions where useful, isolated APPDATA/files,
+restore shared state, stable source, format/lint/resource/diff checks. Next bind
+actual session held reward receipt to this agreed plan, then the approved original
+announcement/entry flow. Leave new work uncommitted after single commit 99924e3.
+
+### Replay next-episode seed/plan agreement evidence (2026-12-09)
+
+Implemented replay-specific agreement/protocol and explicit backend preparation in
+network_mini_game_replay_next_episode_agreement.gd,
+network_mini_game_replay_next_episode_protocol.gd and network_gameplay_connection.gd.
+ORJ1 is forwarded only at 104 bytes by startup and independently decoded by gameplay.
+Current local reward context, outcome and exact sealed agreement receipt bind each
+owner. Independent native projection compares one shared plan while keeping local
+receipt identities separate. The host captures eight Crypto bytes once; retries
+retain the owner/seed, guest draws nothing, invalid entropy fails without fallback.
+A verified early guest offer retains its complete source and original deadline;
+explicit preparation consumes it. Polling checks timers only. Source changes hide
+results; complete results rederive native entry, and stop clears retained ownership.
+Copied checkpoints remain held and grant no scene/settings/load/epoch authority.
+
+build/replay-next-agreement-final-report/report_1: actual Godot exit zero,
+16 distinct cases, no errors/failures/flaky/skips/orphans. Five new cases cover
+queued send boundaries, independent receipts/common plan, copied checkpoints,
+native availability revalidation, source loss, invalid and resealed reward receipt,
+role/domain/size/future context, premature ACK, failed send, timeout/conflicting
+seed, actual ENet slow guest/duplicate deadline/explicit prepare, one host draw,
+no guest draw, entropy failure, foreign/stale context and stop cleanup. Seven
+maintained next-episode and four startup regressions also pass, including exact
+ORJ1 forwarding. An earlier 15-case run passed before adding the final receipt/
+future-context case; the final run supersedes it. Ancestor suites excluded.
+
+Positive application/observer/reward provenance is controlled and wrap source is
+synthetic. Native campaign projection and real ENet are exercised; no naturally
+earned full-campaign path, physical phones, internet or visual/performance proof.
+APPDATA is isolated under build/replay-next-agreement-profile. All six changed/new
+GDScript files pass configured formatting/lint and resource-reference checks;
+diff whitespace passes. No Rust/mechanics/timing, live equipment/profile mutation,
+UI/announcement, session binding or loader/adoption added. Work remains uncommitted
+after pushed 99924e3. Next: bind the actual current session held reward receipt to
+the agreed plan, then the approved original announcement/entry/loading flow.

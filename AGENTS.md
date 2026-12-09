@@ -877,3 +877,16 @@ actual native inputs/entry, peer-local receipt independence and ENet/session pre
 guards pass with controlled application/observer provenance. Replay next-episode
 peer seed/plan agreement is next, then original announcement/entry/loading. No
 new epoch/flight, device/build or frozen-reference parity authority added.
+
+## Replay next-episode seed/plan agreement addendum (2026-12-09)
+
+Read the seed/plan agreement plan/evidence in docs/network-coop.md,
+network_mini_game_replay_next_episode_agreement.gd, its ORJ1 protocol and agreement
+test. Explicit backend preparation retains one host Crypto seed and independently
+projects a common native plan from current local reward agreement evidence.
+Bounded verified early offer waits for explicit guest preparation; source/send/
+context/receipt/timeout guards and copied held checkpoints pass queued/actual ENet
+checks. Five new plus eleven maintained regressions pass, with controlled reward/
+application/observer provenance, not earned campaign/phone proof. Current session
+binding is next, then approved original announcement/entry/loading; no settings,
+profile, scene, epoch/flight or device/build authority added.

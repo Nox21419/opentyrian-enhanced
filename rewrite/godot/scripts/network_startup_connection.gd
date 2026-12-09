@@ -186,6 +186,7 @@ func _receive_packet(packet: PackedByteArray) -> void:
 			)
 			or (packet.size() == 104 and packet.slice(0, 4) == "OT2J".to_utf8_buffer())
 			or (packet.size() == 104 and packet.slice(0, 4) == "OTJ2".to_utf8_buffer())
+			or (packet.size() == 104 and packet.slice(0, 4) == "ORJ1".to_utf8_buffer())
 		)
 		and not gameplay_packet_received.get_connections().is_empty()
 	):
