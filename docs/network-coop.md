@@ -12172,3 +12172,90 @@ uncommitted after pushed e9b7ada. Next: source-bound replay next-episode proposa
 from this held session reward checkpoint, followed by peer agreement and original
 next-episode entry/loading. Automatic campaign/profile scheduling and earned
 observer integration remain pending.
+
+
+### Replay next-episode proposal audit and plan (2026-12-09)
+
+Session reward binding is pushed as c72cb52. Maintained
+network_mini_game_next_episode projects section one using next episode, saved
+initial difficulty, rewarded P1 ship, saved alive/cube inputs, two-player true and
+timed zero. It preserves active saved difficulty, full-width cash, carry and
+initial history, marks repeated on wrap, and supports native shop/level entry only.
+Reuse that implementation unchanged through a detached replay wrapper: independently
+validate replay context/outcome, recompute the equivalent canonical maintained
+reward for the same retained roll, invoke the existing native projector, then
+replace only proposal domain/prerequisite/reward identifiers and attach explicit
+replay application/effect/original-campaign lineage. Full equipment/cash/history/
+script/entry values must stay identical to the maintained projection. No new
+mechanics/timing adaptation or frozen-reference parity claim.
+
+Proposal shared identity must exclude local profile/score receipts. Require an
+explicit supplied 16-hex seed, no random selection, and valid replay outcome. Native
+availability/unsupported entry failures return empty. Expose a read-only backend
+plan accessor requiring current reward agreement result/context and revalidate both
+after projection. Expose a session preview only after its current scene-owned held
+reward checkpoint, independently validate the returned proposal and recheck the
+same session checkpoint afterward. Do not cache/mutate session progress or apply
+settings/reward, switch scenes, load/adopt a runner, allocate epochs or add wire
+agreement in this step. Next step will agree a retained shared seed/proposal.
+
+Test actual native campaign projection via recording oracle for no-wrap and every
+wrap roll, exact eight script args, active-vs-initial difficulty preservation,
+rewarded equipment, cash/carry/history, native entry and source immutability/global
+RNG. Different valid local receipts must produce identical proposals. Test wrong
+seed/reward/source/plan, unavailable episode and unsupported native entry refusal.
+Test guarded backend/session preview via real ENet/typed retained scenes using
+controlled replay application providers, including pre-agreement refusal and copy/
+source/scene revocation. Avoid earned observer/full campaign/device claims. Use
+isolated APPDATA/files, stable source, configured format/lint/resource/diff checks
+and maintained reward/next-episode regressions where useful. Leave new work
+uncommitted after the single authorized commit c72cb52.
+
+
+### Replay next-episode proposal evidence (2026-12-09)
+
+network_mini_game_replay_next_episode.gd now validates replay source/reward and a
+supplied 16-hex seed, recomputes the same canonical maintained reward for that
+retained roll and delegates unchanged native projection to RestoredNext. It then
+changes only domain/prerequisite/reward identifiers and adds replay application/
+effect/original-campaign lineage. Settings, equipment, cash/carry/history, script
+arguments, entry and supported shop/level condition remain the maintained values.
+Different local profile/score receipts produce the same shared proposal. No seed
+is drawn, reward applied or live campaign mutated.
+
+Read-only backend replay_next_episode_plan requires current reward agreement and
+source, and rechecks both after projection. Session replay_session_next_episode_preview
+requires its current scene-owned held reward checkpoint, independently recomputes
+the plan and rechecks that checkpoint. Returned data is copied; session generation,
+scene/progress/status, files and reward choice remain unchanged. No plan wire,
+peer agreement, announcement/scene transition, loader/adoption or epoch/flight
+authority is introduced.
+
+build/replay-next-proposal-report/report_1: actual Godot exit zero, four distinct
+cases, no errors/failures/flaky/skips/orphans. Three detached native-oracle cases
+cover no-wrap and all six wrap outcomes, exact eight native script arguments,
+maintained full projection field equivalence, saved active/initial difficulty,
+rewarded ship/equipment, full-width cash/carry/history, source immutability and
+unchanged global RNG. Independent local receipts yield identical proposals;
+invalid seeds/rewards/sources/resealed plans, unavailable episode and unsupported
+native entry refuse projection. The fourth actual ENet/session/typed held scene
+case refuses pre-agreement preview, verifies copied same-seed plans on both peers,
+unchanged scene/generation/status/files/Game metadata/RNG/live campaign state and
+source/scene revocation. Ancestor suites are excluded, no inherited repetition.
+
+Positive source/application and completed-score provenance remains controlled;
+wrap context is synthetic. Actual native campaign parser/availability checks and
+original typed held score scene are used, not earned observer/full campaign
+traversal or physical-device performance proof. The native oracle directly compares
+against maintained RestoredNext, not unavailable frozen c-final. APPDATA/native/
+score files are build-isolated and shared state restored. All five changed/new
+GDScript files pass configured format/lint/resource reference and diff whitespace
+checks.
+
+No actual reward/equipment/profile mutation, UI change, new seed draw, new epoch/
+flight, Rust/mechanics/timing change, normal profile or device/internet/exported
+package handover. New work stays uncommitted after pushed c72cb52. Next: replay
+next-episode peer agreement with one retained host seed/proposal and independent
+current source/reward verification, then session-owned original announcement and
+entry/loading. Automatic campaign/profile scheduling and earned observer
+integration remain pending.

@@ -7415,3 +7415,17 @@ func _receive_replay_reward(packet: PackedByteArray) -> void:
 		_fail(agreement.error)
 		return
 	_settle_replay_reward()
+
+
+## Read-only native projection after current local reward agreement; never draws a seed.
+func replay_next_episode_plan(seed: String) -> Dictionary:
+	var ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
+	if not ReplayNext.Config.hex_string(seed, 16):
+		return {}
+	var reward := replay_episode_reward_result()
+	var source := replay_reward_context()
+	if reward.is_empty() or source.is_empty():
+		return {}
+	var builder := ReplayNext.new(Game.data_dir)
+	var plan: Dictionary = builder.build(source, reward, seed)
+	return plan if running() and replay_reward_context() == source and replay_episode_reward_result() == reward else {}

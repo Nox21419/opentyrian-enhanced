@@ -12,6 +12,7 @@ const Cursor := preload("res://scripts/network_campaign_cursor.gd")
 const StoryData := preload("res://scripts/network_story_script.gd")
 const EpisodeTransition := preload("res://scripts/network_episode_transition.gd")
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
+const ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
 const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
 var _replay_reward_binding := {}
 var _replay_reward_checkpoint := {}
@@ -3320,3 +3321,19 @@ func _refresh_replay_session_reward(expected_backend: int, owner: int, generatio
 		return
 	_replay_reward_observation_queued = false
 	_record_replay_session_reward()
+
+
+func replay_session_next_episode_preview(seed: String) -> Dictionary:
+	if not ReplayNext.Config.hex_string(seed, 16):
+		return {}
+	var receipt := replay_session_reward_checkpoint()
+	if receipt.is_empty():
+		return {}
+	var source: Dictionary = _replay_reward_binding.source.duplicate(true)
+	var plan: Dictionary = backend.replay_next_episode_plan(seed)
+	if plan.is_empty():
+		return {}
+	var builder := ReplayNext.new(Game.data_dir)
+	if not builder.valid(plan, source, receipt.outcome) or replay_session_reward_checkpoint() != receipt:
+		return {}
+	return plan.duplicate(true)

@@ -863,3 +863,17 @@ transition. Actual ENet/typed scene and earlier credits-session regressions pass
 with controlled application/wrap evidence, not earned observer or physical-phone
 proof. Replay next-episode proposal is next; no live reward/profile application,
 automatic scheduling, epoch/flight or device/build authority added.
+
+
+## Replay next-episode proposal addendum (2026-12-09)
+
+Read the proposal audit/plan/evidence in docs/network-coop.md,
+network_mini_game_replay_next_episode.gd and its pure/session tests. Supplied-seed
+replay proposal reuses the unchanged maintained native projector through equivalent
+canonical reward data and attaches shared replay lineage. Read-only backend and
+current held-reward session previews revalidate source/result and copy output;
+no seed draw, settings application or scene/load authority. All reward rolls,
+actual native inputs/entry, peer-local receipt independence and ENet/session preview
+guards pass with controlled application/observer provenance. Replay next-episode
+peer seed/plan agreement is next, then original announcement/entry/loading. No
+new epoch/flight, device/build or frozen-reference parity authority added.
