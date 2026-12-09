@@ -12327,3 +12327,77 @@ diff whitespace passes. No Rust/mechanics/timing, live equipment/profile mutatio
 UI/announcement, session binding or loader/adoption added. Work remains uncommitted
 after pushed 99924e3. Next: bind the actual current session held reward receipt to
 the agreed plan, then the approved original announcement/entry/loading flow.
+
+### Replay session next-episode agreement binding plan (2026-12-09)
+
+Agreement is pushed as 0057bf3. Before any new scene, add explicit Android session
+prepare_replay_session_next_episode and copied replay_session_next_episode_checkpoint.
+Require the current session reward checkpoint and exact backend source/reward/
+agreement tuple. Bind backend ID, actual held score/credits scene ID, progress
+generation and full reward receipt before asking the backend to prepare. Retries
+must match this binding and reuse the existing agreement/seed. Reject missing or
+replaced receipts, unsupported platform, stopping, changed scene/backend/generation.
+
+Observe backend changes through one deferred callback carrying the captured IDs and
+generation. No per-frame native/hash work. Revalidate current held reward, local
+source tuple, agreed native plan and exact sealed next agreement receipt before
+recording a held session checkpoint. Independently validate projection with the
+maintained replay builder and recheck current binding after projection. Return
+copies and compare against recorded value; source loss hides results. Clear binding,
+checkpoint and queued flag in existing progress cleanup; late callbacks do nothing.
+No settings, reward equipment, profile, scene transition, loading or epoch authority.
+
+Test actual ENet with existing typed held scene and controlled application/observer
+provenance: refuse before session reward, hold slow guest until explicit preparation,
+one host seed/no guest draw, exact-once copied agreement/plan, unchanged current
+scene/generation/files/metadata/RNG/state, source/scene/backend/generation revocation,
+late callback and stop cleanup. Existing reward-session tests cover wrap credits
+fade gating; run those regressions with the new suite, isolated APPDATA and stable
+source. Format/lint/resource/diff checks and document real evidence/limitations.
+Next is approved original announcement ownership; leave this step uncommitted.
+
+### Replay session next-episode agreement binding evidence (2026-12-09)
+
+network_session.gd now exposes explicit Android prepare_replay_session_next_episode
+and copied replay_session_next_episode_checkpoint. Preparation requires the current
+session reward receipt and matching complete backend source/reward/agreement tuple.
+It retains exact scene/backend IDs, generation and receipt before backend prepare;
+retries reuse that binding and the retained host seed. Deferred backend observation
+checks captured IDs/generation, independently validates the agreed native proposal,
+checks the exact sealed local agreement receipt and rechecks current source before
+recording. The result stays held on the original score/credits view. Stop clears
+binding/checkpoint/queued state, late callbacks are ignored, and changed local source
+or ownership hides the result. Recording returns early once complete; public reads
+still revalidate current source and native plan. No frame polling was added.
+
+Final source-stable, build-isolated runs both exited Godot zero:
+- build/replay-next-binding-final-report/report_1: two new distinct cases, no
+  errors/failures/flaky/skips/orphans. Actual ENet plus typed original held score
+  scene covers prerequisite refusal, explicit slow guest, one host seed/no guest
+  draw, copied same-plan results, retries, unchanged scene/generation/files/metadata/
+  global RNG/live campaign state, platform/scene/backend/generation/source guards,
+  stale callbacks and stop cleanup.
+- build/replay-next-binding-regression-report/report_1: three existing reward-session
+  cases pass cleanly, including no-wrap ownership, wrap both-original-credits-fade
+  gating, one reward draw, source/deferred cleanup. Ancestor suites excluded in
+  separate invocations, five distinct final cases without inherited repetition.
+
+Initial combined run was stopped for diagnosis. Two diagnostic runs exposed test
+wait starvation/insufficient callback wait, including secondary empty-result debug
+access errors; those are not passing evidence. The final wait observes recorded
+checkpoint presence without repeatedly deriving native plans, permits 120 seconds
+for the expensive validators between transport frames, and still asserts public
+results. Production agreement deadline is unchanged. Tracing was removed. Final
+new suite took 3m08s and reward regressions 1m45s on this host. Validation cost and
+phone responsiveness need measurement before automatic live scheduling; these runs
+are correctness evidence, not performance acceptance.
+
+Positive application/observer/wrap authority remains controlled by existing fixtures.
+No naturally earned campaign/observer traversal, physical phones, internet, APK or
+exported package handover. APPDATA profiles are build/replay-next-binding-profile
+and build/replay-next-binding-regression-profile, not normal player profiles. Both
+changed/new GDScript files pass project format/lint/resource checks and diff whitespace.
+No Rust/mechanics/timing, live settings/reward/profile application, new frontend,
+announcement, load/adoption or epoch/flight authority. Work stays uncommitted after
+pushed 0057bf3. Next: approved original replay next-episode announcement ownership,
+then entry/loading and automatic orchestration; retain performance investigation.

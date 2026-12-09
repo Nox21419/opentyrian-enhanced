@@ -890,3 +890,18 @@ checks. Five new plus eleven maintained regressions pass, with controlled reward
 application/observer provenance, not earned campaign/phone proof. Current session
 binding is next, then approved original announcement/entry/loading; no settings,
 profile, scene, epoch/flight or device/build authority added.
+
+## Replay session next-episode agreement binding addendum (2026-12-09)
+
+Read the session next-episode binding plan/evidence in docs/network-coop.md,
+network_session.gd prepare_replay_session_next_episode/checkpoint and
+network_mini_game_replay_next_episode_binding_test.gd. Explicit Android preparation
+binds current held reward, scene/backend/generation and exact local agreement.
+Deferred observation independently validates native plan and retains a copied held
+checkpoint only. Two new actual ENet/typed-scene cases and three reward-session
+regressions pass with controlled application/observer provenance. Public reads hide
+stale source/ownership; retries retain one host seed; stop/late callbacks are guarded.
+Validation is expensive in this harness: measure responsiveness before automatic
+scheduling; production agreement timeout remains unchanged. Next is approved
+original announcement ownership, then entry/loading. No scene/settings/profile,
+epoch/flight or device/build authority added.

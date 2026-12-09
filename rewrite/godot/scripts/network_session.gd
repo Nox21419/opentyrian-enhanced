@@ -14,6 +14,9 @@ const EpisodeTransition := preload("res://scripts/network_episode_transition.gd"
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
 const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+var _replay_next_binding := {}
+var _replay_next_checkpoint := {}
+var _replay_next_observation_queued := false
 var _replay_reward_binding := {}
 var _replay_reward_checkpoint := {}
 var _replay_reward_observation_queued := false
@@ -291,6 +294,9 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_replay_next_binding.clear()
+	_replay_next_checkpoint.clear()
+	_replay_next_observation_queued = false
 	_replay_reward_binding.clear()
 	_replay_reward_checkpoint.clear()
 	_replay_reward_observation_queued = false
@@ -478,6 +484,7 @@ func _backend_changed() -> void:
 	if _replay_shop_entering or _replay_score_entering or _replay_credits_entering:
 		return
 	_queue_replay_session_reward()
+	_queue_replay_session_next_episode()
 	if _restored_player_loading:
 		if not backend.running():
 			_end_progress_checked.call_deferred("restored_player_disconnected", _progress_generation)
@@ -3337,3 +3344,125 @@ func replay_session_next_episode_preview(seed: String) -> Dictionary:
 	if not builder.valid(plan, source, receipt.outcome) or replay_session_reward_checkpoint() != receipt:
 		return {}
 	return plan.duplicate(true)
+
+
+func prepare_replay_session_next_episode() -> bool:
+	if _stopping or platform_name.call() != "Android":
+		return false
+	var reward := replay_session_reward_checkpoint()
+	if reward.is_empty():
+		return false
+	var source: Dictionary = backend.replay_next_episode_agreement_source()
+	if (
+		source.is_empty()
+		or source.source != _replay_reward_binding.source
+		or source.reward != reward.outcome
+		or source.agreement != reward.agreement
+	):
+		return false
+	var scene: Node = current_scene.call()
+	var binding := {
+		"backend": backend.get_instance_id(),
+		"scene": scene.get_instance_id(),
+		"generation": _progress_generation,
+		"reward": reward,
+		"source": source,
+	}
+	if not _replay_next_binding.is_empty() and _replay_next_binding != binding:
+		return false
+	_replay_next_binding = binding.duplicate(true)
+	if not backend.prepare_replay_next_episode():
+		return false
+	_record_replay_session_next_episode()
+	return _replay_session_next_binding_current()
+
+
+func _replay_session_next_binding_current() -> bool:
+	var binding := _replay_next_binding.duplicate(true)
+	if binding.is_empty() or _stopping or _progress_generation != binding.generation:
+		return false
+	var scene: Node = current_scene.call()
+	if (
+		not is_instance_valid(backend)
+		or not backend.running()
+		or backend.get_instance_id() != binding.backend
+		or not is_instance_valid(scene)
+		or scene.get_instance_id() != binding.scene
+		or replay_session_reward_checkpoint() != binding.reward
+	):
+		return false
+	return backend.replay_next_episode_agreement_source() == binding.source
+
+
+func _replay_session_next_value() -> Dictionary:
+	if not _replay_session_next_binding_current():
+		return {}
+	var binding := _replay_next_binding.duplicate(true)
+	var plan: Dictionary = backend.replay_next_episode_result()
+	if plan.is_empty():
+		return {}
+	var builder := ReplayNext.new(Game.data_dir)
+	if not builder.valid(plan, binding.source.source, binding.source.reward):
+		return {}
+	var agreement: Dictionary = backend.replay_next_episode_checkpoint()
+	var expected := {
+		"domain": "replay_next_episode_agreement",
+		"source": binding.source.source.digest,
+		"reward": binding.source.reward.digest,
+		"reward_agreement": binding.source.agreement.digest,
+		"plan": plan.digest,
+		"context": binding.source.agreement.context.duplicate(true),
+		"held": true,
+	}
+	expected["digest"] = StoryData.digest(expected)
+	if agreement != expected or not _replay_session_next_binding_current():
+		return {}
+	var value := {
+		"domain": "replay_session_next_episode",
+		"reward": binding.reward.digest,
+		"source": binding.source.source.digest,
+		"plan": plan.duplicate(true),
+		"agreement": agreement.duplicate(true),
+		"held": true,
+	}
+	value["digest"] = StoryData.digest(value)
+	return value
+
+
+func _record_replay_session_next_episode() -> void:
+	if not _replay_next_checkpoint.is_empty():
+		return
+	var value := _replay_session_next_value()
+	if value.is_empty():
+		return
+	_replay_next_checkpoint = value
+	last_player_exit = "replay_next_episode_agreed"
+	changed.emit()
+
+
+func replay_session_next_episode_checkpoint() -> Dictionary:
+	if _replay_next_checkpoint.is_empty():
+		return {}
+	var value := _replay_session_next_value()
+	return value.duplicate(true) if value == _replay_next_checkpoint else {}
+
+
+func _queue_replay_session_next_episode() -> void:
+	if _replay_next_observation_queued or _replay_next_binding.is_empty():
+		return
+	_replay_next_observation_queued = true
+	_refresh_replay_session_next_episode.call_deferred(
+		_replay_next_binding.backend, _replay_next_binding.scene, _replay_next_binding.generation
+	)
+
+
+func _refresh_replay_session_next_episode(expected_backend: int, owner: int, generation: int) -> void:
+	if (
+		_replay_next_binding.is_empty()
+		or _replay_next_binding.backend != expected_backend
+		or _replay_next_binding.scene != owner
+		or _replay_next_binding.generation != generation
+	):
+		return
+	_replay_next_observation_queued = false
+	_record_replay_session_next_episode()
