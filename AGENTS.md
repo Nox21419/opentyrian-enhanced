@@ -978,3 +978,16 @@ Source/context/scene/backend/generation, stale callback/factory/Back/focus/disco
 stop guards add no settings/profile/epoch/runner/load authority. Next held original
 shop/direct-level routing/loading/adoption; automatic/earned/device/performance
 validation remains pending.
+
+## Replay episode shop/Start derivation addendum (2026-12-11)
+
+Read the completion assessment and replay shop derivation plan/evidence in
+docs/network-coop.md, network_mini_game_replay_episode_shop.gd and its test.
+Read-only native-validated menu/Start proposals preserve saved values/original map
+policy and share common identity despite local entry receipts. Internal restored
+data/projector helpers retain their public guards. Four new native/controlled ENet
+cases plus seven restored regressions pass; no live replay shop/Start agreement or
+loading is claimed. Current co-op remains LAN-source prototype; internet services,
+automatic/end-to-end campaign acceptance and physical-device/release proof remain.
+Next peer Start agreement/original shop handoff, then loading/adoption. No new
+frontend/settings/profile/epoch/runner/load authority added.

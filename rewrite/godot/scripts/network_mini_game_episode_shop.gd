@@ -87,6 +87,12 @@ static func menu(source: Dictionary, reward: Dictionary, plan: Dictionary, route
 		or plan.source_script_inputs != source.campaign.script_inputs
 	):
 		return {}
+	return _menu_data(plan, route, reward, source.digest, "restored_episode_shop")
+
+
+static func _menu_data(
+	plan: Dictionary, route: Dictionary, reward: Dictionary, prerequisite: String, domain: String
+) -> Dictionary:
 	var script: Dictionary = plan.entry
 	var map: Variant = script.get("map", PackedInt32Array())
 	if not Config.integer(script.get("section"), 1, 65534) or not map is PackedInt32Array or map.size() % 2 != 0:
@@ -95,11 +101,11 @@ static func menu(source: Dictionary, reward: Dictionary, plan: Dictionary, route
 		if not Config.integer(map[index], 1, 65535):
 			return {}
 	var result := {
-		"domain": "restored_episode_shop",
+		"domain": domain,
 		"source_plan": plan.digest,
 		"source_entry": route.digest,
 		"source_campaign": plan.source_campaign,
-		"prerequisite": source.digest,
+		"prerequisite": prerequisite,
 		"reward": reward.digest,
 		"episode": plan.settings.episode,
 		"script": script.duplicate(true),
@@ -122,6 +128,12 @@ func start(
 	var expected := menu(source, reward, plan, route)
 	if _campaign == null or expected.is_empty() or expected != owned_menu:
 		return {}
+	return _start_data(plan, route, expected, reward, source.digest, "restored_episode_shop_start")
+
+
+func _start_data(
+	plan: Dictionary, route: Dictionary, expected: Dictionary, reward: Dictionary, prerequisite: String, domain: String
+) -> Dictionary:
 	var map: PackedInt32Array = expected.script.get("map", PackedInt32Array())
 	var section: int = expected.script.section + 1 if map.is_empty() else map[-1]
 	var inputs: Dictionary = plan.script_inputs.duplicate(true)
@@ -144,13 +156,13 @@ func start(
 		return {}
 	var choice := {
 		"format_version": 1,
-		"domain": "restored_episode_shop_start",
+		"domain": domain,
 		"action": "arcade_start",
 		"sequence": 1,
 		"source_plan": plan.digest,
 		"source_entry": route.digest,
 		"source_campaign": plan.source_campaign,
-		"prerequisite": source.digest,
+		"prerequisite": prerequisite,
 		"menu": expected.digest,
 		"reward": reward.digest,
 		"section": section,

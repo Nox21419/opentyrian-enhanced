@@ -7888,3 +7888,48 @@ func _receive_replay_entry_story(packet: PackedByteArray) -> void:
 		_fail(owner.error)
 		return
 	_settle_replay_entry_story()
+
+
+func _replay_episode_shop_builder() -> RefCounted:
+	var ReplayShop := preload("res://scripts/network_mini_game_replay_episode_shop.gd")
+	return ReplayShop.new()
+
+
+func replay_episode_shop_menu() -> Dictionary:
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	var route := replay_episode_entry()
+	if source.is_empty() or announcement.is_empty() or route.is_empty():
+		return {}
+	var value: Dictionary = _replay_episode_shop_builder().menu(source, announcement, route)
+	return (
+		value
+		if (
+			running()
+			and replay_announcement_source() == source
+			and replay_announcement_receipt() == announcement
+			and replay_episode_entry() == route
+		)
+		else {}
+	)
+
+
+func replay_episode_shop_preview() -> Dictionary:
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	var route := replay_episode_entry()
+	var menu := replay_episode_shop_menu()
+	if menu.is_empty():
+		return {}
+	var value: Dictionary = _replay_episode_shop_builder().start(source, announcement, route, menu)
+	return (
+		value
+		if (
+			running()
+			and replay_announcement_source() == source
+			and replay_announcement_receipt() == announcement
+			and replay_episode_entry() == route
+			and replay_episode_shop_menu() == menu
+		)
+		else {}
+	)

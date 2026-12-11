@@ -1,6 +1,33 @@
 # Two-phone co-op: connection screen and implementation stages
 
-## Current status (2026-11-30)
+## Completion assessment (2026-12-11)
+
+The original internet two-phone co-op goal is **not nearly complete**. There is a
+substantial source-tested LAN foundation, but no two-phone/internet acceptance yet.
+
+- **LAN foundation:** ENet connection/startup, deterministic flight/input/pacing,
+  pause and supported ordinary campaign/UI transitions are implemented in source.
+  This is a prototype, not a verified Android release.
+- **Campaign integration tail:** optional mini-game/replay continuation now reaches
+  an explicitly owned original entry-story view/session checkpoint (826887b).
+  Replay shop/default Start derivation is source-tested; peer Start agreement,
+  original shop handoff, remaining route loading/adoption and automatic orchestration
+  still need integration. Many tail tests supply controlled prior-stage contracts;
+  passing them is not proof of an uninterrupted naturally earned campaign run.
+- **Internet milestone:** current transport is ENet/manual address. Native internet
+  transport, signaling/rooms, NAT traversal and relay fallback remain unimplemented.
+  No dedicated game-simulation server is planned; signaling/relay services are still
+  operating dependencies for the planned internet design.
+- **Acceptance/release:** independent-process multi-level/long/adverse-network and
+  lifecycle journeys, performance measurements, physical Android phones, actual
+  separate-network direct/relay sessions and exported-package checks remain pending.
+
+Next implementation boundary: replay shop Start peer agreement and the approved
+original host-shop/guest-wait handoff, followed by loading/adoption. End-to-end LAN
+and internet acceptance remain separate milestones from the individual source tests.
+Detailed dated plans/evidence below distinguish implemented and held-only stages.
+
+## Prototype checkpoint (2026-11-30; historical detail)
 
 **The source now includes an Android-only LAN co-op prototype with supported
 level continuation. It has
@@ -12833,3 +12860,78 @@ timing/RNG change, extra seed, profile/settings/equipment application, automatic
 route scheduling, epoch/runner/preparation/load/adoption authority. Work remains
 uncommitted after pushed 997b293. Next consume held original shop/direct-level
 routing and loading/adoption, then automatic/earned/device validation.
+
+### Replay episode shop/Start derivation plan (2026-12-11)
+
+Entry-story handoff is pushed as 826887b. Add detached read-only replay shop/menu
+and default Arcade Start derivation from current full announcement/next-plan reward
+evidence plus the receipt-gated held entry route. Validate the full route with the
+replay entry model, including any owned story receipt/context/background; require
+shop stage and independently current native plan. Preserve original equipment,
+full-width cash, carry/history, initial/active difficulty, exact eight script inputs,
+map/default destination policy and supported native stop handling.
+
+Factor only already-validated menu-data formatting and native Start projection from
+the restored shop model into internal helpers, retaining its public validators and
+behavior. Reuse those helpers for replay without fabricating plan/announcement/story
+receipts or changing mechanics. Derive a shared entry identity by omitting only
+peer-local reward_source/next_agreement receipt IDs from a validated route. Menu and
+Start proposals use this common identity while their caller retains full local
+validation; both peers must derive identical proposals. Retain shared replay
+application/effect/checkpoint lineage. These held descriptors grant no purchases,
+save, profile/settings/equipment application, peer Start agreement or loader authority.
+
+Expose read-only backend replay_episode_shop_menu/preview APIs, rechecking current
+source and owned entry before return, copying results. No new frontend/menu scene,
+session scheduling, seed draw, epoch, runner or native adoption. Direct-level,
+story-pending, blocked/unaccounted effects and malformed/resealed source/menu refuse
+shop derivation. Native unsupported/nested mini-game Start refuses; supported stops
+remain held, including story effects still needing ownership after Start.
+
+Test native-backed and controlled synthetic initial shop scripts with independent
+local receipts, shared menu/Start identity, exact original native fields/section
+choice, no global RNG or source mutation, both players' preserved saved values,
+refused incomplete/forged lineage/route/menu/unsupported native results. A current
+backend contract may be supplied for read-only API guards, clearly labeled; previous
+scene/ORI1 tests cover actual receipt creation separately. Run restored shop/Start
+regressions, pin/restore Capture rng-seed for inherited fixtures, isolated APPDATA
+and stable source, format/lint/resources/diff. Next peer Start agreement and approved
+original shop session handoff, then loading/adoption/automatic/device milestones.
+Leave changes uncommitted: commit authorization was spent on 826887b.
+
+### Replay episode shop/Start derivation evidence (2026-12-11)
+
+Implemented network_mini_game_replay_episode_shop.gd and read-only backend menu/
+preview APIs. Full current replay source/native plan, announcement and entry/story
+receipt validate before shop-stage derivation. Internal restored menu-data/Start
+helpers are reused after public restored validators; restored behavior is unchanged.
+A validated route's shared identity excludes only local reward_source/next_agreement
+IDs, so independent peers derive equal menu/Start proposals while full local proof
+is still checked. Shared application/effect/checkpoint lineage, saved cash/equipment/
+carry/history/difficulty and exact original native script inputs remain intact.
+Backend returns fresh copies and rechecks current source/announcement/entry before
+return. No live menu, writer, agreement packet, settings/equipment application,
+new seed/epoch/runner or loader authority is added; all proposals remain held.
+
+build/replay-shop-report/report_2: actual Godot exit zero, eleven distinct cases,
+no errors/failures/flaky/skips/orphans, 29s. Four new plus seven restored shop/Start
+regressions; ancestors excluded without repetition. New native-backed post-shop
+cases cover section+1/last-map default choice, exact eight native arguments/script
+output, both players' saved values, unchanged source/global RNG and common proposals
+from different local receipts. Synthetic initial shop scripts/announcement/entry
+contracts are supplied, not naturally earned campaign evidence. Pending-story,
+missing/resealed route/menu/source, direct-level route and nested mini-game native
+Start refuse; episode_end stays held. Actual ENet connects read-only API fixtures
+with supplied current entry authority: missing prerequisites refuse, results copy,
+source loss/stop revoke and no live campaign/seed application occurs. This is not a
+new peer Start agreement or a live replay shop scene test.
+
+Existing original restored menu/Options/Start and agreement/source/failure tests
+pass. Capture rng-seed is pinned/restored through inherited fixtures; APPDATA is
+build/replay-shop-profile. Four changed/new GDScript files pass configured format/
+lint/resource checks and diff whitespace. No Rust/mechanics/timing, extra RNG draw,
+profile/settings/equipment or native adoption changes. No device/internet/performance
+or exported package handover proof. Completion assessment at the top now separates
+LAN source progress from remaining campaign integration, internet services and
+acceptance milestones. New work remains uncommitted after pushed 826887b. Next peer
+Start agreement and approved original shop handoff, then route loading/adoption.
