@@ -1072,3 +1072,21 @@ unchanged. Four new typed-view/ENet cases plus fourteen shop/entry/restored regr
 pass. Prior campaign/session receipts are fixtures; host pixels serialized because
 VGA is shared, not independent phone/earned-flow proof. Next receipt-gated loading/
 adoption, then automatic/end-to-end/device/internet and release acceptance.
+
+
+## Replay episode load manifest addendum (2026-12-11)
+
+Read the replay episode load manifest plan/evidence in docs/network-coop.md,
+network_mini_game_replay_episode_load.gd, its test and backend
+replay_episode_load_manifest. This is distinct from the older mini-game replay
+preparation/load path. Genuine native entry/Start/after-shop receipts bind separate
+replay request/load domains, exact saved values/scripts/presentation/history and
+current source identity/configuration. Normalize only local proof lineage to one
+shared manifest; grammar/seals alone grant no authority. Restored public grammar
+stays strict through shared internal helpers. Four new intent/native/ENet cases
+plus seven restored-load regressions pass, including actual ORK1/ORT1 and source
+content capture. Restored agreement tests now wait on the existing completion hint,
+then fully validate receipts/drift; production deadlines unchanged. Prior campaign/
+script contracts remain fixtures. Next detached native target preparation, then
+peer load agreement/adoption; no replay episode target runner/load/adoption or
+phone/internet/release acceptance is claimed by this manifest-only step.

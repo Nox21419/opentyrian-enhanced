@@ -8283,3 +8283,58 @@ func _receive_replay_after_shop_story(packet: PackedByteArray) -> void:
 		_fail(owner.error)
 		return
 	_settle_replay_after_shop_story()
+
+
+func _replay_episode_load_builder() -> RefCounted:
+	var ReplayEpisodeIntent := preload("res://scripts/network_mini_game_replay_episode_load.gd")
+	return ReplayEpisodeIntent.new()
+
+
+## Read-only intent; only current owned receipts may become a replay load manifest.
+func replay_episode_load_manifest() -> Dictionary:
+	if not running() or _preparation == null:
+		return {}
+	var preparation: RefCounted = _preparation
+	if not preparation.verify_current():
+		return {}
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	var entry := replay_episode_entry()
+	if source.is_empty() or announcement.is_empty() or entry.is_empty():
+		return {}
+	var choice := {}
+	var agreement := {}
+	var after := {}
+	if entry.get("stage") == "shop":
+		choice = replay_episode_shop_start_result()
+		agreement = replay_episode_shop_start_checkpoint()
+		after = replay_episode_after_shop()
+	var context := story_context()
+	var anchor := {
+		"identity": preparation.identity(), "configuration": RestoredLoadSettings.digest(preparation.configuration())
+	}
+	var value: Dictionary = _replay_episode_load_builder().build(
+		source, announcement, entry, choice, agreement, after, anchor, context
+	)
+	if (
+		not running()
+		or _preparation != preparation
+		or not preparation.verify_current()
+		or preparation.identity() != anchor.identity
+		or RestoredLoadSettings.digest(preparation.configuration()) != anchor.configuration
+		or replay_announcement_source() != source
+		or replay_announcement_receipt() != announcement
+		or replay_episode_entry() != entry
+		or story_context() != context
+	):
+		return {}
+	if (
+		entry.stage == "shop"
+		and (
+			replay_episode_shop_start_result() != choice
+			or replay_episode_shop_start_checkpoint() != agreement
+			or replay_episode_after_shop() != after
+		)
+	):
+		return {}
+	return value

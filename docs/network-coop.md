@@ -14,7 +14,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
   the read-only post-Start ledger and ORT1 story coordination are source-tested.
   The original post-shop story view/session checkpoint is now source-tested.
-  Remaining loading/adoption and automatic orchestration need integration. Many tail tests supply controlled
+  A native-validated replay load manifest/request builder is now source-tested;
+  native target preparation, load agreement/adoption and automatic orchestration remain. Many tail tests supply controlled
   prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
@@ -25,8 +26,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: receipt-gated replay level loading/adoption from the
-held entry/post-shop destinations. End-to-end LAN
+Next implementation boundary: detached native target preparation from the replay
+load manifest, then peer load agreement/adoption. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13375,3 +13376,112 @@ and is not counted as validation. No phone/internet/performance/exported-package
 acceptance. Full plan/refinement preceded corresponding edits. New work remains
 uncommitted after a829354. Next receipt-gated native loading/adoption, then automatic/
 earned/device/internet acceptance.
+
+### Replay episode load manifest plan (2026-12-11)
+
+After pushed bf8ccfe, implement the first loading boundary as a detached read-only
+manifest/request builder and backend accessor. No native target preparation, wire
+load agreement, epoch/runner adoption or UI/session change in this step. A genuine
+replay entry projector independently validates full current source/announcement and
+completed entry receipt. Direct entry must be held stage level with no shop data;
+shop entry requires independently rederived native Start, exact local ORK1 proof and
+exact completed after-shop route/receipt from the genuine replay after-shop builder.
+Pending story/blocked/map/mini-game/autosave/unaccounted music never become requests.
+
+Share maintained restored request construction/strict grammar only via internal
+parameterized helpers; public restored build/valid_manifest/valid_request retain
+their strict domains. Replay request/load domains remain distinct and refused by
+ordinary/restored loaders until a separately owned preparation adapter exists.
+Preserve exact configuration, active/initial difficulties, already agreed seed,
+11-value loadouts/lives, signed cash bits, carry, explicit eight script inputs,
+pre/post-shop script receipts/presentation context, bonus flag and episode history/
+observer-reset intent. Normalize only local receipt lineage for shared entry/after
+identities so independent peer-local proofs derive one common manifest; retain
+source_application/effect_inputs/campaign_checkpoint and verified original anchor.
+Do not raise canonical limits or hash the deeply nested full proof into the manifest.
+Full current evidence remains required to build; grammar/seals alone grant no authority.
+
+Backend requires running and a current source preparation, captures its identity/
+configuration plus actual announcement/entry/Start/after route receipts, derives with
+the genuine current native projector, then rechecks all source values and preparation
+identity/configuration/currentness. No frame polling or caller-supplied finish receipt.
+Return copies; source/native/anchor changes, missing commitment or stop revoke access.
+
+Tests cover native direct and shop destinations, completed pre/post-shop stories and
+pending-story rejection, shared identity despite local receipts, exact preserved
+request fields/RNG, strict missing/extra/resealed/domain/history/script/receipt
+refusal and unchanged old public grammar. Real ENet earns ORK1/ORT1 where needed
+with supplied prior campaign contracts, verifies the backend manifest gate/copies/
+revocation and no new runner/epoch/seed effects against real captured source content.
+Use pinned Capture seed, isolated APPDATA and stable source. Run new tests plus
+restored load regressions and configured format/lint/resource/whitespace checks.
+Update evidence/map and leave new work uncommitted; next detached native preparation,
+then peer agreement/adoption and automatic/earned/device/internet acceptance.
+
+Load-manifest validation refinement: the restored-load regression's wait loop repeatedly
+invoked full native/content receipt verification between packet processing turns.
+Diagnostic comparison against the HEAD builder proved both peers' manifests exactly
+equal before/after helper extraction. That polling run dropped the host preparation;
+using the existing timer-only completion hint allowed the same five-message exchange
+and both final fully validated receipts to complete. Change only the test scheduling
+condition to the existing hint, retaining all receipt/equality/target-drift assertions;
+do not extend production deadlines or weaken receipt validation. Remove temporary
+baseline/diagnostic scripts before final runs and rerun new/restored suites on stable
+source. This extra validation work adds no production flow or mechanics change.
+
+
+### Replay episode load manifest evidence (2026-12-11)
+
+Pushed bf8ccfe, then added network_mini_game_replay_episode_load.gd and read-only
+backend replay_episode_load_manifest. Genuine entry/native projection validates
+complete source/announcement/completed entry; shop routes independently validate
+native Start/local ORK1 proof and exact completed after-shop route/receipt. Pending
+stories and blocked destinations produce no request. Original internal construction/
+grammar helpers are shared while restored public build/valid_manifest/valid_request
+retain strict domains. Replay request/load domains and three replay lineage fields
+are separate; grammar/seals alone do not grant loader or adoption authority.
+
+Requests retain original saved equipment/lives/cash/carry, both difficulty values,
+agreed seed, explicit eight script inputs, bonus flag, pre/post-shop receipts and
+final presentation context. Manifests bind source content/configuration, original
+history/observer-reset intent and replay application/effect/checkpoint identities.
+Only peer-local receipt lineage is normalized for common entry/after identities;
+full native/source/actual receipt verification precedes construction. Backend captures
+current preparation/identity/configuration and actual owned route evidence, then
+rechecks them after derivation. Returns copies; source/native changes or stop revoke
+access. No target runner, load wire/epoch/adoption, scene/UI, writer or gameplay/RNG
+change is implemented in this step.
+
+build/replay-episode-load-verified-report/report_1: actual Godot exit zero, 11 distinct
+cases (four new replay intent/native/ENet, seven restored-load), 5m20s, no errors,
+failures, flaky, skips or orphans. New tests cover shared manifests despite local
+receipts, exact preserved data/RNG, direct entry and completed pre/post-shop story
+receipts, pending/stale refusal, missing/extra/resealed fields/history/inputs/domains,
+old public grammar refusing replay domains, and actual ORK1 then ORT1 backend gates
+with real captured source content/configuration. Manifest stays absent before both
+finishes; copied output/current anchor and unchanged source config/no simulation/
+seed advance, native/source revocation and stop are checked. Initial shop/maps/direct
+entry and story effects are controlled contracts around native level projection;
+prior campaign authority is supplied, not a naturally earned independent-phone run.
+
+Existing restored tests verify independent native target parity/source preservation,
+actual five-message agreement/held receipt and target drift, strict/direct manifests,
+source/owner/configuration/identity changes, story receipt gates and protocol failures.
+A regression wait loop repeatedly called full receipt/content/native verification
+before processing packets and timed out/dropped host preparation. Temporary comparison
+against HEAD's builder proved identical old/current manifests for both peers. Waiting
+on the existing lightweight completion hint allowed the same exchange and full final
+receipt validation; only test scheduling was changed, retaining equality and target-
+drift assertions. Production deadlines/full validation remain unchanged. Temporary
+baseline/diagnostic scripts were removed before final tests. Earlier discovery also
+caught an inherited ReplayLoad name collision, a missing explicit bool annotation,
+and a fixture defaulting to another shop; corrected before the verified run. Nested
+shop rejection remains intact. One compile-broken exploratory run was stopped and
+is not validation; an earlier four-case new-suite run separately passed.
+
+Configured format/lint on five GDScripts, literal resource paths and diff whitespace
+pass. Inherited Capture seed pin/restore, isolated build/replay-episode-load-profile
+APPDATA and stable source through each native run used. No phone/internet/performance/
+exported-package acceptance. Plan/refinement preceded corresponding edits. Work
+remains uncommitted after bf8ccfe. Next detached native target preparation, then peer
+load agreement/adoption and automatic/earned/device/internet acceptance.

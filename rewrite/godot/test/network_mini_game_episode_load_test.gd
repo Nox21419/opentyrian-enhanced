@@ -88,11 +88,7 @@ func test_restored_load_real_enet_five_message_receipt_stays_held_and_target_dri
 	assert_bool(peers[0].offer_restored_episode_load()).is_true()
 	assert_dict(peers[0].restored_episode_load_receipt()).is_empty()
 	await _until_load(
-		func():
-			return (
-				not peers[0].restored_episode_load_receipt().is_empty()
-				and not peers[1].restored_episode_load_receipt().is_empty()
-			)
+		func(): return peers[0].restored_episode_load_complete_hint() and peers[1].restored_episode_load_complete_hint()
 	)
 	var receipt: Dictionary = peers[0].restored_episode_load_receipt()
 	assert_dict(receipt).is_not_empty()

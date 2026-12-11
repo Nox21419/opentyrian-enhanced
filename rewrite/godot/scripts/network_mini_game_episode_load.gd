@@ -91,11 +91,6 @@ static func build(
 		entry, plan, announcement, entry.get("story_receipt", {}), story.get("context", {}), story.get("background", "")
 	):
 		return {}
-	var route := entry
-	var script_source: String = plan.digest
-	var parent := ""
-	var entry_script := {}
-	var inputs: Dictionary = plan.script_inputs
 	if entry.stage == "shop":
 		var after_story: Dictionary = after.get("story", {})
 		var expected := After.derive(
@@ -112,13 +107,43 @@ static func build(
 			or choice.get("reward") != reward.digest
 		):
 			return {}
-		route = after
-		script_source = choice.digest
-		parent = plan.digest
-		entry_script = entry.script.duplicate(true)
-		inputs = choice.script_inputs
 	elif entry.stage != "level" or not choice.is_empty() or not after.is_empty():
 		return {}
+	return _build_intent(
+		plan,
+		entry,
+		choice,
+		after,
+		reward,
+		anchor,
+		context,
+		{
+			"previous_history": source.campaign.history,
+			"prerequisite": source.digest,
+			"source_campaign": source.campaign.digest,
+			"manifest_domain": "restored_episode_load",
+			"request_domain": "restored_episode_request"
+		}
+	)
+
+
+## Caller has independently validated source/native routes; shared data construction only.
+static func _build_intent(
+	plan: Dictionary,
+	entry: Dictionary,
+	choice: Dictionary,
+	after: Dictionary,
+	reward: Dictionary,
+	anchor: Dictionary,
+	context: Dictionary,
+	metadata: Dictionary
+) -> Dictionary:
+	var has_shop: bool = entry.stage == "shop"
+	var route: Dictionary = after if has_shop else entry
+	var script_source: String = choice.digest if has_shop else plan.digest
+	var parent: String = plan.digest if has_shop else ""
+	var entry_script: Dictionary = entry.script.duplicate(true) if has_shop else {}
+	var inputs: Dictionary = choice.script_inputs if has_shop else plan.script_inputs
 	var script: Dictionary = route.script
 	var settings: Dictionary = plan.settings.duplicate(true)
 	settings["level_file"] = script.get("lvl_file_num")
@@ -131,7 +156,7 @@ static func build(
 		"context", entry.get("story_receipt", {}).get("context", context)
 	)
 	var request := {
-		"domain": "restored_episode_request",
+		"domain": metadata.request_domain,
 		"configuration": settings,
 		"carry": plan.carry.duplicate(),
 		"bonus_level": script.get("bonus", false) or script.get("normal_bonus", false),
@@ -152,28 +177,32 @@ static func build(
 	}
 	request["digest"] = Data.digest(request)
 	var manifest := {
-		"domain": "restored_episode_load",
+		"domain": metadata.manifest_domain,
 		"source_identity": anchor.get("identity", {}).duplicate(true),
 		"source_configuration": anchor.get("configuration", ""),
-		"prerequisite": source.digest,
-		"source_campaign": source.campaign.digest,
+		"prerequisite": metadata.prerequisite,
+		"source_campaign": metadata.source_campaign,
 		"source_plan": plan.digest,
 		"source_entry": entry.digest,
 		"source_choice": choice.get("digest", ""),
 		"source_after": after.get("digest", ""),
 		"request": request,
-		"previous_history": source.campaign.history.duplicate(true),
+		"previous_history": metadata.previous_history.duplicate(true),
 		"history": plan.history.duplicate(true),
 		"reset_episode_observer": true
 	}
 	manifest["digest"] = Data.digest(manifest)
-	return manifest if valid_manifest(manifest) else {}
+	return manifest if _valid_manifest(manifest, metadata.manifest_domain, metadata.request_domain) else {}
 
 
 static func valid_manifest(value: Dictionary) -> bool:
+	return _valid_manifest(value, "restored_episode_load", "restored_episode_request")
+
+
+static func _valid_manifest(value: Dictionary, manifest_domain: String, request_domain: String) -> bool:
 	if (
 		value.size() != FIELDS.size()
-		or value.get("domain") != "restored_episode_load"
+		or value.get("domain") != manifest_domain
 		or value.get("reset_episode_observer") != true
 	):
 		return false
@@ -204,7 +233,7 @@ static func valid_manifest(value: Dictionary) -> bool:
 		or (value.previous_history.repeated and not value.history.repeated)
 	):
 		return false
-	if not valid_request(value.get("request")):
+	if not _valid_request(value.get("request"), request_domain):
 		return false
 	return (
 		value.request.source == (value.source_plan if value.source_choice.is_empty() else value.source_choice)
@@ -213,10 +242,14 @@ static func valid_manifest(value: Dictionary) -> bool:
 
 
 static func valid_request(request: Variant) -> bool:
+	return _valid_request(request, "restored_episode_request")
+
+
+static func _valid_request(request: Variant, request_domain: String) -> bool:
 	if (
 		not request is Dictionary
 		or request.size() != 15
-		or request.get("domain") != "restored_episode_request"
+		or request.get("domain") != request_domain
 		or not Shop._sealed(request)
 		or not LevelConfig.valid(request.get("configuration"))
 	):
