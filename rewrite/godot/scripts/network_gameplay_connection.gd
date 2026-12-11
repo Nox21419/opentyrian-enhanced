@@ -132,6 +132,10 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayEpisodeShopAgreement := preload("res://scripts/network_mini_game_replay_episode_shop_agreement.gd")
+const ReplayEpisodeShopWire := preload("res://scripts/network_mini_game_replay_episode_shop_protocol.gd")
+var _replay_episode_shop: RefCounted
+var _replay_episode_shop_early := {}
 const ReplayEntryStory := preload("res://scripts/network_mini_game_replay_entry_story_connection.gd")
 const ReplayEntryStoryWire := preload("res://scripts/network_mini_game_replay_entry_story_protocol.gd")
 var _replay_entry_story: RefCounted
@@ -698,6 +702,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_next_episode()
 	_poll_replay_announcement()
 	_poll_replay_entry_story()
+	_poll_replay_episode_shop()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
 		if not _replay_screens.error.is_empty():
@@ -2755,6 +2760,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredEndingWire.MAGIC.to_utf8_buffer():
 		_receive_restored_ending(packet)
 		return
+	if packet.slice(0, 4) == ReplayEpisodeShopWire.MAGIC.to_utf8_buffer():
+		_receive_replay_episode_shop(packet)
+		return
 	if packet.slice(0, 4) == ReplayEntryStoryWire.MAGIC.to_utf8_buffer():
 		_receive_replay_entry_story(packet)
 		return
@@ -3242,6 +3250,8 @@ func _settle_mini_game() -> bool:
 
 
 func _clear_mini_game() -> void:
+	_replay_episode_shop = null
+	_replay_episode_shop_early.clear()
 	_replay_entry_story = null
 	_replay_entry_binding.clear()
 	_replay_entry_early.clear()
@@ -7933,3 +7943,128 @@ func replay_episode_shop_preview() -> Dictionary:
 		)
 		else {}
 	)
+
+
+func replay_episode_shop_agreement_source() -> Dictionary:
+	var source := replay_announcement_source()
+	var announcement := replay_announcement_receipt()
+	var route := replay_episode_entry()
+	return (
+		{"source": source, "announcement": announcement, "route": route}
+		if running() and not source.is_empty() and not announcement.is_empty() and not route.is_empty()
+		else {}
+	)
+
+
+func prepare_replay_episode_shop_start() -> bool:
+	if not running():
+		return false
+	if _replay_episode_shop != null:
+		return _settle_replay_episode_shop()
+	var source := replay_episode_shop_agreement_source()
+	var choice := replay_episode_shop_preview()
+	if source.is_empty() or choice.is_empty():
+		return false
+	if (
+		not _replay_episode_shop_early.is_empty()
+		and (_replay_episode_shop_early.source != source or _replay_episode_shop_early.candidate != choice)
+	):
+		return _fail("replay_shop_early_source_changed")
+	var owner := ReplayEpisodeShopAgreement.new()
+	if not owner.begin_replay(
+		source.source.agreement.context, replay_episode_shop_agreement_source, _replay_episode_shop_builder()
+	):
+		return _fail(owner.error)
+	if owner.candidate_digest() != choice.digest or replay_episode_shop_agreement_source() != source:
+		return _fail("replay_shop_source_changed")
+	_replay_episode_shop = owner
+	if not _replay_episode_shop_early.is_empty():
+		var early := _replay_episode_shop_early.duplicate(true)
+		_replay_episode_shop_early.clear()
+		if Time.get_ticks_msec() >= early.deadline or not owner.receive(early.packet):
+			return _fail("replay_shop_early_invalid")
+	return _settle_replay_episode_shop()
+
+
+func propose_replay_episode_shop_start() -> bool:
+	if not running() or player_for_view() != 1 or not prepare_replay_episode_shop_start():
+		return false
+	var owner: RefCounted = _replay_episode_shop
+	if not owner.propose():
+		return _fail(owner.error)
+	return _settle_replay_episode_shop()
+
+
+func replay_episode_shop_start_result() -> Dictionary:
+	return _replay_episode_shop.result() if running() and _replay_episode_shop != null else {}
+
+
+func replay_episode_shop_start_checkpoint() -> Dictionary:
+	return _replay_episode_shop.checkpoint() if running() and _replay_episode_shop != null else {}
+
+
+func _settle_replay_episode_shop() -> bool:
+	if not running() or _replay_episode_shop == null:
+		return false
+	var owner: RefCounted = _replay_episode_shop
+	if not owner.settle(_connection.transport):
+		return _fail(owner.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_episode_shop() -> void:
+	if not running():
+		return
+	if not _replay_episode_shop_early.is_empty() and Time.get_ticks_msec() >= _replay_episode_shop_early.deadline:
+		_fail("replay_shop_early_timeout")
+	elif _replay_episode_shop != null and not _replay_episode_shop.poll():
+		_fail(_replay_episode_shop.error)
+
+
+func _receive_replay_episode_shop(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEpisodeShopWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_shop_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := replay_episode_shop_agreement_source()
+	var choice := replay_episode_shop_preview()
+	if (
+		source.is_empty()
+		or choice.is_empty()
+		or message.epoch != source.source.agreement.context.epoch
+		or message.tick != source.source.agreement.context.tick
+		or message.decision != 1
+	):
+		_fail("replay_shop_prerequisite_missing")
+		return
+	if _replay_episode_shop == null:
+		if context.player != 2 or message.kind != "offer":
+			_fail("replay_shop_before_preparation")
+			return
+		if message.entry != choice.source_entry or message.digest != choice.digest:
+			_fail("replay_shop_early_choice_mismatch")
+			return
+		if not _replay_episode_shop_early.is_empty():
+			if (
+				_replay_episode_shop_early.packet != packet
+				or _replay_episode_shop_early.source != source
+				or _replay_episode_shop_early.candidate != choice
+			):
+				_fail("conflicting_early_replay_shop")
+			return
+		_replay_episode_shop_early = {
+			"packet": packet.duplicate(),
+			"source": source.duplicate(true),
+			"candidate": choice.duplicate(true),
+			"deadline": Time.get_ticks_msec() + ReplayEpisodeShopAgreement.TIMEOUT_MS
+		}
+		return
+	var owner: RefCounted = _replay_episode_shop
+	if not owner.receive(packet):
+		_fail(owner.error)
+		return
+	_settle_replay_episode_shop()

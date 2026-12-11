@@ -991,3 +991,16 @@ loading is claimed. Current co-op remains LAN-source prototype; internet service
 automatic/end-to-end campaign acceptance and physical-device/release proof remain.
 Next peer Start agreement/original shop handoff, then loading/adoption. No new
 frontend/settings/profile/epoch/runner/load authority added.
+
+## Replay shop Start peer agreement addendum (2026-12-11)
+
+Read the current completion assessment and replay Start agreement plan/evidence in
+docs/network-coop.md, network_mini_game_replay_episode_shop_agreement.gd, ORK1 codec
+and its agreement test. Full local evidence/native candidate binds maintained
+actual-send offer/ack/commit barriers; early host offer waits for explicit guest
+preparation with source/candidate/deadline guards. Four new queued/native/ENet cases
+plus eleven restored/startup regressions pass. Timer-only poll and guarded copied
+result/local receipt grant no menu/settings/profile/epoch/runner/load authority.
+Older replay-shop path remains separate. Prior entry contracts are supplied; no
+live replay shop or earned/device proof. Next approved original shop session handoff,
+then post-Start routing/loading/adoption; internet/end-to-end milestones remain.

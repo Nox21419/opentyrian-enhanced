@@ -10,7 +10,7 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   This is a prototype, not a verified Android release.
 - **Campaign integration tail:** optional mini-game/replay continuation now reaches
   an explicitly owned original entry-story view/session checkpoint (826887b).
-  Replay shop/default Start derivation is source-tested; peer Start agreement,
+  Replay shop/default Start derivation and backend peer agreement are source-tested;
   original shop handoff, remaining route loading/adoption and automatic orchestration
   still need integration. Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
@@ -22,8 +22,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: replay shop Start peer agreement and the approved
-original host-shop/guest-wait handoff, followed by loading/adoption. End-to-end LAN
+Next implementation boundary: the approved original host-shop/guest-wait session
+handoff consuming the matched replay Start, followed by loading/adoption. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -12935,3 +12935,77 @@ or exported package handover proof. Completion assessment at the top now separat
 LAN source progress from remaining campaign integration, internet services and
 acceptance milestones. New work remains uncommitted after pushed 826887b. Next peer
 Start agreement and approved original shop handoff, then route loading/adoption.
+
+### Replay shop Start peer agreement plan (2026-12-11)
+
+Shop derivation is pushed as 7a9e89b. Reuse maintained episode-shop offer/ack/commit
+and actual-send barriers through a replay-specific provider-bound adapter and ORK1
+fixed 96-byte codec. Independent current providers supply full announcement source,
+completed announcement receipt and held entry route, including any owned entry-story
+receipt. Require exact local role/session/epoch/tick/decision context and a genuine
+replay shop builder; independently derive and retain the complete shared native
+Start choice. Revalidate source and native candidate before propose/receive/send/
+result/checkpoint, with source checks after derivation/send. Only host proposes;
+result requires committed/flushed send accounting. Return copies and a sealed local
+held checkpoint; no settings/profile/equipment or epoch/runner/loader authority.
+
+Do not override base complete with expensive validation: base poll uses it, so timer
+polling must remain native/hash-free. Explicit result/action checks perform full
+validation. Backend preparation refuses missing shop prerequisites without remote
+activation, retains one owner and candidate across retries. A verified early host
+Offer may wait for explicit guest preparation; snapshot complete local source and
+candidate, retain original deadline, duplicates do not extend it. Reject conflicts,
+source/native change, future/malformed/premature traffic and expiry. Decode/forward
+ORK1 only at exact size, preserve old domains; ignore foreign/prior sessions/epochs.
+Reset/stop clears owner/early state. No automatic menu/session handoff or new UI.
+
+Test queued/native and real ENet controlled sources: independent local receipts/common
+candidate, host-only propose, offer/ack/commit actual-send boundaries, receipt/result
+copies, source/native revocation, wrong role/domain/size/context/digest, premature
+ACK/commit, send failure and timer-only poll. Backend slow guest/explicit preparation,
+retained candidate/deadline, early conflict/source/timeout and stop checks. Use pinned
+Capture rng-seed/restored options, isolated APPDATA and stable source. Existing
+restored-shop and startup regressions, format/lint/resources/diff. Positive prior
+route/receipt contracts remain supplied, not naturally earned campaign/phone proof.
+Next approved original shop scene/session ownership, then loading/adoption and
+end-to-end/internet milestones; leave work uncommitted after single commit 7a9e89b.
+
+### Replay shop Start peer agreement evidence (2026-12-11)
+
+Implemented network_mini_game_replay_episode_shop_agreement.gd, ORK1 fixed 96-byte
+codec and explicit backend prepare/propose/result/checkpoint APIs. Maintained actual-
+send offer/ack/commit barriers compare one independently derived shared native Start
+choice. Full local source/announcement/entry evidence is retained; candidate/native
+source is rechecked at action/send/result boundaries and source after send. Copied
+results and sealed local receipt stay held. Base complete/poll remain cheap transport
+state, with no native/hash polling; verified result/checkpoint APIs enforce current
+candidate. A verified early host Offer retains full local source/candidate and original
+deadline until explicit guest preparation; duplicates cannot extend it. Source/native
+change, timeouts, wrong/future/premature controls and conflicts refuse authority.
+Stop clears new owner/early state. Existing older replay-shop fields/protocol routing
+are preserved under distinct new ReplayEpisodeShop names. No new UI/session menu
+handoff, profile/settings/equipment/epoch/runner or load/adoption authority.
+
+build/replay-shop-agreement-verified-report/report_1: actual Godot exit zero,
+15 distinct cases, no errors/failures/flaky/skips/orphans, 46s. Four new queued/native/
+real ENet cases plus seven restored-shop and four startup regressions; ancestors
+excluded without repeats. New cases verify independent local receipts/common choice,
+host-only propose, result hidden until actual offer/ACK/commit sends, premature ACK/
+commit refusal, copied held result/receipt, native/source revocation, wrong role/domain/
+size, failed send, timeout and timer-only poll. ENet covers missing prerequisite,
+explicit slow guest/retained candidate/duplicate deadline, native change while early,
+ignored foreign/prior contexts, future/premature/bad-digest rejection and stop cleanup.
+ORK1 exact-size startup forwarding passes. Positive prior announcement/entry authority
+and synthetic initial shop scripts are supplied contracts, not earned traversal or
+live replay shop tests; post-shop native projection is exercised. No device/internet/
+performance or exported-package handover proof.
+
+Initial discovery found naming collisions with the older replay-shop path; distinct
+ReplayEpisodeShop names fixed these without changing the older path. Direct isolated
+--check-only diagnostics also lack the Game autoload; the full project test run above
+is the compilation/execution evidence. Inherited Capture rng-seed pin/restore keeps
+score fixtures deterministic; APPDATA is build/replay-shop-agreement-profile. Six
+changed/new GDScript files pass configured format/lint/resource checks and diff
+whitespace. No Rust/mechanics/timing or extra seed/RNG behavior introduced. Work
+remains uncommitted after pushed 7a9e89b. Next approved original shop session handoff,
+then post-Start routing/loading/adoption and automatic/end-to-end/internet milestones.
