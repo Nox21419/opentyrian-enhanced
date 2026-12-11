@@ -12,7 +12,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   an explicitly owned original entry-story view/session checkpoint (826887b).
   Replay shop/default Start derivation and backend peer agreement are source-tested;
   explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
-  remaining route loading/adoption and automatic orchestration still need integration. Many tail tests supply controlled prior-stage contracts;
+  a read-only post-Start route ledger is source-tested. Original post-shop story
+  ownership, remaining loading/adoption and automatic orchestration need integration. Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
   transport, signaling/rooms, NAT traversal and relay fallback remain unimplemented.
@@ -22,8 +23,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: post-Start route ownership consuming the held replay
-shop choice, followed by loading/adoption. End-to-end LAN
+Next implementation boundary: original post-shop story controls/view consuming the
+held replay route ledger, followed by loading/adoption. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13090,3 +13091,89 @@ and diff whitespace pass. Final test formatting only was normalized to the proje
 config after the scene run; implementation unchanged. No device/internet/exported
 package/performance acceptance claimed. Plan preceded implementation. New work is
 uncommitted after dc82d17; next post-Start route ownership/loading/adoption.
+
+### Replay post-Start route ledger plan (2026-12-11)
+
+After pushed d971f68, implement the next backend boundary: a detached native-
+validated replay_episode_after_shop ledger, and read-only backend preview gated by
+its actual matched ORK1 result/local receipt. No frontend change in this step.
+Reuse the maintained restored after-shop classification through an internal
+parameterized helper; retain the public restored derive wrapper and strict domain
+guards unchanged. Replay model requires a genuine replay shop builder, independently
+rederives menu and native Start from the complete current source/announcement/entry,
+and compares the whole candidate. Validate the exact sealed local agreement tuple
+(source, next agreement, local entry, common candidate, context and held flag).
+The caller still owns actual transport commitment; seals alone are not authority.
+
+Use the replay shop's same normalized shared entry when checking Start linkage,
+then preserve settings, cash/loadouts, difficulty, explicit script inputs, carry,
+history and replay provenance. Seal copied results including local receipt bindings.
+Retain original post-shop script, story descriptor/context/background/final-receipt
+semantics and conservative blocked reasons: unsupported stop, autosave, mini-game,
+unsupported story, unaccounted music, nested shop and unapplied map. A valid detached
+story receipt may classify the held destination; backend preview supplies no receipt
+and cannot skip a live story. Level stage remains held with request {}, no ordinary
+loader conversion, epoch/seed/native allocation, scene action or profile/settings
+write. Do not poll this derivation per frame.
+
+Backend captures full tuple, actual result and local receipt, derives with its
+current genuine shop builder, then rechecks source/result/receipt after native work.
+Missing/partial commitment returns {}; changed native candidate/source revokes it.
+No new wire domain, startup forwarding, timers or automatic progression is needed.
+
+Test genuine native default/map Start, exact preserved fields and RNG neutrality,
+entry receipt normalization, independent local receipts, detached original story
+receipt and context/background mismatch, all blocked routes and cross-domain/
+resealed stale input refusal. Real ENet test hides backend route before actual
+offer/ACK/commit, returns copies afterward, revokes source/native changes and stops;
+prior campaign authority remains supplied, not an earned run. Pin/restore fixture
+Capture seed, isolated APPDATA, stable source during native identity runs. Run new
+suite plus restored after-shop and shop agreement regressions, configured format/
+lint/resource and whitespace checks. Update this ledger and AGENTS evidence. Leave
+new changes uncommitted; subsequent work owns original post-shop story controls/
+view, then receipt-gated load/adoption and automatic/earned/device/internet proof.
+
+
+### Replay post-Start route ledger evidence (2026-12-11)
+
+Pushed d971f68, then added network_mini_game_replay_episode_after_shop.gd and explicit
+read-only replay_episode_after_shop_preview/replay_episode_after_shop backend APIs.
+The genuine replay shop builder independently validates full source/announcement/
+entry and native Start, compares the whole candidate and exact sealed local ORK1
+receipt. It normalizes the same shared entry used by Start, preserves original saved
+settings/equipment/cash, explicit script inputs, carry/history and replay lineage,
+and adds copied local entry/agreement bindings. Public restored derive retains its
+original strict domains; an internal parameterized helper shares classification.
+
+The ledger preserves maintained original story/context/background/final-receipt
+semantics and conservative blocked reasons for unsupported stops/effects, nested
+shop and unapplied map. Native mini-game Start remains rejected before route creation.
+A detached valid story receipt can classify level but returns held=true/request {}.
+Backend accepts only its actual matched result/local receipt, supplies no story-finish
+receipt and rechecks full source/result/receipt after native derivation. Copies revoke
+on native/source changes and stop. No new wire controls, scene/UI, automatic route,
+seed draw, epoch, native runner/load/adoption, profile or settings writer was added.
+
+build/replay-after-shop-verified-report/report_1: actual Godot exit zero, ten distinct
+cases (four new native/data/ENet, six restored after-shop regressions), 70s, no errors,
+failures, flaky, skips or orphans. Covers native default/map Start and exact preserved
+values/RNG, common choice versus distinct local receipt bindings, detached final story
+receipt/context/background, blocked effects and resealed stale/cross-domain refusal.
+Real ENet hides backend routes before matched Start, then verifies copied held routes,
+no simulation/seed advancement and native/source/stop revocation. Prior campaign and
+initial shop contracts remain supplied, not naturally earned or independent-device
+proof. Controlled post-shop scripts cover negative/story effects; native post-shop
+projection covers the actual default/map script path.
+
+build/replay-after-shop-agreement-regression-report/report_1: actual Godot exit zero,
+four ORK1 queued/native/ENet cases, 40s, all clean; total 14 distinct passing cases.
+Configured format/lint, literal preload/load resource references and diff whitespace
+pass. Capture seed pin/restore inherited; isolated build/replay-after-shop-profile
+APPDATA and stable source used. Initial negative-fixture runs failed because adding
+a new autosave key through dictionary dot syntax produced a StringName key; canonical
+hashing correctly refused that seal. Explicit string-key fixture assignment fixed
+it without relaxing production guards. Temporary diagnostic suite/prints removed
+before the verified runs. No exported-package/device/internet/performance proof.
+Plan preceded code. New work remains uncommitted after d971f68. Next original
+post-shop story controls/view, then receipt-gated loading/adoption and automatic/
+earned/device/internet acceptance.

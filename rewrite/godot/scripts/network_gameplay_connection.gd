@@ -8074,3 +8074,30 @@ func _receive_replay_episode_shop(packet: PackedByteArray) -> void:
 		_fail(owner.error)
 		return
 	_settle_replay_episode_shop()
+
+
+## Actual ORK1 commitment gates this held preview; no supplied story-finish authority.
+func replay_episode_after_shop_preview(context: Dictionary = {}, background := "") -> Dictionary:
+	var source := replay_episode_shop_agreement_source()
+	var choice := replay_episode_shop_start_result()
+	var receipt := replay_episode_shop_start_checkpoint()
+	if source.is_empty() or choice.is_empty() or receipt.is_empty():
+		return {}
+	var ReplayAfter := preload("res://scripts/network_mini_game_replay_episode_after_shop.gd")
+	var value: Dictionary = ReplayAfter.new(_replay_episode_shop_builder()).derive(
+		source.source, source.announcement, source.route, choice, receipt, {}, context, background
+	)
+	return (
+		value
+		if (
+			running()
+			and replay_episode_shop_agreement_source() == source
+			and replay_episode_shop_start_result() == choice
+			and replay_episode_shop_start_checkpoint() == receipt
+		)
+		else {}
+	)
+
+
+func replay_episode_after_shop() -> Dictionary:
+	return replay_episode_after_shop_preview(story_context())

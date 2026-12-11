@@ -10,9 +10,31 @@ const Data := preload("res://scripts/network_story_script.gd")
 static func derive(
 	choice: Dictionary, entry: Dictionary, receipt: Dictionary = {}, context: Dictionary = {}, background := ""
 ) -> Dictionary:
+	return _derive(
+		choice,
+		entry,
+		receipt,
+		context,
+		background,
+		"restored_episode_shop_start",
+		"restored_episode_entry",
+		"restored_episode_after_shop"
+	)
+
+
+static func _derive(
+	choice: Dictionary,
+	entry: Dictionary,
+	receipt: Dictionary,
+	context: Dictionary,
+	background: String,
+	choice_domain: String,
+	entry_domain: String,
+	route_domain: String
+) -> Dictionary:
 	if (
-		choice.get("domain") != "restored_episode_shop_start"
-		or entry.get("domain") != "restored_episode_entry"
+		choice.get("domain") != choice_domain
+		or entry.get("domain") != entry_domain
 		or not Shop._sealed(choice)
 		or not Shop._sealed(entry)
 		or choice.get("action") != "arcade_start"
@@ -60,7 +82,7 @@ static func derive(
 		if script.has(key) and not script[key] is PackedInt32Array:
 			return {}
 	var route := {
-		"domain": "restored_episode_after_shop",
+		"domain": route_domain,
 		"prerequisite": choice.prerequisite,
 		"source_campaign": choice.source_campaign,
 		"source_plan": choice.source_plan,

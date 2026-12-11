@@ -1020,3 +1020,20 @@ nineteen existing shop/startup/agreement cases pass, with supplied prior receipt
 and placeholder guest lobby/Options, not naturally earned/device proof. Next is
 post-Start route ownership/loading/adoption; automatic/end-to-end/internet and
 release acceptance remain pending. New handoff grants no native/epoch/load authority.
+
+
+## Replay post-Start route ledger addendum (2026-12-11)
+
+Read the replay post-Start ledger plan/evidence in docs/network-coop.md,
+network_mini_game_replay_episode_after_shop.gd, its test, and backend
+replay_episode_after_shop_preview/replay_episode_after_shop APIs. Genuine native
+Start comparison and exact local ORK1 receipt bind shared entry normalization and
+copied replay provenance. Actual backend commitment gates held story/level/blocked
+classification; no supplied story receipt or ordinary request/loader authority.
+The restored public after-shop derive retains strict domains via an internal shared
+helper. Four new native/data/ENet cases plus ten restored/ORK1 regressions pass.
+Fixtures supply prior campaign authority; no earned/device proof. Next original
+post-shop story controls/view, then receipt-gated loading/adoption; automatic,
+end-to-end/internet and release acceptance remain pending. Canonical fixtures must
+use string dictionary keys; newly added dot-syntax keys can become StringName and
+are correctly refused by canonical hashing.
