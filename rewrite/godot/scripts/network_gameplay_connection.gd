@@ -8022,6 +8022,11 @@ func _poll_replay_episode_shop() -> void:
 		_fail(_replay_episode_shop.error)
 
 
+## Hint only: verified retained offer still requires explicit session preparation.
+func replay_episode_shop_start_pending() -> bool:
+	return running() and not _replay_episode_shop_early.is_empty()
+
+
 func _receive_replay_episode_shop(packet: PackedByteArray) -> void:
 	var context := _gameplay_context()
 	var message := ReplayEpisodeShopWire.decode(packet, 3 - context.player)
@@ -8062,6 +8067,7 @@ func _receive_replay_episode_shop(packet: PackedByteArray) -> void:
 			"candidate": choice.duplicate(true),
 			"deadline": Time.get_ticks_msec() + ReplayEpisodeShopAgreement.TIMEOUT_MS
 		}
+		changed.emit()
 		return
 	var owner: RefCounted = _replay_episode_shop
 	if not owner.receive(packet):

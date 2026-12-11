@@ -11,8 +11,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
 - **Campaign integration tail:** optional mini-game/replay continuation now reaches
   an explicitly owned original entry-story view/session checkpoint (826887b).
   Replay shop/default Start derivation and backend peer agreement are source-tested;
-  original shop handoff, remaining route loading/adoption and automatic orchestration
-  still need integration. Many tail tests supply controlled prior-stage contracts;
+  explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
+  remaining route loading/adoption and automatic orchestration still need integration. Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
   transport, signaling/rooms, NAT traversal and relay fallback remain unimplemented.
@@ -22,8 +22,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: the approved original host-shop/guest-wait session
-handoff consuming the matched replay Start, followed by loading/adoption. End-to-end LAN
+Next implementation boundary: post-Start route ownership consuming the held replay
+shop choice, followed by loading/adoption. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13009,3 +13009,84 @@ changed/new GDScript files pass configured format/lint/resource checks and diff
 whitespace. No Rust/mechanics/timing or extra seed/RNG behavior introduced. Work
 remains uncommitted after pushed 7a9e89b. Next approved original shop session handoff,
 then post-Start routing/loading/adoption and automatic/end-to-end/internet milestones.
+
+### Replay episode original shop session handoff plan (2026-12-11)
+
+After pushed dc82d17, implement explicit Android begin_replay_episode_shop using
+only the approved original host Arcade menu and guest lobby; existing original
+Options remains host-local audio. Require the current held session announcement
+(no entry story) or completed entry-story checkpoint, exact backend entry stage
+shop, full local source/announcement/route tuple and independently derived menu.
+Capture these before releasing the prior view; bind backend identity and progress
+generation. Retain original loadouts, signed cash, episode music, navigation and
+rows. No new widgets, purchases, settings/profile writes or gameplay changes.
+
+Opening the menu must not prepare Start: its agreement deadline is only 30 seconds.
+Host Start explicitly proposes ORK1 and returns to the original lobby. Backend
+notifies changed after retaining the first verified early offer and exposes a cheap
+pending hint. Only the bound guest session then explicitly prepares via a deferred
+backend/generation-checked observer; a late explicit menu entry also observes the
+retained hint. Duplicate offers preserve their original deadline. Idle Options/menu
+navigation creates no agreement timer. Native/source checks occur at API/event
+boundaries, never each frame; frame checks only backend liveness/identity and allowed
+original Arcade/Options/lobby scene paths. Suppress reentrancy while entering.
+
+On matched Start, retain a copied sealed session checkpoint binding prior session
+receipt, complete source/menu, shared candidate and local agreement receipt; both
+remain in the existing lobby. Revalidate on access, ignore stale deferred callbacks,
+clear on stop/focus/disconnect and fail safely on source/scene/backend/generation
+replacement or scene creation failure. No after-shop story, loading, native adoption,
+epoch allocation or automatic next-stage routing in this step.
+
+Tests use the actual original host Arcade scene and real ENet ORK1 with supplied
+prior session/entry contracts (not earned traversal). Cover no-story and completed
+story gates, original cash/equipment/music and host Start/Options, idle no-owner,
+slow guest/retained early offer, held copied results and no native/epoch advance,
+source/scene/generation revocation, deferred ownership and cleanup. Options/lobby
+fixtures are path-tagged placeholders because their production scripts use the
+autoload. Run targeted new tests plus prior agreement/restored-shop regressions,
+configured format/lint/resource and whitespace checks with isolated APPDATA and
+stable source. Leave new work uncommitted; next is post-Start routing/loading.
+
+
+### Replay episode original shop session handoff evidence (2026-12-11)
+
+Pushed dc82d17 (Start agreement), then implemented explicit Android
+begin_replay_episode_shop in network_session.gd. Current held session announcement
+or completed entry-story receipt and exact backend source/route/menu gate release
+of the prior view. Reuses unchanged original network_arcade_menu and guest lobby,
+saved cash/loadouts, episode shop music and host Options/Start. Session binding
+retains complete prior evidence, backend identity and progress generation. Only
+host Start creates the ORK1 owner/deadline; idle menu/Options does not prepare it.
+The first verified early Offer emits changed and exposes a cheap pending hint;
+a deferred bound guest observer explicitly prepares, including late scene entry.
+No remote backend auto-preparation or per-frame native/hash work is introduced.
+
+Both matched results remain in the existing lobby with a copied sealed
+replay_session_episode_shop checkpoint, full binding/menu/common choice and local
+agreement receipt. Access revalidates current source/native result. Source/scene/
+generation/liveness guards and stop/focus cleanup revoke ownership; deferred stale
+observations cannot revive it. No automatic post-Start route, settings/profile,
+equipment, epoch/native runner/loading or adoption authority was added.
+
+build/replay-shop-scene-verified-report/report_1: actual Godot exit zero, 19 distinct
+cases (four new original scene/ENet cases, seven restored-shop, eight startup),
+33s, no errors/failures/flaky/skips/orphans. New tests cover exact original host
+loadout/cash/music, Options return and idle no-owner, host-only Start, retained
+early offer with slow explicit guest entry, copied matched held checkpoints and
+no simulation advance, announcement/platform/unfinished-story gates, completed
+entry-story route, native/source loss, path/generation replacement, failed scene
+factory, focus cleanup and stale callbacks. Guest lobby/Options are path-tagged
+fixtures; prior session/story receipts and initial shop scripts are supplied, not
+naturally earned traversal or independent phone proof. Existing typed entry-story
+fade tests remain the actual prior-view coverage.
+
+build/replay-shop-scene-agreement-regression-report/report_1: actual Godot exit zero,
+four ORK1 queued/native/ENet regressions, 47s, all clean. Total 23 distinct cases.
+Earlier three-case development scene run also passed. Inherited Capture seed pin/
+restore and isolated build/replay-shop-scene-profile APPDATA used; source stable
+through each run. Configured format/lint, literal preload/load resource references
+and diff whitespace pass. Final test formatting only was normalized to the project
+config after the scene run; implementation unchanged. No device/internet/exported
+package/performance acceptance claimed. Plan preceded implementation. New work is
+uncommitted after dc82d17; next post-Start route ownership/loading/adoption.

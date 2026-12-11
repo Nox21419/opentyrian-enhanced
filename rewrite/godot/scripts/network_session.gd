@@ -20,6 +20,11 @@ var _replay_entry_story_scene: Node
 var _replay_entry_story_binding := {}
 var _replay_entry_story_checkpoint := {}
 var _replay_entry_story_entering := false
+var _replay_episode_shop_binding := {}
+var _replay_episode_shop_menu := {}
+var _replay_episode_shop_checkpoint := {}
+var _replay_episode_shop_entering := false
+var _replay_episode_shop_observation_queued := false
 const REPLAY_ANNOUNCEMENT_SCENE := "res://scenes/network_mini_game_replay_announcement_owner.tscn"
 const ReplayAnnouncementOwner := preload("res://scripts/network_mini_game_replay_announcement_owner.gd")
 var _replay_announcement_scene: Node
@@ -306,6 +311,11 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_replay_episode_shop_binding.clear()
+	_replay_episode_shop_menu.clear()
+	_replay_episode_shop_checkpoint.clear()
+	_replay_episode_shop_entering = false
+	_replay_episode_shop_observation_queued = false
 	_release_replay_entry_story()
 	_replay_entry_story_binding.clear()
 	_replay_entry_story_checkpoint.clear()
@@ -507,7 +517,11 @@ func _backend_changed() -> void:
 		or _replay_credits_entering
 		or _replay_announcement_entering
 		or _replay_entry_story_entering
+		or _replay_episode_shop_entering
 	):
+		return
+	if not _replay_episode_shop_binding.is_empty():
+		_queue_replay_episode_shop_observation()
 		return
 	if is_instance_valid(_replay_entry_story_scene):
 		if not backend.running():
@@ -644,6 +658,10 @@ func _process(_delta: float) -> void:
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
 		return
+	if not _replay_episode_shop_binding.is_empty():
+		if not _replay_episode_shop_live():
+			_end_progress("replay_episode_shop_owner_changed")
+		return
 	if is_instance_valid(_replay_entry_story_scene):
 		if current_scene.call() != _replay_entry_story_scene or not backend.running():
 			_end_progress("replay_entry_story_owner_changed")
@@ -742,6 +760,22 @@ func continuation_menu() -> Dictionary:
 
 
 func start_continuation_from_arcade() -> bool:
+	if not _replay_episode_shop_binding.is_empty():
+		if (
+			not selecting_arcade
+			or not _replay_episode_shop_current()
+			or backend.player_for_view() != 1
+			or current_scene.call().scene_file_path != ARCADE_SCENE
+		):
+			return false
+		if not backend.propose_replay_episode_shop_start():
+			return false
+		selecting_arcade = false
+		_returning = true
+		_progress = Progress.CHOOSING
+		_queue_replay_episode_shop_observation()
+		changed.emit()
+		return true
 	if not _replay_shop_route.is_empty():
 		if (
 			not continuing
@@ -1528,6 +1562,9 @@ func _end_progress(reason: String) -> void:
 
 
 func continuation_cash(player: int) -> String:
+	if not _replay_episode_shop_binding.is_empty() and player in [0, 1]:
+		var menu := restored_shop_menu()
+		return RestoredScore.decimal(menu.cash[player]) if not menu.is_empty() else "0"
 	if not _replay_shop_route.is_empty() and player in [0, 1]:
 		var menu := restored_shop_menu()
 		return RestoredScore.decimal(menu.cash[player]) if not menu.is_empty() else "0"
@@ -1981,6 +2018,8 @@ func begin_restored_shop() -> bool:
 
 
 func restored_shop_menu() -> Dictionary:
+	if not _replay_episode_shop_binding.is_empty():
+		return _replay_episode_shop_menu.duplicate(true) if _replay_episode_shop_current() else {}
 	if not _replay_shop_route.is_empty():
 		return (
 			_replay_shop_route.menu.duplicate(true)
@@ -2007,6 +2046,8 @@ func restored_shop_menu() -> Dictionary:
 
 
 func restored_shop_choice_checkpoint() -> Dictionary:
+	if not _replay_episode_shop_binding.is_empty():
+		return {}
 	if not _replay_shop_route.is_empty():
 		return {}
 	if not _restored_episode_shop_menu.is_empty():
@@ -3800,3 +3841,153 @@ func _release_replay_entry_story() -> void:
 	if is_instance_valid(_replay_entry_story_scene):
 		_replay_entry_story_scene.release()
 	_replay_entry_story_scene = null
+
+
+## Explicit original shop ownership; Start agreement begins only on host action.
+func begin_replay_episode_shop() -> bool:
+	if _stopping or platform_name.call() != "Android" or not continuing:
+		return false
+	if not _replay_episode_shop_binding.is_empty():
+		return _replay_episode_shop_current()
+	if not is_instance_valid(backend) or not backend.running():
+		return false
+	var prior := replay_session_entry_story_checkpoint()
+	if prior.is_empty():
+		prior = replay_session_announcement_checkpoint()
+	if prior.is_empty():
+		return false
+	var source: Dictionary = backend.replay_episode_shop_agreement_source()
+	var menu: Dictionary = backend.replay_episode_shop_menu()
+	if source.is_empty() or menu.is_empty() or source.route.get("stage") != "shop":
+		return false
+	if prior.get("domain") == "replay_session_entry_story":
+		if prior.get("route") != source.route or prior.get("receipt") != source.route.get("story_receipt"):
+			return false
+	elif (
+		prior.get("domain") != "replay_session_announcement"
+		or prior.get("receipt") != source.announcement
+		or prior.get("plan") != source.source.plan
+		or not source.route.get("story", {}).is_empty()
+	):
+		return false
+	_progress_generation += 1
+	_replay_episode_shop_binding = {
+		"backend": backend.get_instance_id(),
+		"generation": _progress_generation,
+		"source": source.duplicate(true),
+		"prior": prior.duplicate(true)
+	}
+	_replay_episode_shop_menu = menu.duplicate(true)
+	_replay_episode_shop_entering = true
+	_release_replay_entry_story()
+	_replay_entry_story_binding.clear()
+	_replay_entry_story_checkpoint.clear()
+	_release_replay_announcement()
+	_replay_announcement_binding.clear()
+	_replay_announcement_checkpoint.clear()
+	selected_episode = menu.episode
+	selected_difficulty = source.source.plan.settings.initial_difficulty
+	_progress = Progress.ARCADE
+	selecting_arcade = backend.player_for_view() == 1
+	selecting_options = false
+	arcade_row = 2
+	options_row = 2
+	_move_progress_scene(ARCADE_SCENE if selecting_arcade else LOBBY_SCENE)
+	_replay_episode_shop_entering = false
+	if not _replay_episode_shop_current():
+		_end_progress("replay_episode_shop_scene_failed")
+		return false
+	last_player_exit = "replay_episode_shop_entered"
+	_queue_replay_episode_shop_observation()
+	changed.emit()
+	return true
+
+
+func _replay_episode_shop_live() -> bool:
+	var binding := _replay_episode_shop_binding
+	var scene: Node = current_scene.call()
+	return (
+		not binding.is_empty()
+		and not _stopping
+		and continuing
+		and binding.generation == _progress_generation
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == binding.backend
+		and backend.running()
+		and is_instance_valid(scene)
+		and scene.scene_file_path in [ARCADE_SCENE, LOBBY_SCENE, "res://scenes/network_options.tscn"]
+	)
+
+
+func _replay_episode_shop_current() -> bool:
+	return (
+		_replay_episode_shop_live()
+		and backend.replay_episode_shop_agreement_source() == _replay_episode_shop_binding.source
+		and backend.replay_episode_shop_menu() == _replay_episode_shop_menu
+	)
+
+
+func _queue_replay_episode_shop_observation() -> void:
+	if _replay_episode_shop_observation_queued or _replay_episode_shop_binding.is_empty():
+		return
+	_replay_episode_shop_observation_queued = true
+	_observe_replay_episode_shop.call_deferred(
+		_replay_episode_shop_binding.backend, _replay_episode_shop_binding.generation
+	)
+
+
+func _observe_replay_episode_shop(expected_backend: int, generation: int) -> void:
+	if (
+		_replay_episode_shop_binding.is_empty()
+		or generation != _progress_generation
+		or not is_instance_valid(backend)
+		or backend.get_instance_id() != expected_backend
+	):
+		return
+	_replay_episode_shop_observation_queued = false
+	if not _replay_episode_shop_current():
+		_end_progress("replay_episode_shop_source_changed")
+		return
+	if backend.player_for_view() == 2 and backend.replay_episode_shop_start_pending():
+		if not backend.prepare_replay_episode_shop_start():
+			_end_progress("replay_episode_shop_prepare_failed")
+			return
+	var result: Dictionary = backend.replay_episode_shop_start_result()
+	var receipt: Dictionary = backend.replay_episode_shop_start_checkpoint()
+	if result.is_empty() or receipt.is_empty():
+		return
+	if not _replay_episode_shop_current() or receipt.candidate != result.digest:
+		_end_progress("replay_episode_shop_result_changed")
+		return
+	if not _replay_episode_shop_checkpoint.is_empty():
+		return
+	var value := {
+		"domain": "replay_session_episode_shop",
+		"binding": _replay_episode_shop_binding.duplicate(true),
+		"menu": _replay_episode_shop_menu.duplicate(true),
+		"choice": result.duplicate(true),
+		"receipt": receipt.duplicate(true),
+		"held": true
+	}
+	value["digest"] = StoryData.digest(value)
+	_replay_episode_shop_checkpoint = value
+	selecting_arcade = false
+	selecting_options = false
+	_progress = Progress.CHOOSING
+	_move_progress_scene(LOBBY_SCENE)
+	last_player_exit = "replay_episode_shop_start_agreed"
+	changed.emit()
+
+
+func replay_session_episode_shop_checkpoint() -> Dictionary:
+	if _replay_episode_shop_checkpoint.is_empty() or not _replay_episode_shop_current():
+		return {}
+	var value := _replay_episode_shop_checkpoint.duplicate(true)
+	return (
+		value
+		if (
+			backend.replay_episode_shop_start_result() == value.choice
+			and backend.replay_episode_shop_start_checkpoint() == value.receipt
+		)
+		else {}
+	)

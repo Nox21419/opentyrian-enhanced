@@ -1004,3 +1004,19 @@ result/local receipt grant no menu/settings/profile/epoch/runner/load authority.
 Older replay-shop path remains separate. Prior entry contracts are supplied; no
 live replay shop or earned/device proof. Next approved original shop session handoff,
 then post-Start routing/loading/adoption; internet/end-to-end milestones remain.
+
+
+## Replay episode original shop session handoff addendum (2026-12-11)
+
+Read the current completion assessment and original replay shop session handoff
+plan/evidence in docs/network-coop.md, network_session.gd
+begin_replay_episode_shop/replay_session_episode_shop_checkpoint and
+network_mini_game_replay_episode_shop_scene_test.gd. Explicit Android source-bound
+entry reuses the approved original host Arcade/Options and guest lobby. Host Start
+begins ORK1 timing; verified early Offer wakes deferred explicit guest preparation.
+Idle browsing has no Start owner/deadline; frame checks remain native/hash-free.
+Matched copied session receipt stays held in lobby. Four new scene/ENet cases plus
+nineteen existing shop/startup/agreement cases pass, with supplied prior receipts
+and placeholder guest lobby/Options, not naturally earned/device proof. Next is
+post-Start route ownership/loading/adoption; automatic/end-to-end/internet and
+release acceptance remain pending. New handoff grants no native/epoch/load authority.
