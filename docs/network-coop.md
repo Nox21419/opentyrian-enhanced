@@ -13,8 +13,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   Replay shop/default Start derivation and backend peer agreement are source-tested;
   explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
   the read-only post-Start ledger and ORT1 story coordination are source-tested.
-  Original post-shop story view/session ownership, remaining loading/adoption and
-  automatic orchestration need integration. Many tail tests supply controlled
+  The original post-shop story view/session checkpoint is now source-tested.
+  Remaining loading/adoption and automatic orchestration need integration. Many tail tests supply controlled
   prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
@@ -25,8 +25,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: original post-shop story view/session ownership consuming
-the held replay route and ORT1 coordination, followed by loading/adoption. End-to-end LAN
+Next implementation boundary: receipt-gated replay level loading/adoption from the
+held entry/post-shop destinations. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13265,3 +13265,113 @@ source during each run used. No phone/internet/performance/exported-package proo
 Plan preceded implementation. Work remains uncommitted after 52a5ae7. Next approved
 original post-shop story view/session handoff, then receipt-gated loading/adoption
 and automatic/earned/device/internet acceptance.
+
+### Replay original post-shop story view/session handoff plan (2026-12-11)
+
+After pushed a829354, reuse the approved original both-phone/host-advance story
+presentation through a typed replay post-shop owner/scene extending the maintained
+entry-story presentation adapter. Override only owned backend route/prepare/page/
+finish accessors to ORT1; preserve original rendering, fonts/palette/art, inherited
+warning context, navigation, entry fade, captured blank original background and
+both actual final fades. No new layout, prompt or controls; prior approval applies.
+
+Add explicit Android begin_replay_after_shop_story to NetworkSession. Require a
+current held session shop-Start checkpoint in its owned lobby, no menu/Options
+selection, full current source/announcement/entry, exact actual ORK1 result/local
+receipt/menu, and native held after-shop stage story. Capture complete source,
+prior checkpoint, route and original initial context before retiring the shop
+binding. Bind backend identity/progress generation and exact typed scene; mark
+original lobby handoff before replacement and suppress reentrant backend events
+while entering. On creation failure cleanly stop/return to existing lobby. Retire
+shop observers so stale deferred callbacks cannot revive them.
+
+Prioritize the new owner in session backend-change/process/cleanup paths. Per-frame
+session checks remain liveness/scene/backend identity only, not native/hash work;
+API/action/event boundaries independently revalidate complete current source/result/
+local receipt. Freeze context from preceding entry-story receipt or session context
+at entry, consistent with ORT1; do not re-read mutable globals afterward. On completed
+signal require exact owner/backend/generation, local final fade done, both-accounted
+backend receipt and original expected descriptor/final context. Compare retained
+route values and copied final held destination, preserve request {}, seal a session
+checkpoint. Return copies only while current; no automatic next scene/load/epoch/
+runner/adoption/profile/settings or gameplay/RNG change. Stop/focus/Back/disconnect,
+source replacement, foreign scene/backend/generation and late callbacks revoke it.
+
+Test typed original scene and real ENet ORK1/ORT1 with supplied prior campaign and
+session-shop contracts clearly labeled. Compare original host pixels serially
+before guest draws (in-process VGA is shared), common captured background/inherited
+context, host-only input and both actual final fades with guest fade held. Check
+copied held receipts and preserved values, no new seed/native advancement, explicit
+retry idempotence, source/scene/generation/backend/callback guards, missing/mismatched
+shop checkpoint/non-story gates and factory/focus/Back/stop cleanup. Use pinned
+Capture seed/restored options and isolated APPDATA; keep source stable throughout
+native identity tests. Run new suite plus existing replay entry-view/restored-story
+regressions, configured format/lint/resource and whitespace checks. Update ledger/map
+with actual evidence and leave new work uncommitted. Next receipt-gated native
+loading/adoption, then automatic/earned/device/internet acceptance.
+
+Post-shop handoff plan refinement: inspection of the prior session shop checkpoint
+found its embedded full binding/source proof exceeds canonical_bytes depth 8. Keep
+the full validated proof in the private session binding; seal the public checkpoint
+with a compact binding of backend/generation, prior checkpoint digest and verified
+component identities (local reward source/reward/agreement, next plan/agreement,
+announcement and entry). Add canonical-seal checks when creating/accessing/consuming
+shop and new story checkpoints, without changing the global canonical depth limit.
+Update the supplied-prior fixture and actual shop regression to assert nonempty
+valid seals. This is local receipt metadata only; gameplay/native/wire unchanged.
+
+
+### Replay original post-shop story view/session handoff evidence (2026-12-11)
+
+Pushed a829354, then added typed network_mini_game_replay_after_shop_story_owner.gd/
+scene extending the maintained original entry-story adapter with ORT1 accessors.
+Explicit Android begin_replay_after_shop_story requires the current session shop
+Start checkpoint in its lobby and exact native-validated full source/result/local
+receipt/menu. Captures prior evidence, inherited original context, backend/generation
+and held route before retiring shop ownership and marking the original lobby handoff.
+Original fonts/palette/pixels, host-only advance, entry fade/captured background and
+both final fades are reused. No new layout or input direction; prior approval used.
+
+Session backend/process/cleanup prioritize the typed owner. Frame checks only inspect
+liveness/scene/backend/generation; API/event boundaries compare complete current
+source evidence. Completed signal requires local fade done and exact independently
+expected original descriptor/final context/both-finish receipt, unchanged retained
+route values and held request {}. Copied sealed replay_session_after_shop_story stays
+on that completed scene; source/scene/generation/backend and stale callback guards,
+factory failure, focus/Back/disconnect/stop revoke ownership. No automatic load/epoch/
+runner adoption, settings/profile/equipment write or gameplay/RNG change added.
+
+Checkpoint review found the earlier session shop checkpoint embedded a full binding
+whose proof depth exceeds canonical_bytes limit 8. Full proof remains in the private
+binding and is independently compared; public checkpoint now binds compact verified
+reward source/reward/agreement, next plan/agreement, announcement and entry digests,
+backend/generation and prior checkpoint digest. The global canonical limits are
+unchanged. Creation/access/consumption verify seals; actual shop and new story tests
+assert valid nonempty canonical checkpoint digests. This is ephemeral local metadata,
+not a wire/gameplay or persisted-save format change.
+
+build/replay-after-story-scene-verified-report/report_1: actual Godot exit zero,
+eight distinct cases (four new post-shop scene/ENet, four existing replay shop),
+4m52s, no errors/failures/flaky/skips/orphans. New cases exercise actual ORK1/ORT1 and
+typed original scene, serialized host original-pixel/RGBA comparison, shared captured
+background, inherited context, host-only input, held guest actual final fade before
+both receipts, valid copied sealed destination/no new seed/native simulation,
+idempotent explicit entry, generation/scene/backend/stale callback guards, source
+loss, missing/mismatched prior checkpoint, Options/platform/factory refusal and
+focus/guest Back cleanup of both sessions. Shop regression verifies the compact
+checkpoint seal and existing Options/slow guest behavior. Prior session shop and
+campaign/entry authority/script contracts are supplied; transport commitment and
+render/fade behavior are exercised. In-process VGA is shared, so serialized host
+pixels do not prove independent phone surfaces or naturally earned campaign flow.
+
+build/replay-after-story-scene-regression-report/report_1: actual Godot exit zero,
+ten distinct existing entry-view/restored-story cases, 1m39s, all clean; total 18
+passing distinct cases. Configured format/lint on four GDScripts, literal resource
+paths (including typed scene) and diff whitespace pass. Capture seed pin/restore,
+isolated build/replay-after-story-scene-profile APPDATA and stable source used.
+Initial discovery had a detach-helper name typo, corrected before successful runs;
+one development scene run was deliberately stopped before checkpoint-seal refinement
+and is not counted as validation. No phone/internet/performance/exported-package
+acceptance. Full plan/refinement preceded corresponding edits. New work remains
+uncommitted after a829354. Next receipt-gated native loading/adoption, then automatic/
+earned/device/internet acceptance.

@@ -1054,3 +1054,21 @@ Prior campaign/entry receipts/scripts are fixtures; no replay story view/fade or
 earned/device proof. Next original post-shop view/session handoff under existing
 both-phone/host-advance approval, then loading/adoption; automatic/end-to-end,
 internet and release acceptance remain pending. No native/epoch/load authority.
+
+
+## Replay original post-shop story view/session handoff addendum (2026-12-11)
+
+Read the current completion assessment and post-shop story handoff plan/evidence in
+docs/network-coop.md, typed network_mini_game_replay_after_shop_story_owner.gd/scene,
+network_session.gd begin_replay_after_shop_story/replay_session_after_shop_story_checkpoint
+and network_mini_game_replay_after_shop_story_scene_test.gd. Explicit Android entry
+consumes a current held shop Start checkpoint, retains full source/backend/generation
+and frozen inherited context, reuses original both-phone/host-advance/fade behavior,
+and holds a copied sealed destination only after both actual fades/ORT1 receipt.
+Source/owner/callback/factory/Back/focus/disconnect/stop guards grant no load authority.
+Shop session checkpoint now seals compact component identities while retaining full
+proof privately (full embedded proof exceeded canonical depth); global hashing limits
+unchanged. Four new typed-view/ENet cases plus fourteen shop/entry/restored regressions
+pass. Prior campaign/session receipts are fixtures; host pixels serialized because
+VGA is shared, not independent phone/earned-flow proof. Next receipt-gated loading/
+adoption, then automatic/end-to-end/device/internet and release acceptance.

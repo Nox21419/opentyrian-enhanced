@@ -121,6 +121,7 @@ func test_original_shop_options_idle_and_slow_guest_start_hold_copied_checkpoint
 	for driver in drivers:
 		var value: Dictionary = driver.replay_session_episode_shop_checkpoint()
 		assert_bool(value.held).is_true()
+		assert_bool(ShopSession.session_checkpoint_sealed(value)).is_true()
 		assert_str(driver.test_current.scene_file_path).is_equal(ShopSession.LOBBY_SCENE)
 		assert_object(driver.backend.simulation_for_view()).is_null()
 		assert_bool(driver.backend.advance()).is_false()

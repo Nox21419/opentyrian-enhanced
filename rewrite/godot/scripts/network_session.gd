@@ -14,6 +14,12 @@ const EpisodeTransition := preload("res://scripts/network_episode_transition.gd"
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
 const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+const REPLAY_AFTER_SHOP_STORY_SCENE := "res://scenes/network_mini_game_replay_after_shop_story_owner.tscn"
+const ReplayAfterShopStoryOwner := preload("res://scripts/network_mini_game_replay_after_shop_story_owner.gd")
+var _replay_after_shop_story_scene: Node
+var _replay_after_shop_story_binding := {}
+var _replay_after_shop_story_checkpoint := {}
+var _replay_after_shop_story_entering := false
 const REPLAY_ENTRY_STORY_SCENE := "res://scenes/network_mini_game_replay_entry_story_owner.tscn"
 const ReplayEntryStoryOwner := preload("res://scripts/network_mini_game_replay_entry_story_owner.gd")
 var _replay_entry_story_scene: Node
@@ -311,6 +317,10 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_release_replay_after_shop_story()
+	_replay_after_shop_story_binding.clear()
+	_replay_after_shop_story_checkpoint.clear()
+	_replay_after_shop_story_entering = false
 	_replay_episode_shop_binding.clear()
 	_replay_episode_shop_menu.clear()
 	_replay_episode_shop_checkpoint.clear()
@@ -517,8 +527,17 @@ func _backend_changed() -> void:
 		or _replay_credits_entering
 		or _replay_announcement_entering
 		or _replay_entry_story_entering
+		or _replay_after_shop_story_entering
 		or _replay_episode_shop_entering
 	):
+		return
+	if is_instance_valid(_replay_after_shop_story_scene):
+		if not backend.running():
+			_replay_after_shop_story_failed(
+				"replay_after_shop_story_disconnected",
+				_replay_after_shop_story_scene.get_instance_id(),
+				_progress_generation
+			)
 		return
 	if not _replay_episode_shop_binding.is_empty():
 		_queue_replay_episode_shop_observation()
@@ -657,6 +676,15 @@ func _process(_delta: float) -> void:
 	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	if is_instance_valid(_replay_after_shop_story_scene):
+		if (
+			current_scene.call() != _replay_after_shop_story_scene
+			or not backend.running()
+			or backend.get_instance_id() != _replay_after_shop_story_binding.get("backend", 0)
+			or _progress_generation != _replay_after_shop_story_binding.get("generation", 0)
+		):
+			_end_progress("replay_after_shop_story_owner_changed")
 		return
 	if not _replay_episode_shop_binding.is_empty():
 		if not _replay_episode_shop_live():
@@ -3963,13 +3991,22 @@ func _observe_replay_episode_shop(expected_backend: int, generation: int) -> voi
 		return
 	var value := {
 		"domain": "replay_session_episode_shop",
-		"binding": _replay_episode_shop_binding.duplicate(true),
+		"binding":
+		{
+			"backend": _replay_episode_shop_binding.backend,
+			"generation": _replay_episode_shop_binding.generation,
+			"source": replay_episode_shop_source_identity(_replay_episode_shop_binding.source),
+			"prior": _replay_episode_shop_binding.prior.digest
+		},
 		"menu": _replay_episode_shop_menu.duplicate(true),
 		"choice": result.duplicate(true),
 		"receipt": receipt.duplicate(true),
 		"held": true
 	}
 	value["digest"] = StoryData.digest(value)
+	if not session_checkpoint_sealed(value):
+		_end_progress("replay_episode_shop_checkpoint_invalid")
+		return
 	_replay_episode_shop_checkpoint = value
 	selecting_arcade = false
 	selecting_options = false
@@ -3980,7 +4017,7 @@ func _observe_replay_episode_shop(expected_backend: int, generation: int) -> voi
 
 
 func replay_session_episode_shop_checkpoint() -> Dictionary:
-	if _replay_episode_shop_checkpoint.is_empty() or not _replay_episode_shop_current():
+	if not session_checkpoint_sealed(_replay_episode_shop_checkpoint) or not _replay_episode_shop_current():
 		return {}
 	var value := _replay_episode_shop_checkpoint.duplicate(true)
 	return (
@@ -3991,3 +4028,232 @@ func replay_session_episode_shop_checkpoint() -> Dictionary:
 		)
 		else {}
 	)
+
+
+## Explicit original story ownership after the held, agreed replay shop Start.
+func begin_replay_after_shop_story() -> bool:
+	if (
+		_stopping
+		or platform_name.call() != "Android"
+		or not continuing
+		or not is_instance_valid(backend)
+		or not backend.running()
+	):
+		return false
+	if is_instance_valid(_replay_after_shop_story_scene):
+		return _replay_after_shop_story_owner_current()
+	var prior := replay_session_episode_shop_checkpoint()
+	var previous: Node = current_scene.call()
+	if (
+		prior.is_empty()
+		or not is_instance_valid(previous)
+		or previous.scene_file_path != LOBBY_SCENE
+		or selecting_arcade
+		or selecting_options
+	):
+		return false
+	var source := _replay_after_shop_current_source()
+	var route: Dictionary = backend.replay_episode_after_shop()
+	var context: Dictionary = source.get("source", {}).get("route", {}).get("story_receipt", {}).get(
+		"context", backend.story_context()
+	)
+	if (
+		source.is_empty()
+		or prior.get("domain") != "replay_session_episode_shop"
+		or not session_checkpoint_sealed(prior)
+		or prior.get("held") != true
+		or prior.get("choice") != source.choice
+		or prior.get("receipt") != source.agreement
+		or prior.get("binding", {}).get("source") != replay_episode_shop_source_identity(source.source)
+		or prior.get("menu") != backend.replay_episode_shop_menu()
+		or route.get("stage") != "story"
+		or route.get("source") != source.choice.digest
+		or route.get("script") != source.choice.script
+		or route.get("held") != true
+		or not route.get("request", {"invalid": true}).is_empty()
+		or not StoryData.valid_context(context)
+	):
+		return false
+	_replay_after_shop_story_binding = {
+		"backend": backend.get_instance_id(),
+		"generation": _progress_generation + 1,
+		"source": source.duplicate(true),
+		"prior": prior.duplicate(true),
+		"context": context.duplicate(),
+		"route": route.duplicate(true)
+	}
+	_progress_generation += 1
+	_replay_after_shop_story_entering = true
+	_replay_episode_shop_binding.clear()
+	_replay_episode_shop_menu.clear()
+	_replay_episode_shop_checkpoint.clear()
+	_replay_episode_shop_observation_queued = false
+	_detach_progress_player()
+	previous.set("_handoff", true)
+	var scene: Node = scene_change.call(REPLAY_AFTER_SHOP_STORY_SCENE, _prepare_replay_after_shop_story_owner)
+	_replay_after_shop_story_entering = false
+	if scene == null or scene != _replay_after_shop_story_scene or not _replay_after_shop_story_owner_current():
+		_end_progress("replay_after_shop_story_scene_failed")
+		return false
+	last_player_exit = "replay_after_shop_story_entered"
+	changed.emit()
+	return true
+
+
+func _replay_after_shop_current_source() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running():
+		return {}
+	var source: Dictionary = backend.replay_episode_shop_agreement_source()
+	var choice: Dictionary = backend.replay_episode_shop_start_result()
+	var agreement: Dictionary = backend.replay_episode_shop_start_checkpoint()
+	return (
+		{"source": source, "choice": choice, "agreement": agreement}
+		if (not source.is_empty() and not choice.is_empty() and not agreement.is_empty())
+		else {}
+	)
+
+
+func _prepare_replay_after_shop_story_owner(scene: Node) -> bool:
+	if not scene is ReplayAfterShopStoryOwner or not scene.bind(backend, 1):
+		return false
+	_replay_after_shop_story_scene = scene
+	scene.completed.connect(_replay_after_shop_story_finished.bind(scene.get_instance_id(), _progress_generation))
+	scene.failed.connect(_replay_after_shop_story_failed.bind(scene.get_instance_id(), _progress_generation))
+	return true
+
+
+func _replay_after_shop_story_owner_current() -> bool:
+	var binding := _replay_after_shop_story_binding
+	return (
+		not binding.is_empty()
+		and not _stopping
+		and continuing
+		and _progress_generation == binding.generation
+		and is_instance_valid(backend)
+		and backend.running()
+		and backend.get_instance_id() == binding.backend
+		and is_instance_valid(_replay_after_shop_story_scene)
+		and current_scene.call() == _replay_after_shop_story_scene
+		and _replay_after_shop_current_source() == binding.source
+	)
+
+
+func _replay_after_shop_story_finished(owner: int, generation: int) -> void:
+	if (
+		generation != _progress_generation
+		or not is_instance_valid(_replay_after_shop_story_scene)
+		or _replay_after_shop_story_scene.get_instance_id() != owner
+		or not _replay_after_shop_story_scene.get("_local_finished")
+		or not _replay_after_shop_story_owner_current()
+		or not _replay_after_shop_story_checkpoint.is_empty()
+	):
+		return
+	var receipt: Dictionary = backend.replay_after_shop_story_receipt()
+	var descriptor: Dictionary = backend.replay_after_shop_story_for_view()
+	var route: Dictionary = backend.replay_episode_after_shop()
+	var binding := _replay_after_shop_story_binding
+	var expected := StoryData.prepare(
+		binding.source.choice.script, binding.source.choice.digest, binding.context, descriptor.get("background", "")
+	)
+	if (
+		descriptor.is_empty()
+		or descriptor != expected
+		or receipt != StoryData.receipt(expected, StoryData.final_context(expected.script, expected.context))
+		or route.get("story_receipt") != receipt
+		or route.get("story") != descriptor
+		or route.get("stage") not in ["level", "blocked"]
+		or route.get("held") != true
+		or not route.get("request", {"invalid": true}).is_empty()
+		or not _replay_after_shop_story_owner_current()
+	):
+		_end_progress("replay_after_shop_story_receipt_missing")
+		return
+	for field in binding.route:
+		if (
+			field not in ["digest", "stage", "reason", "story", "story_receipt"]
+			and route.get(field) != binding.route[field]
+		):
+			_end_progress("replay_after_shop_story_destination_changed")
+			return
+	var value := {
+		"domain": "replay_session_after_shop_story",
+		"shop": binding.prior.digest,
+		"route": route.duplicate(true),
+		"receipt": receipt.duplicate(true),
+		"held": true
+	}
+	value["digest"] = StoryData.digest(value)
+	if not session_checkpoint_sealed(value):
+		_end_progress("replay_after_shop_story_checkpoint_invalid")
+		return
+	_replay_after_shop_story_checkpoint = value
+	last_player_exit = "replay_after_shop_story_agreed"
+	changed.emit()
+
+
+func replay_session_after_shop_story_checkpoint() -> Dictionary:
+	if (
+		not session_checkpoint_sealed(_replay_after_shop_story_checkpoint)
+		or not _replay_after_shop_story_owner_current()
+	):
+		return {}
+	var value := _replay_after_shop_story_checkpoint.duplicate(true)
+	return (
+		value
+		if (
+			backend.replay_after_shop_story_receipt() == value.receipt
+			and backend.replay_episode_after_shop() == value.route
+		)
+		else {}
+	)
+
+
+func _replay_after_shop_story_failed(reason: String, owner: int, generation: int) -> void:
+	_end_replay_after_shop_story.call_deferred(
+		reason, owner, generation, _replay_after_shop_story_binding.get("backend", 0)
+	)
+
+
+func _end_replay_after_shop_story(reason: String, owner: int, generation: int, expected_backend: int) -> void:
+	if (
+		generation == _progress_generation
+		and is_instance_valid(backend)
+		and backend.get_instance_id() == expected_backend
+		and is_instance_valid(_replay_after_shop_story_scene)
+		and _replay_after_shop_story_scene.get_instance_id() == owner
+		and current_scene.call() == _replay_after_shop_story_scene
+	):
+		_end_progress(reason)
+
+
+func _release_replay_after_shop_story() -> void:
+	if is_instance_valid(_replay_after_shop_story_scene):
+		_replay_after_shop_story_scene.release()
+	_replay_after_shop_story_scene = null
+
+
+## Canonical local receipt identity; full proof remains independently owned/validated.
+static func replay_episode_shop_source_identity(source: Dictionary) -> Dictionary:
+	var next: Dictionary = source.get("source", {})
+	var prerequisite: Dictionary = next.get("prerequisite", {})
+	var value := {
+		"reward_source": prerequisite.get("source", {}).get("digest", ""),
+		"reward": prerequisite.get("reward", {}).get("digest", ""),
+		"reward_agreement": prerequisite.get("agreement", {}).get("digest", ""),
+		"plan": next.get("plan", {}).get("digest", ""),
+		"next_agreement": next.get("agreement", {}).get("digest", ""),
+		"announcement": source.get("announcement", {}).get("digest", ""),
+		"entry": source.get("route", {}).get("digest", "")
+	}
+	for digest in value.values():
+		if not StoryData.Config.hex_string(digest, 64):
+			return {}
+	return value
+
+
+static func session_checkpoint_sealed(value: Dictionary) -> bool:
+	if not StoryData.Config.hex_string(value.get("digest"), 64):
+		return false
+	var body := value.duplicate(true)
+	body.erase("digest")
+	return StoryData.digest(body) == value.digest
