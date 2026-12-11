@@ -12,8 +12,10 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   an explicitly owned original entry-story view/session checkpoint (826887b).
   Replay shop/default Start derivation and backend peer agreement are source-tested;
   explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
-  a read-only post-Start route ledger is source-tested. Original post-shop story
-  ownership, remaining loading/adoption and automatic orchestration need integration. Many tail tests supply controlled prior-stage contracts;
+  the read-only post-Start ledger and ORT1 story coordination are source-tested.
+  Original post-shop story view/session ownership, remaining loading/adoption and
+  automatic orchestration need integration. Many tail tests supply controlled
+  prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
   transport, signaling/rooms, NAT traversal and relay fallback remain unimplemented.
@@ -23,8 +25,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: original post-shop story controls/view consuming the
-held replay route ledger, followed by loading/adoption. End-to-end LAN
+Next implementation boundary: original post-shop story view/session ownership consuming
+the held replay route and ORT1 coordination, followed by loading/adoption. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13177,3 +13179,89 @@ before the verified runs. No exported-package/device/internet/performance proof.
 Plan preceded code. New work remains uncommitted after d971f68. Next original
 post-shop story controls/view, then receipt-gated loading/adoption and automatic/
 earned/device/internet acceptance.
+
+### Replay post-shop story coordination plan (2026-12-11)
+
+After pushed 52a5ae7, add a separate ORT1 fixed-72-byte story-control domain using
+maintained page readiness/host advance/both finish and actual-send accounting.
+No frontend/view changes in this step. Bind an owned connection to the complete
+current local source/announcement/entry tuple, actual matched Start/result receipt,
+frozen original story context and explicitly captured background. Require a genuine
+replay after-shop builder and independently derive the exact story descriptor from
+native Start. Revalidate source/native descriptor on action/receive/send/result,
+including source checks after send. Poll remains timer-only/native/hash-free.
+Preserve original final-context rules; only both accounted finishes expose a copied
+receipt and held destination (request {}). No ordinary loader/epoch/runner authority.
+
+Backend explicit prepare requires running, actual ORK1 commitment and eligible story.
+Capture one immutable context/background; retries must match background and revalidate
+source. Return descriptor/page/action/complete/receipt and owned route through guarded
+APIs. Before preparation accept only first-page READY for the current session/epoch/
+tick/decision and eligible native story, retaining full source/context and a bounded
+original deadline. Duplicates cannot extend deadline; conflicts, premature ADVANCE/
+DONE, source changes, wrong domain/role/size/future context or expiry fail closed.
+Early READY never captures background, prepares an owner or grants progress; explicit
+local preparation checks its digest against captured background. Ignore foreign/prior
+contexts. Route ORT1 separately and add only exact-size startup forwarding. Stop
+clears owner/binding/early data. No automatic session/view entry, new controls,
+settings/profile writes, native adoption or RNG/mechanics changes.
+
+Test queued actual-send page/finish barriers and host-only advance, source/native/
+context/background revocation, copy isolation and final-context validation, wrong
+role/domain/size/context, failed sends and timer-only polling. Real ENet tests earn
+ORK1 Start (prior campaign contracts supplied), delayed guest explicit preparation,
+bounded early duplicate/source/deadline/background/premature guards, both finishes,
+held route/no native/seed advance and stop cleanup. Pin/restore Capture fixture seed,
+use string dictionary keys, isolated APPDATA and stable source through native identity
+runs. Run new suite plus restored story and startup regressions, configured format/
+lint/resource and whitespace checks. Update docs/map with actual evidence; leave new
+work uncommitted. Next original post-shop story view/session handoff under existing
+both-phone/host-advance approval, then loading/adoption and earned/device/internet QA.
+
+
+### Replay post-shop story coordination evidence (2026-12-11)
+
+Pushed 52a5ae7, then added network_mini_game_replay_after_shop_story_connection.gd
+and separate ORT1 fixed-72-byte protocol. Maintained page readiness, host advance,
+final-context comparison and both-finish/send accounting bind complete local replay
+source/announcement/entry, actual matched ORK1 result/local receipt and independently
+rederived native story. Source/native checks occur at action/receive/send/result
+boundaries with source checks after send. Timer polling remains native/hash-free.
+Descriptors/receipts/destinations are copied; completed routes remain held/request {}.
+
+Backend explicit prepare freezes one captured background and original initial story
+context. The maintained restored context helper inherits a completed entry story's
+final context when present, otherwise the current session context; this does not
+write global context. Provider checks use frozen context after preparation. Retry
+background changes fail. A first-page READY may wait without creating an owner:
+full local source/context and original bounded deadline are retained, exact duplicate
+cannot extend it, and explicit preparation validates captured-background digest.
+Native/source conflict, timeout, wrong/future/premature controls or changed background
+refuse progress; foreign/prior context is ignored. ORT1 routing/size-only startup
+forwarding is separate from old entry/restored domains. Stop clears all new state.
+No live view, automatic session progression, profile/settings/equipment writer,
+epoch/new native runner, loader/adoption or gameplay/RNG behavior was introduced.
+
+build/replay-after-story-verified-report/report_1: actual Godot exit zero, 14 distinct
+cases (four new queued/native/ENet, six restored story, four startup), 4m03s, no errors,
+failures, flaky, skips or orphans. New tests verify common descriptor despite local
+receipts, timer-only poll, host-only advance, actual-send finish barriers, copied held
+destination and source/native revocation; role/domain/size/background/final-context/
+failed-send guards; actual ENet ORK1 followed by delayed explicit guest ORT1 preparation,
+duplicate deadline, inherited entry-story warning colour, frozen inputs, both finish,
+no native/seed advancement and stop cleanup. Seven ENet negative variants cover early
+timeout, captured background, premature advance, future epoch, conflicting digest,
+changed pre-prepare context and retry background. Startup exact-size ORT1 forwarding
+passes alongside existing domains. Prior campaign/entry receipts and post-shop scripts
+are supplied controlled contracts; tests earn ORK1/ORT1 transport, not a naturally
+earned campaign or original rendering/fades on two devices.
+
+An initial 14-case run also passed. Final review found the missing inheritance from
+the preceding entry-story receipt; the context helper and positive ENet fixture were
+updated and the full 14 cases rerun above. Configured format/lint on six GDScript
+files, literal resource references and diff whitespace pass. Capture seed pin/restore,
+string dictionary keys, isolated build/replay-after-story-profile APPDATA and stable
+source during each run used. No phone/internet/performance/exported-package proof.
+Plan preceded implementation. Work remains uncommitted after 52a5ae7. Next approved
+original post-shop story view/session handoff, then receipt-gated loading/adoption
+and automatic/earned/device/internet acceptance.

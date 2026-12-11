@@ -177,6 +177,7 @@ func _receive_packet(packet: PackedByteArray) -> void:
 						"OTA2".to_utf8_buffer(),
 						"ORA1".to_utf8_buffer(),
 						"ORI1".to_utf8_buffer(),
+						"ORT1".to_utf8_buffer(),
 						"OTI2".to_utf8_buffer(),
 						"OTT2".to_utf8_buffer(),
 						"OT2A".to_utf8_buffer(),

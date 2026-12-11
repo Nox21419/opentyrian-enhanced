@@ -1037,3 +1037,20 @@ post-shop story controls/view, then receipt-gated loading/adoption; automatic,
 end-to-end/internet and release acceptance remain pending. Canonical fixtures must
 use string dictionary keys; newly added dot-syntax keys can become StringName and
 are correctly refused by canonical hashing.
+
+
+## Replay post-shop story coordination addendum (2026-12-11)
+
+Read the replay post-shop story coordination plan/evidence in docs/network-coop.md,
+network_mini_game_replay_after_shop_story_connection.gd, ORT1 protocol and its test.
+Backend explicit prepare binds actual matched ORK1/local evidence and native story
+to frozen captured background and inherited entry-story final context. Separate
+page readiness/host advance/both-finish controls expose copied held routes only;
+first READY waits boundedly for explicit preparation and cannot allocate authority.
+Source/native/context/packet/deadline/send/stop guards retain original domains and
+timer-only poll. Four new queued/ENet cases plus ten restored/startup regressions
+pass, including actual ORK1 followed by ORT1 and original warning-colour inheritance.
+Prior campaign/entry receipts/scripts are fixtures; no replay story view/fade or
+earned/device proof. Next original post-shop view/session handoff under existing
+both-phone/host-advance approval, then loading/adoption; automatic/end-to-end,
+internet and release acceptance remain pending. No native/epoch/load authority.

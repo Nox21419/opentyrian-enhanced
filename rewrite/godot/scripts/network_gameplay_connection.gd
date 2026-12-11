@@ -136,6 +136,11 @@ const ReplayEpisodeShopAgreement := preload("res://scripts/network_mini_game_rep
 const ReplayEpisodeShopWire := preload("res://scripts/network_mini_game_replay_episode_shop_protocol.gd")
 var _replay_episode_shop: RefCounted
 var _replay_episode_shop_early := {}
+const ReplayAfterStory := preload("res://scripts/network_mini_game_replay_after_shop_story_connection.gd")
+const ReplayAfterStoryWire := preload("res://scripts/network_mini_game_replay_after_shop_story_protocol.gd")
+var _replay_after_story: RefCounted
+var _replay_after_binding := {}
+var _replay_after_early := {}
 const ReplayEntryStory := preload("res://scripts/network_mini_game_replay_entry_story_connection.gd")
 const ReplayEntryStoryWire := preload("res://scripts/network_mini_game_replay_entry_story_protocol.gd")
 var _replay_entry_story: RefCounted
@@ -702,6 +707,7 @@ func _process(_delta: float) -> void:
 	_poll_replay_next_episode()
 	_poll_replay_announcement()
 	_poll_replay_entry_story()
+	_poll_replay_after_shop_story()
 	_poll_replay_episode_shop()
 	if running() and _replay_screens != null:
 		_replay_screens.poll(Time.get_ticks_msec())
@@ -2763,6 +2769,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == ReplayEpisodeShopWire.MAGIC.to_utf8_buffer():
 		_receive_replay_episode_shop(packet)
 		return
+	if packet.slice(0, 4) == ReplayAfterStoryWire.MAGIC.to_utf8_buffer():
+		_receive_replay_after_shop_story(packet)
+		return
 	if packet.slice(0, 4) == ReplayEntryStoryWire.MAGIC.to_utf8_buffer():
 		_receive_replay_entry_story(packet)
 		return
@@ -3252,6 +3261,9 @@ func _settle_mini_game() -> bool:
 func _clear_mini_game() -> void:
 	_replay_episode_shop = null
 	_replay_episode_shop_early.clear()
+	_replay_after_story = null
+	_replay_after_binding.clear()
+	_replay_after_early.clear()
 	_replay_entry_story = null
 	_replay_entry_binding.clear()
 	_replay_entry_early.clear()
@@ -8100,4 +8112,174 @@ func replay_episode_after_shop_preview(context: Dictionary = {}, background := "
 
 
 func replay_episode_after_shop() -> Dictionary:
-	return replay_episode_after_shop_preview(story_context())
+	if not running():
+		return {}
+	return (
+		_replay_after_story.destination()
+		if _replay_after_story != null
+		else replay_episode_after_shop_preview(_restored_post_shop_context(replay_episode_entry()))
+	)
+
+
+func _replay_after_builder() -> RefCounted:
+	return ReplayAfterStory.After.new(_replay_episode_shop_builder())
+
+
+func _replay_after_prerequisite() -> Dictionary:
+	var source := replay_episode_shop_agreement_source()
+	var choice := replay_episode_shop_start_result()
+	var agreement := replay_episode_shop_start_checkpoint()
+	return (
+		{"source": source, "choice": choice, "agreement": agreement}
+		if running() and not source.is_empty() and not choice.is_empty() and not agreement.is_empty()
+		else {}
+	)
+
+
+func _replay_after_story_source() -> Dictionary:
+	if not running() or _replay_after_binding.is_empty():
+		return {}
+	var value := _replay_after_prerequisite()
+	if value.is_empty():
+		return {}
+	value["context"] = _replay_after_binding.context.duplicate()
+	value["background"] = _replay_after_binding.background
+	return value
+
+
+func prepare_replay_after_shop_story(background: String) -> bool:
+	if not running() or not Config.hex_string(background, 64):
+		return false
+	if _replay_after_story != null:
+		if background != _replay_after_binding.background:
+			return _fail("changed_replay_after_story_background")
+		return _settle_replay_after_shop_story()
+	var value := _replay_after_prerequisite()
+	if value.is_empty():
+		return false
+	value["context"] = _restored_post_shop_context(value.source.route)
+	if not _replay_after_early.is_empty() and _replay_after_early.source != value:
+		return _fail("replay_after_shop_story_early_source_changed")
+	value["background"] = background
+	_replay_after_binding = value.duplicate(true)
+	var owner := ReplayAfterStory.new()
+	if not owner.begin_replay(_replay_after_story_source, _replay_after_builder()):
+		return _fail(owner.error)
+	_replay_after_story = owner
+	if not _replay_after_early.is_empty():
+		var early := _replay_after_early.duplicate(true)
+		_replay_after_early.clear()
+		if Time.get_ticks_msec() >= early.deadline or not owner.receive(early.packet):
+			return _fail("replay_after_shop_story_early_invalid")
+	return _settle_replay_after_shop_story()
+
+
+func replay_after_shop_story_for_view() -> Dictionary:
+	return _replay_after_story.descriptor() if running() and _replay_after_story != null else {}
+
+
+func replay_after_shop_story_committed_page() -> int:
+	return _replay_after_story.pages.committed_page() if running() and _replay_after_story != null else 0
+
+
+func replay_after_shop_story_complete() -> bool:
+	return running() and _replay_after_story != null and _replay_after_story.complete()
+
+
+func replay_after_shop_story_receipt() -> Dictionary:
+	return _replay_after_story.receipt() if replay_after_shop_story_complete() else {}
+
+
+func replay_after_shop_story_action(action: String, page: int, digest: String, context := {}) -> bool:
+	if not running() or _replay_after_story == null:
+		return false
+	var owner: RefCounted = _replay_after_story
+	var accepted := false
+	match action:
+		"ready":
+			accepted = owner.ready(page, digest)
+		"advance":
+			accepted = owner.advance(page, digest)
+		"finish":
+			accepted = owner.finish(context)
+	if not owner.error.is_empty():
+		return _fail(owner.error)
+	return _settle_replay_after_shop_story() if accepted else false
+
+
+func _settle_replay_after_shop_story() -> bool:
+	if not running() or _replay_after_story == null:
+		return false
+	var owner: RefCounted = _replay_after_story
+	if not owner.settle(_connection.transport):
+		return _fail(owner.error)
+	changed.emit()
+	return running()
+
+
+func _poll_replay_after_shop_story() -> void:
+	if not running():
+		return
+	if not _replay_after_early.is_empty() and Time.get_ticks_msec() >= _replay_after_early.deadline:
+		_fail("replay_after_shop_story_early_timeout")
+	elif _replay_after_story != null and not _replay_after_story.poll():
+		_fail(_replay_after_story.error)
+
+
+func _receive_replay_after_shop_story(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayAfterStoryWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_after_story_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var value := _replay_after_prerequisite()
+	if (
+		value.is_empty()
+		or message.epoch != value.source.source.agreement.context.epoch
+		or message.tick != value.source.source.agreement.context.tick
+		or (message.sequence >> 16) != 1
+	):
+		_fail("replay_after_shop_story_context_mismatch")
+		return
+	if _replay_after_story == null:
+		if message.kind != Wire.Kind.STORY_READY or (message.sequence & 0xffff) != 1:
+			_fail("replay_after_shop_story_before_preparation")
+			return
+		value["context"] = _restored_post_shop_context(value.source.route)
+		if not _replay_after_early.is_empty():
+			if Time.get_ticks_msec() >= _replay_after_early.deadline:
+				_fail("replay_after_shop_story_early_timeout")
+				return
+			if _replay_after_early.packet != packet or _replay_after_early.source != value:
+				_fail("conflicting_early_replay_after_story")
+			return
+		var route: Dictionary = _replay_after_builder().derive(
+			value.source.source,
+			value.source.announcement,
+			value.source.route,
+			value.choice,
+			value.agreement,
+			{},
+			value.context
+		)
+		if route.get("stage") != "story":
+			_fail("replay_after_shop_story_route_missing")
+			return
+		var verified := _replay_after_prerequisite()
+		verified["context"] = _restored_post_shop_context(verified.get("source", {}).get("route", {}))
+		if verified != value:
+			_fail("replay_after_shop_story_early_source_changed")
+			return
+		_replay_after_early = {
+			"packet": packet.duplicate(),
+			"source": value.duplicate(true),
+			"deadline": Time.get_ticks_msec() + StoryPages.RENDER_TIMEOUT_MS
+		}
+		return
+	var owner: RefCounted = _replay_after_story
+	if not owner.receive(packet):
+		_fail(owner.error)
+		return
+	_settle_replay_after_shop_story()
