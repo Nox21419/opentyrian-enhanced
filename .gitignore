@@ -17,6 +17,7 @@ tyrian.sav
 !rewrite/godot/addons/gdUnit4/**/*.png
 # Tyrian icon (window, Windows executable, Linux desktop).
 !rewrite/godot/icon/*.png
+!rewrite/godot/icon/android/*.png
 # Player check references (rewrite/scripts/player-smoke.sh).
 !rewrite/golden/player-smoke/*.png
 # Media of the Godot + Rust rewrite (marketing/godot/): home GIF and README

@@ -227,6 +227,8 @@ func handle_event(event: InputEvent) -> void:
 		return
 	if not event is InputEventKey or not event.pressed:
 		return
+	if _touch and event.keycode == KEY_BACK:
+		return
 	match event.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
 			_finish_address(true)

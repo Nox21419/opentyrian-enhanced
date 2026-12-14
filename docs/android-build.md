@@ -190,6 +190,15 @@ the A35. The helper stores APK assets uncompressed, then realigns and re-signs
 them; bootstrap also stages the native-data ZIP into a loose private file before
 ZIPReader seeks. A regression test covers asset storage and stale-signature removal.
 The default artifact is `build/android/OpenTyrian2000-Enhanced.apk`.
+
+The Android ARM64 preset uses the Violet Orbit launcher artwork in
+`rewrite/godot/icon/android/`. The 432 px adaptive layers use the starter
+USP Talon Light Fighter from `data/reference/sprites/ships/usp_talon_light_fighter.png`
+over the violet planet from imported `pics/pic_05.png`. Keep the ship centered
+inside the 288 px visible area and let the launcher apply its mask. Themed
+icons use the ship's alpha silhouette. The 192 px fallback combines both layers.
+Desktop presets retain their original icons.
+
 The enabled network-identity export plugin stamps the current client sources
 inside the APK export; the runtime bundle also includes the hashing dependency
 notices. These support the prototype's startup compatibility checks; they do not
@@ -205,6 +214,32 @@ missing/corrupt/changed files via temporary writes and renames. Nothing recursiv
 deletes the cache, saves or settings. Player files and user mods use Android's
 app-private `user://`; no shared-storage permission is requested. Uninstalling
 the app removes these files, as with other Android apps.
+
+### Diagnosing Android startup
+
+The black boot background remains visible while the engine starts and
+`Game._ready()` prepares native data. Compare the same process's
+`InitEngine`, `OnGodotSetupCompleted`, `Android data ready` and
+`OnGodotMainLoopStarted` timestamps. The main loop can start before the
+first visible menu. The `Android data ms` line separates archive staging,
+manifest/index checks and file verification/repair. Compare launches with the
+same repair count, leaving the app's private data intact.
+
+On the A35 before indexing, setup completion to data ready took 11.8 s with
+zero repairs and 22.7 s with 353 repairs. The loader now enumerates archive
+names once instead of searching the ZIP for each manifest entry. It still
+validates the entire manifest before extraction and hashes local files every
+launch. In a Windows Godot 4.7.2 headless run using the same 353-file bundle,
+two intact-cache calls averaged 1.54 s before and 0.38 s after. A fresh
+extraction took 4.04 s before and 3.37 s after. These are data preparation
+measurements only.
+
+On 2026-12-14 the A35 ran three cold starts after an in-place update, all
+with zero repairs. Setup completion to data ready took 0.552, 0.398 and
+0.393 s. Engine initialization to main loop took 3.745, 3.385 and 3.200 s
+versus 16.602 s on the previous intact-cache launch. The Christmas prompt
+was visible after the third run. These timings exclude launcher overhead
+and do not measure first visible frame or fresh installation.
 
 ## Install and check on the phone
 
@@ -229,6 +264,11 @@ actual Android version, ABI and page size rather than assuming what “newest”
 The Android preset now uses normal seasonal Christmas activation. In December,
 the original Yes/No prompt appears at startup and supports touch. The initial
 proof-of-concept `--no-xmas` override was removed after adapting that prompt.
+
+Android system Back is ignored by the game. Use the on-screen Back, Pause
+and Quit controls. Android may still dismiss its own keyboard. Check the
+system gesture and navigation button at the title, in play and while entering
+a Join address. Neither should exit the app or discard the address.
 
 ## Validation
 

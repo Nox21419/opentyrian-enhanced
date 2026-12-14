@@ -16,6 +16,7 @@ static func root_dir() -> String:
 ## Optional paths allow desktop tests to exercise exactly the phone bootstrap.
 static func prepare(bundle: String = BUNDLE, root: String = "") -> bool:
 	last_error = ""
+	var started := Time.get_ticks_msec()
 	if root.is_empty():
 		root = root_dir()
 	# Android may compress this ZIP again inside the APK. ZIPReader's seeks then
@@ -26,6 +27,7 @@ static func prepare(bundle: String = BUNDLE, root: String = "") -> bool:
 			last_error = "Cannot stage bundled archive"
 			return false
 		bundle = local_bundle
+	var staged := Time.get_ticks_msec()
 	var zip := ZIPReader.new()
 	if zip.open(bundle) != OK:
 		last_error = "Cannot open %s" % bundle
@@ -40,16 +42,21 @@ static func prepare(bundle: String = BUNDLE, root: String = "") -> bool:
 		zip.close()
 		last_error = "Empty manifest"
 		return false
-	# Validate the whole manifest before writing even one file.
+	# ZIPReader.file_exists searches the archive for each name. Index it once,
+	# then validate every manifest entry before writing any extracted files.
+	var entries := {}
+	for entry in zip.get_files():
+		entries[entry] = true
 	for name in files:
 		if not safe_name(str(name)) or not files[name] is String or str(files[name]).length() != 64:
 			zip.close()
 			last_error = "Invalid entry %s" % name
 			return false
-		if not zip.file_exists(name):
+		if not entries.has(name):
 			zip.close()
 			last_error = "Missing entry %s" % name
 			return false
+	var indexed := Time.get_ticks_msec()
 	var repaired := 0
 	for name: String in files:
 		var target := root.path_join(name)
@@ -66,6 +73,12 @@ static func prepare(bundle: String = BUNDLE, root: String = "") -> bool:
 		repaired += 1
 	zip.close()
 	print("Android data ready: %s (%d files repaired)" % [root, repaired])
+	print(
+		(
+			"Android data ms: stage=%d index=%d verify/repair=%d"
+			% [staged - started, indexed - staged, Time.get_ticks_msec() - indexed]
+		)
+	)
 	return true
 
 
