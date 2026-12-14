@@ -1110,3 +1110,24 @@ checks require normal transport turns between in-process fixture preparations. N
 frontend/automatic session handoff, APK/device/internet/exported acceptance claimed.
 Next consume actual held session view checkpoints and enter the existing original
 player view through these explicit APIs, then automatic and earned acceptance work.
+
+
+## Replay session loading/player handoff addendum (2026-12-14)
+
+Read the current completion assessment and replay session loading evidence in
+[docs/network-coop.md](docs/network-coop.md), network_session.gd replay player APIs,
+backend replay_episode_load_snapshot, network_mini_game_replay_episode_view_load.gd,
+network_mini_game_replay_episode_view_protocol.gd and
+network_mini_game_replay_episode_load_agreement.gd. Actual held session checkpoints
+now schedule explicit target preparation, send-accounted ORV1 readiness, ORL1 load
+agreement/adoption and the original player entry fade/both-Ready barrier. Full private
+source/receipt/view/backend/generation/fade ownership is checked; remote readiness
+cannot allocate a target. Shared transport flush and campaign-only ENet loading grace
+protect synchronous verification; defaults resume after both new views Ready. Replay
+load progress/absolute bounds differ from ordinary/restored agreement; see source docs.
+New replay_episode_scene/view_load tests plus existing LAN/startup/restored/story/
+gameplay/manifest regressions pass (36 distinct cases); final timer cleanup reran the
+four focused cases. Prior authority is supplied; shared-VGA source tests are not an
+earned uninterrupted journey, performance, phone, APK or internet proof. Broader
+automatic replay campaign orchestration and acceptance remain; this supersedes the
+prior addendum's pending session handoff. No simulation/RNG changes.

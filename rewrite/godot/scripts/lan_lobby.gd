@@ -19,6 +19,7 @@ var status_key := "net_idle"
 var _remote := 0
 var _deadline := 0
 var _pending_failure := ""
+var _loading_grace := false
 
 
 func host(port := PORT) -> Error:
@@ -64,6 +65,7 @@ func close() -> void:
 	_remote = 0
 	_deadline = 0
 	_pending_failure = ""
+	_loading_grace = false
 	_set_status("net_idle")
 
 
@@ -104,7 +106,12 @@ func send_packet(packet: PackedByteArray) -> Error:
 		return ERR_INVALID_PARAMETER
 	peer.set_target_peer(_remote)
 	peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
-	return peer.put_packet(packet)
+	var result := peer.put_packet(packet)
+	if result == OK:
+		# Send queued controls/ACKs before callers perform synchronous validation.
+		# Flush does not poll or reenter packet handlers.
+		peer.get_host().flush()
+	return result
 
 
 func _process(_delta: float) -> void:
@@ -160,3 +167,21 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	close()
+
+
+## Held campaign views may perform synchronous native/content verification.
+## Ordinary flight restores the ENet defaults after both new views are ready.
+func set_loading_grace(enabled: bool) -> bool:
+	if not connected or peer == null:
+		return false
+	if _loading_grace == enabled:
+		return true
+	var remote := peer.get_peer(_remote)
+	if remote == null:
+		return false
+	if enabled:
+		remote.set_timeout(0, 30000, 120000)
+	else:
+		remote.set_timeout(0, 0, 0)
+	_loading_grace = enabled
+	return true

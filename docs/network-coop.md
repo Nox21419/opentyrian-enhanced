@@ -16,7 +16,9 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   The original post-shop story view/session checkpoint is now source-tested.
   Native-validated replay load manifests, independent target preparation, ORL1 peer
   load agreement and explicit fresh-runner/history/observer adoption are source-tested.
-  Session checkpoint consumption/player handoff and automatic orchestration remain.
+  Session checkpoint consumption now automatically prepares, compares and adopts the
+  target into the original player view, including post-shop story/fade completion.
+  Broader automatic replay campaign orchestration remains.
   Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
@@ -27,9 +29,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: consume the actual held replay session view checkpoints
-and route through loading/adoption into the original player view, then automatic
-orchestration. End-to-end LAN
+Next implementation boundary: connect the broader replay campaign stages automatically
+and validate an uninterrupted earned journey through them. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13616,3 +13617,264 @@ performance acceptance remain pending. No APK/exported package, phone or interne
 validation was performed. Plan/refinement preceded edits; work remains uncommitted.
 Next actual session checkpoint consumption/original player handoff and automatic
 orchestration, then earned/adverse-network/device/internet/release acceptance.
+
+### Replay session player handoff and asynchronous preflight plan (2026-12-14)
+
+After pushed 38a647a, implement session checkpoint consumption, independent loading,
+peer coordination, adoption and original player entry as one contribution. Reuse the
+already approved full original two-player HUD, assigned touch input, existing player
+scene, entry fade and both-view Ready barrier without new artwork/prompts/navigation.
+Keep the existing completed original scene (or guest lobby) during preparation, as
+in the maintained restored handoff. No new frontend direction or mechanics change.
+
+Add an independently owned ORV1 preparation-ready exchange before ORL1 Offer. Both
+peers explicitly prepare their native target from their own completed session view
+checkpoint; neither remote readiness nor an early packet creates a target, scene,
+receipt or adoption authority. Bind source session/epoch/tick/decision, common manifest
+and native diagnostic. Permit only one bounded early ORV1 packet with current local
+manifest/context; compare its diagnostic after explicit local preparation. Identical
+duplicates do not extend its deadline; conflicting/invalid/missing-source packets,
+timeout and send failure fail closed. Local readiness must actually be sent and
+remote readiness received before the host offers ORL1. Retain the existing unprepared
+ORL1 rejection and deadlines. Polling/hints remain cheap, final APIs revalidate source
+and target. Clear preflight/early state on discard, stop or adoption.
+
+Add explicit Android begin_replay_episode_player plus deferred automatic scheduling
+from newly held announcement/direct-entry, completed entry story, shop Start/no-story
+and completed post-shop story checkpoints. A cheap checkpoint identity prevents
+repeated native investigation every frame when its route needs another screen.
+Require actual existing session getter/seal, exact current owned scene/backend and
+generation, local final fade where applicable, no Arcade/Options selection, current
+backend level destination and native-validated manifest. Retain complete checkpoint,
+route, manifest, owner/backend/generation privately and independently revalidate them
+at authority boundaries. No supplied external receipt may substitute for a held view.
+
+Separate prepare, readiness announcement, host Offer and final adoption across normal
+processing turns, preserving transport servicing between heavy native/content checks.
+Waiting frames check only liveness/owner/generation/deadline and completion hints.
+Before adoption require unchanged checkpoint/manifest, complete preflight and current
+ORL1 receipt. Release completed view borrows, detach retired progress player, then
+explicitly adopt and bind the existing original player scene/controller with its
+entry fade. Mark lobby handoff where applicable, clear retired replay/restored owners
+without stopping the adopted backend, increment generation and restore ordinary
+session driving. Preserve exact settings/history/context/notifications and keep tick
+zero until actual entry fades and both Ready views. Back/focus/disconnect/foreign
+scene/backend/generation, stale deferred callback, timeout and bind failure stop and
+return through the existing lobby path. No new save/profile writer, seed or RNG draw.
+
+Test bounded readiness/duplicates/mismatch/send/timeout and no remote preparation,
+real ENet asynchronous slow guest and native diagnostics, production session explicit/
+automatic handoff from supplied earlier view contracts for direct/shop/post-story
+routes, original player binding/fades and both-Ready tick hold, exact state and matching
+network ticks. Where practical earn actual original post-shop view completion rather
+than supplying it. Include missing seals/fades/checkpoints, stale source/owner/backend/
+generation callbacks, selection/platform gates, timeout/focus/Back/factory failure and
+cleanup. Clearly label controlled prior campaign authority and shared in-process VGA.
+Run focused new suites plus relevant restored session and replay original-view/backend
+regressions; configured format/lint/resources/whitespace checks. Keep source fixed
+through native tests and APPDATA isolated under build. Update evidence/map, leave new
+work uncommitted; next broader automatic campaign orchestration and earned/adverse/
+device/internet/exported acceptance. User's one commit authorization was consumed.
+
+Session plan refinement: the new view-preparation exchange gets its own bounded
+120-second deadline and the new whole-session load owner a 240-second deadline,
+covering independent content/native preparation plus final view/state checks. These
+are menu/loading ownership bounds, not simulation timing. Existing ORL1 (30 seconds),
+restored loading and transport deadlines remain unchanged. The source checkout's
+measured heavy identity checks motivate explicit transport turns and separate bounds;
+these values are not device performance acceptance.
+
+Session fixture refinement: two simulated phones share one SceneTree/VGA in this
+suite. Run their production session processing on alternating ordinary frames so
+independent heavy preparations get transport turns; transport/scene processing itself
+continues normally. This does not change production pacing or replace native/receipt
+checks, and is explicitly not independent-process/device performance evidence.
+
+Session review refinement: prioritize an active load owner before the ordinary
+setup-error/backend guard so disconnects cannot strand loading. Suppress already
+queued shop observations while loading. Check the announcement's existing
+_finished_here flag (entry/post-shop owners use _local_finished). Split final
+receipt verification and adoption into separate processing turns; adoption still
+rechecks the exact current view checkpoint and its fully validated backend receipt.
+Use the ORL1 receipt's current manifest/diagnostic to avoid re-verifying the same
+native state redundantly in one stack. Add fixture stage/error traces and transport
+turns during controlled prior-view setup. The first exploratory scene run was
+explicitly stopped on review before any successful result; it is not validation.
+
+Entry contract refinement: the maintained held direct-entry ledger intentionally has
+request {} and no held member; post-shop routes have held true. Require the held flag
+only for post-shop destinations, retain prior session held/seal and native rederivation
+for every route. The announcement's original fade flag remains _finished_here. The
+second exploratory scene run was stopped after its trace showed no entry rather than
+waiting out an ineligible direct route; add an immediate eligibility assertion before
+automatic handoff. Do not add fields to or change the existing route formats.
+
+Post-story validation refinement: the direct/shop case passed on the revised source,
+but the actual-story case returned to lobby with owner_changed and its generic long
+wait obscured the preceding barrier. Isolate that case in its own suite, serialize
+the two in-process original VGA entry presentations as the existing reference fixture
+does, log each view/receipt boundary, and make presentation waits fail promptly with
+owner/backend/transport state. Keep actual both-final-fade and native load assertions;
+do not replace them with supplied story completion or relax production ownership.
+The 10m53s exploratory run failed (one runtime error/four assertions) and is not final
+acceptance, despite its passing direct/shop case.
+
+Isolated story trace: both original views and ORT1 were complete and connected;
+the fixture waited for fade_black although its controlled script contained only
+W10 and never invoked that hook. Include the original ]C clear directive in the
+controlled post-shop script before earning ORK1, as the maintained original-view
+fixture does. This exercises an actual held guest final black fade and both-finish
+receipt; no campaign data or production presentation/timing changes. Keep the
+short fail-fast diagnostic waits. The isolated failure is fixture evidence only.
+Use the runner's documented per-case ignore option to isolate this case; an attempted
+extra inherited test wrapper could not resolve its base class and was removed.
+
+Transport investigation plan: the corrected held-fade fixture reached both local
+finishes, but P2 completed ORT1 while P1 disconnected before its receipt. Verify the
+installed Godot API, then flush already queued reliable session packets immediately
+after successful put_packet, before synchronous source/receipt callbacks can delay
+the next poll. ENetConnection.flush is available in the actual Godot 4.7.2 runtime
+(probed locally); it sends queued traffic without polling or reentering handlers.
+Preserve packet bytes/order, reliable channel, send return values, failure paths,
+all validation and all transport/protocol deadlines. Compare the same actual-story
+case before/after, then run LAN/startup regressions as this touches shared session
+transport. Do not claim a cause or acceptance unless the original case passes.
+
+Verified-evidence snapshot refinement: flushing passed the previously missing both-
+finish checkpoint, but the actual-view handoff still disconnected during repeated
+entry validation. Expose the already captured/rechecked source/announcement/entry/
+Start/after/menu evidence beside the native-validated manifest in one read-only
+backend snapshot. Preserve all existing native/content and before/after source checks;
+manifest-only access delegates to that snapshot. The session compares its private
+completed checkpoint, exact view/backend/generation/fade and full retained local
+source/receipt lineage against that single fresh evidence object instead of calling
+several public getters that repeat the same native derivation. Do not cache evidence
+across processing turns or accept caller-provided evidence. Existing public checkpoint
+getters remain unchanged. Add faithful private binding fields to controlled prior-view
+fixtures. Exact actual story/fade evidence and backend adoption checks remain mandatory.
+
+Scene validation scope refinement: exported players use a fixed packaged build stamp;
+the editor repeatedly scans loose source files. For scene orchestration tests, capture
+one real native/client/engine identity from the frozen checkout, then provide that
+fixed build stamp through test-only preparation subclasses while still capturing and
+verifying fresh real content and native state. Add narrow overridable identity and
+replay-target factories whose production defaults are exactly the existing strict
+Identity.from_content/new preparation behavior. Keep all default source-identity,
+content/owner drift, native preparation and protocol regressions on the unmodified
+verification path. Label scene results as export-style fixed-build identity tests,
+not loose-source-drift, performance, exported-package or phone acceptance. Test source
+remains frozen through each run. This isolates UI/session ownership without extending
+ENet/protocol deadlines or hiding content/native mutations.
+
+Loading liveness refinement (supersedes unchanged-timeout proposal): the fixed-build
+probe did not resolve transport loss, so remove its test provider/factory seams and
+retain strict live identity/content checks everywhere. Native validation can block
+packet servicing long enough to trip ENet acknowledgement timing while the original
+view is held. Add an idempotent campaign-loading transport mode with 30-second minimum
+and 120-second maximum reliable ACK silence, restoring ENet defaults after both new
+views Ready and on close. No hello/connect timeout changes; focus/explicit failure
+still closes immediately. Menu loss detection may consequently take longer.
+
+For ORL1 only, subclass the existing agreement with 30-second progress deadlines and
+an absolute 150-second cap; actual phase advancement/new successful sends reset the
+progress deadline, identical duplicates never do. Preserve the original default
+ordinary/restored agreement, strict mismatch/source/state checks, send accounting and
+240-second whole-owner bound. This changes loading liveness only, not simulation tick
+rules or RNG. Test progress vs duplicate/cap expiry and grace restoration, plus real
+original story/native/ENet flow, default source drift and LAN/startup regressions.
+
+Installed APIs are verified against Godot runtime/reflection. ENet timeout semantics
+and zero-argument default restoration follow the upstream implementation:
+https://github.com/godotengine/godot/blob/master/thirdparty/enet/peer.c and
+https://docs.godotengine.org/en/4.4/classes/class_enetpacketpeer.html . The narrow flush
+change remains; prior probes are exploratory, not acceptance/performance evidence.
+
+Progress-bound refinement: the actual original-view path now reaches ORL1, but its
+heavy receive/source checks exceed a 30-second progress leg. Use 60-second progress
+legs with an absolute 180-second ORL1 cap, still inside the 240-second session owner.
+Only fresh phase progress/new successful sends extend a leg; duplicates never do.
+The guest's stage-two scheduling uses the completed preparation hint and waits for
+the host's offer, whose receive/receipt/adoption APIs still fully verify current
+source/native state. Arm transport grace immediately when continuing becomes true,
+not after a later frame. Preserve backend error causes when loading cleanup runs.
+Add explicit progress/duplicate/cap and both-Ready grace-restoration assertions.
+
+Final timer-test refinement: store the ORL1 absolute expiry directly rather than
+subtracting a synthetic start time in the cap test. This preserves the same
+180-second cap and 60-second progress legs while allowing deterministic expiry
+checks even when process uptime is less than 180 seconds. Rerun focused preflight/
+progress tests and the existing replay manifest suite after this equivalent change.
+
+
+## Replay session loading and original player handoff evidence (2026-12-14)
+
+Implemented the planned next large contribution after pushing `38a647a` (independent
+replay target preparation/agreement/adoption). This session handoff contribution
+reuses the approved original screens; no Rust gameplay, ticks,
+movement, damage or RNG rules changed.
+
+`network_session.gd::begin_replay_episode_player` and its guarded deferred scheduler
+consume a completed direct announcement, entry story, shop Start or post-shop story
+checkpoint. Eligibility requires Android, the exact current view/backend/generation,
+original local fade completion, a valid private checkpoint seal and full retained
+source/route/receipt lineage. Active Arcade/Options, stale callbacks, foreign scenes
+and altered seals cannot start loading. One fresh backend `replay_episode_load_snapshot`
+returns the native-validated manifest and captured/rechecked proof together; no proof
+is cached across turns and no caller-supplied proof grants authority.
+
+Explicit local preparation precedes the separate fixed-size ORV1 readiness exchange
+(`network_mini_game_replay_episode_view_protocol.gd` and `_view_load.gd`). Both peers
+must actually send and receive matching preparation identities before the host offers
+ORL1 loading. A slower guest may retain one bounded early readiness packet without
+allocating a target; only explicit local preparation consumes it. Conflicts and expiry
+fail closed; identical duplicates do not extend deadlines. ORL1 receipt/source/native
+checks still precede one-time adoption. The session releases the old view, adopts the
+fresh native/context/history/observer, and binds the existing original player. Original
+entry fades and both-view Ready hold tick zero; tests then advance ten equal ticks.
+Timeout, focus loss, owner drift and binding failure use the existing lobby cleanup.
+
+Loading liveness is deliberately scoped: successful reliable sends flush queued
+traffic before expensive synchronous validation; campaign continuation enables ENet
+30-second minimum/120-second maximum ACK silence, restored to defaults after both
+new player views Ready or cleared on close. Hello/connect deadlines remain unchanged.
+A lost peer during held menus may therefore take longer to detect. ORV1 readiness
+has a 120-second bound. The replay-only ORL1 subclass allows 60 seconds per fresh
+progress leg and an absolute 180-second cap; only actual new sends/phase advancement
+extend progress, never duplicates. The whole session loading owner has a 240-second
+bound. Checks run between synchronous calls, so these are scheduling bounds rather
+than hard real-time interruption guarantees. Ordinary/restored agreement deadlines
+remain unchanged. This supersedes the initial unchanged-timeout and fixed-stamp test
+proposals above; all fixed-identity test seams were removed. Live source/content/native
+verification remains enabled in every successful run.
+
+Successful isolated Windows Godot runs (actual OS exit 0, no errors, failures, flaky
+cases, skips or orphans; independent absolute APPDATA test profiles):
+
+| Report under build/ | Distinct cases | Duration | Coverage |
+|---|---:|---|---|
+| replay-player-scene-complete-report/report_1 | 4 | 15m54.367s | Automatic direct/shop entry, actual original post-shop story and held guest final fade, ORT1/ORV1/ORL1, original player/Ready/equal ticks, ownership/refusal and cleanup |
+| replay-loading-protocol-verified-report/report_1 | 14 | 2m47.121s | Four readiness/progress cases plus six LAN and four startup regressions |
+| replay-session-regression-verified-report/report_1 | 14 | 10m13.081s | Four restored scene, four replay post-shop scene and six ordinary gameplay regressions |
+| replay-final-manifest-report/report_1 | 4 | 2m10.780s | Existing strict replay manifest/native/source/ENet regression after snapshot refactor |
+| replay-final-focused-report/report_1 | 4 repeated | 2m48.818s | Final readiness/progress suite after equivalent absolute-expiry storage cleanup |
+
+Total: **36 distinct cases**, plus the four-case final rerun. The full scene/regression
+runs preceded the equivalent expiry-storage cleanup; the focused protocol and manifest
+runs followed it. Ten changed GDScripts pass formatter check and lint; all 177 literal
+load/preload resources exist; `git diff --check` passes. Source files remained frozen
+through native identity/content runs. Exploratory failed/stopped probes described above
+are excluded from these counts.
+
+Prior campaign/session contracts in these fixtures are supplied. The post-shop test
+uses actual original views, both final fades and actual ORK1/ORT1 receipts, but shared
+in-process VGA requires serialized setup and alternating driver frames. This proves
+source integration, not independent-process performance or a naturally earned complete
+campaign. Native/content validation is expensive in this loose-source environment;
+Android timing/performance still needs measurement. No APK/exported package was handed
+over and no physical-phone, separate-network, NAT or relay acceptance is claimed.
+
+Next: complete the remaining automatic replay campaign ownership/orchestration from
+prior stages, then earn and repeat uninterrupted campaign/mini-game/replay journeys.
+Follow with independent-process long/adverse/lifecycle runs and loading performance
+work. Physical phones and the unimplemented internet transport/signaling/NAT/relay
+milestone remain separate, substantial work; see the current assessment at the top.

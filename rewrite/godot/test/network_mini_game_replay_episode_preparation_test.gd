@@ -19,12 +19,13 @@ class TargetPeer:
 
 	func _process(delta: float) -> void:
 		super._process(delta)
+		_poll_replay_episode_view_load()
 		if running() and _replay_episode_load_flow != null and not _replay_episode_load_flow.poll():
 			_fail(_replay_episode_load_flow.error)
 
 
-func _target_pair() -> Array:
-	var parts := _load_shop_parts()
+func _target_pair(contracts: Array = []) -> Array:
+	var parts := _load_shop_parts() if contracts.is_empty() else contracts
 	var peers := []
 	for i in 2:
 		var peer: Node = auto_free(TargetPeer.new())
@@ -50,7 +51,10 @@ func _target_pair() -> Array:
 		assert_bool(source.validate(configuration)).is_true()
 		assert_bool(source.prepare_preview()).is_true()
 		peer.set("_preparation", source)
-		assert_bool(peer.prepare_replay_episode_level()).is_false()
+		if peer.supplied_route.stage == "shop":
+			assert_bool(peer.prepare_replay_episode_level()).is_false()
+	if parts[0][2].stage != "shop":
+		return peers
 	assert_bool(peers[0].propose_replay_episode_shop_start()).is_true()
 	await _profile_wait(func(): return peers[1].replay_episode_shop_start_pending())
 	assert_bool(peers[1].prepare_replay_episode_shop_start()).is_true()

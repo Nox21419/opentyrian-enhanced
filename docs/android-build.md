@@ -1371,3 +1371,20 @@ simultaneous fingers and prolonged play in every mode still need hands-on
 phone testing. All seven pre-existing player files remained byte-identical;
 the test-created destruct.cfg was removed. The phone was left paused.
 The exported Linux package gate was unavailable because WSL is not installed.
+
+
+## Network replay continuation source checkpoint (2026-12-14)
+
+Completed replay session views now schedule independent target preparation, peer
+readiness/load agreement, fresh-runner adoption and the existing original player
+entry fade/both-view Ready barrier. This includes an actual post-shop story with
+both final fades in source tests. Private scene/backend/generation/source/receipt
+checks guard the handoff; failures return to the lobby. Held campaign transitions
+use temporary ENet loading grace while synchronous native/content checks run;
+ordinary flight defaults resume once both new views are Ready. Lost-peer detection
+may take longer during these menus. Gameplay ticks and RNG are unchanged.
+
+See the [current co-op assessment and dated evidence](network-coop.md) for timeout
+values, 36 distinct targeted cases and fixture limitations. Broader automatic replay
+campaign orchestration, uninterrupted earned journeys and independent-process loading
+performance remain pending. No new APK, two-phone or internet acceptance is implied.

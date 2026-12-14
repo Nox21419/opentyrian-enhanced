@@ -132,6 +132,11 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayEpisodeLoadAgreement := preload("res://scripts/network_mini_game_replay_episode_load_agreement.gd")
+const ReplayEpisodeViewLoad := preload("res://scripts/network_mini_game_replay_episode_view_load.gd")
+const ReplayEpisodeViewWire := preload("res://scripts/network_mini_game_replay_episode_view_protocol.gd")
+var _replay_episode_view_load: RefCounted
+var _replay_episode_view_early := {}
 const ReplayEpisodePreparation := preload("res://scripts/network_mini_game_replay_episode_preparation.gd")
 const ReplayEpisodeLoadWire := preload("res://scripts/network_mini_game_replay_episode_load_protocol.gd")
 var _replay_episode_pending_level: RefCounted
@@ -661,6 +666,7 @@ func _settle_pause() -> bool:
 
 
 func _process(_delta: float) -> void:
+	_poll_replay_episode_view_load()
 	if running() and _restored_reward != null and not _restored_reward.poll():
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
@@ -2744,6 +2750,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 		return
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
+		return
+	if packet.slice(0, 4) == ReplayEpisodeViewWire.MAGIC.to_utf8_buffer():
+		_receive_replay_episode_view_load(packet)
 		return
 	if packet.slice(0, 4) == ReplayEpisodeLoadWire.MAGIC.to_utf8_buffer():
 		_receive_replay_episode_load(packet)
@@ -8312,6 +8321,11 @@ func _replay_episode_load_builder() -> RefCounted:
 
 ## Read-only intent; only current owned receipts may become a replay load manifest.
 func replay_episode_load_manifest() -> Dictionary:
+	return replay_episode_load_snapshot().get("manifest", {})
+
+
+## Fresh verified local evidence only; no wire, view or adoption authority.
+func replay_episode_load_snapshot() -> Dictionary:
 	if not running() or _preparation == null:
 		return {}
 	var preparation: RefCounted = _preparation
@@ -8325,10 +8339,12 @@ func replay_episode_load_manifest() -> Dictionary:
 	var choice := {}
 	var agreement := {}
 	var after := {}
+	var menu := {}
 	if entry.get("stage") == "shop":
 		choice = replay_episode_shop_start_result()
 		agreement = replay_episode_shop_start_checkpoint()
 		after = replay_episode_after_shop()
+		menu = replay_episode_shop_menu()
 	var context := story_context()
 	var anchor := {
 		"identity": preparation.identity(), "configuration": RestoredLoadSettings.digest(preparation.configuration())
@@ -8354,10 +8370,22 @@ func replay_episode_load_manifest() -> Dictionary:
 			replay_episode_shop_start_result() != choice
 			or replay_episode_shop_start_checkpoint() != agreement
 			or replay_episode_after_shop() != after
+			or replay_episode_shop_menu() != menu
 		)
 	):
 		return {}
-	return value
+	if value.is_empty():
+		return {}
+	return {
+		"manifest": value,
+		"source": source,
+		"announcement": announcement,
+		"entry": entry,
+		"choice": choice,
+		"agreement": agreement,
+		"after": after,
+		"menu": menu
+	}
 
 
 func prepare_replay_episode_level() -> bool:
@@ -8424,6 +8452,8 @@ func discard_replay_episode_level() -> void:
 
 
 func _drop_replay_episode_level(reason: String) -> void:
+	_replay_episode_view_load = null
+	_replay_episode_view_early.clear()
 	_replay_episode_pending_view_ready = false
 	_replay_episode_load_flow = null
 	if _replay_episode_pending_level != null:
@@ -8448,7 +8478,7 @@ func _begin_replay_episode_load() -> bool:
 	context.epoch = source.agreement.context.epoch
 	context["tick"] = source.agreement.context.tick
 	context["decision"] = 1
-	var flow := EpisodeLoadAgreement.new(ReplayEpisodeLoadWire)
+	var flow := ReplayEpisodeLoadAgreement.new()
 	if not flow.begin(context, diagnostic.manifest, diagnostic.digest):
 		return _fail(flow.error)
 	_replay_episode_load_flow = flow
@@ -8618,3 +8648,115 @@ func replay_episode_adoption_receipt() -> Dictionary:
 ## Scheduling hint only. A current receipt/manifest must still authorize adoption.
 func replay_episode_load_complete_hint() -> bool:
 	return running() and _replay_episode_load_flow != null and _replay_episode_load_flow.complete()
+
+
+func _replay_episode_view_context() -> Dictionary:
+	var source := replay_announcement_source()
+	if not running() or source.is_empty():
+		return {}
+	var context := _gameplay_context()
+	context.epoch = source.agreement.context.epoch
+	context["tick"] = source.agreement.context.tick
+	context["decision"] = 1
+	return context
+
+
+## Explicit session authority is required by the caller before native preparation.
+func prepare_replay_episode_view_load() -> bool:
+	if _replay_episode_view_load != null:
+		return _replay_episode_view_load_current()
+	var diagnostic := _prepare_replay_episode_level_snapshot()
+	if diagnostic.is_empty():
+		return false
+	var owner := ReplayEpisodeViewLoad.new()
+	if not owner.begin(_replay_episode_view_context(), diagnostic.manifest, diagnostic.digest):
+		return _fail(owner.error)
+	if not _replay_episode_view_early.is_empty():
+		var early := _replay_episode_view_early.duplicate(true)
+		_replay_episode_view_early.clear()
+		if (
+			Time.get_ticks_msec() >= early.deadline
+			or early.manifest != diagnostic.manifest
+			or not owner.receive(early.packet)
+		):
+			return _fail("replay_view_load_early_invalid")
+	_replay_episode_view_load = owner
+	return true
+
+
+func _replay_episode_view_load_current() -> bool:
+	var owner: RefCounted = _replay_episode_view_load
+	if not running() or owner == null:
+		return false
+	var diagnostic := replay_episode_level_diagnostic()
+	if diagnostic.is_empty() or _replay_episode_view_load != owner:
+		return false
+	if not owner.matches(_replay_episode_view_context(), diagnostic.manifest, diagnostic.digest):
+		return _fail(owner.error if not owner.error.is_empty() else "replay_view_load_source_changed")
+	return true
+
+
+func announce_replay_episode_view_load() -> bool:
+	if not _replay_episode_view_load_current():
+		return false
+	return _replay_episode_view_load.announce(_connection.transport) or _fail(_replay_episode_view_load.error)
+
+
+## Scheduling only. Final handoff requires the fully checked readiness API.
+func replay_episode_view_load_ready_hint() -> bool:
+	return running() and _replay_episode_view_load != null and _replay_episode_view_load.complete()
+
+
+func replay_episode_view_load_ready() -> bool:
+	return _replay_episode_view_load_current() and _replay_episode_view_load.complete()
+
+
+func _receive_replay_episode_view_load(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEpisodeViewWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_view_load_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var expected := _replay_episode_view_context()
+	for field in ["session", "epoch", "tick", "decision"]:
+		if message.get(field) != expected.get(field):
+			_fail("replay_view_load_context_mismatch")
+			return
+	if _replay_episode_view_load != null:
+		if not _replay_episode_view_load_current() or not _replay_episode_view_load.receive(packet):
+			if running():
+				_fail("replay_view_load_state_mismatch")
+			return
+	else:
+		var manifest := replay_episode_load_manifest()
+		if manifest.is_empty() or manifest.digest != message.manifest:
+			_fail("replay_view_load_prerequisite_missing")
+			return
+		if not _replay_episode_view_early.is_empty():
+			if (
+				Time.get_ticks_msec() >= _replay_episode_view_early.deadline
+				or _replay_episode_view_early.packet != packet
+			):
+				_fail("replay_view_load_early_conflict")
+			return
+		_replay_episode_view_early = {
+			"manifest": manifest.digest,
+			"packet": packet.duplicate(),
+			"deadline": Time.get_ticks_msec() + ReplayEpisodeViewLoad.TIMEOUT_MS
+		}
+	changed.emit()
+
+
+func _poll_replay_episode_view_load() -> void:
+	if not running():
+		return
+	if not _replay_episode_view_early.is_empty() and Time.get_ticks_msec() >= _replay_episode_view_early.deadline:
+		_fail("replay_view_load_early_timeout")
+	elif _replay_episode_view_load != null and not _replay_episode_view_load.poll():
+		_fail(_replay_episode_view_load.error)
+
+
+func set_loading_grace(enabled: bool) -> bool:
+	return running() and _connection.transport.set_loading_grace(enabled)

@@ -14,6 +14,10 @@ const EpisodeTransition := preload("res://scripts/network_episode_transition.gd"
 const RestoredScore := preload("res://scripts/network_episode_score.gd")
 const ReplayNext := preload("res://scripts/network_mini_game_replay_next_episode.gd")
 const ReplayReward := preload("res://scripts/network_mini_game_replay_reward.gd")
+const REPLAY_PLAYER_LOAD_TIMEOUT_MS := 240000
+var _replay_player_loading := {}
+var _replay_player_queued := false
+var _replay_player_seen := ""
 const REPLAY_AFTER_SHOP_STORY_SCENE := "res://scenes/network_mini_game_replay_after_shop_story_owner.tscn"
 const ReplayAfterShopStoryOwner := preload("res://scripts/network_mini_game_replay_after_shop_story_owner.gd")
 var _replay_after_shop_story_scene: Node
@@ -185,7 +189,11 @@ var _proposed := false
 var _compared := false
 var _stopping := false
 var _setup_error := ""
-var continuing := false
+var continuing := false:
+	set(value):
+		continuing = value
+		if value:
+			_campaign_transport_grace(true)
 var _progress := Progress.NONE
 var _progress_queued := false
 var _progress_loading := false
@@ -317,6 +325,9 @@ func finish_options() -> bool:
 
 
 func _clear_restored_progress() -> void:
+	_replay_player_loading.clear()
+	_replay_player_queued = false
+	_replay_player_seen = ""
 	_release_replay_after_shop_story()
 	_replay_after_shop_story_binding.clear()
 	_replay_after_shop_story_checkpoint.clear()
@@ -514,6 +525,8 @@ func status_key() -> String:
 func _backend_changed() -> void:
 	if _stopping or not is_instance_valid(backend):
 		return
+	if continuing:
+		_campaign_transport_grace(true)
 	if not backend.error.is_empty():
 		_setup_error = backend.error
 	var config: Dictionary = backend.configuration()
@@ -521,6 +534,8 @@ func _backend_changed() -> void:
 		selected_episode = config.episode
 		selected_difficulty = config.initial_difficulty
 	changed.emit()
+	if not _replay_player_loading.is_empty():
+		return
 	if (
 		_replay_shop_entering
 		or _replay_score_entering
@@ -673,9 +688,21 @@ func _stop_after_player_exit(expected_backend: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _stopping or not is_instance_valid(backend) or not _setup_error.is_empty():
+	if _stopping:
+		return
+	if continuing:
+		_campaign_transport_grace(true)
+	elif is_instance_valid(backend) and is_instance_valid(_player_scene) and backend.views_ready():
+		_campaign_transport_grace(false)
+	if not _replay_player_loading.is_empty():
+		_drive_replay_episode_player()
+		return
+	if not is_instance_valid(backend) or not _setup_error.is_empty():
 		return
 	if _leave_queued and not is_instance_valid(_player_scene):
+		return
+	_queue_replay_episode_player()
+	if _replay_player_queued:
 		return
 	if is_instance_valid(_replay_after_shop_story_scene):
 		if (
@@ -3973,6 +4000,8 @@ func _observe_replay_episode_shop(expected_backend: int, generation: int) -> voi
 	):
 		return
 	_replay_episode_shop_observation_queued = false
+	if not _replay_player_loading.is_empty():
+		return
 	if not _replay_episode_shop_current():
 		_end_progress("replay_episode_shop_source_changed")
 		return
@@ -4257,3 +4286,297 @@ static func session_checkpoint_sealed(value: Dictionary) -> bool:
 	var body := value.duplicate(true)
 	body.erase("digest")
 	return StoryData.digest(body) == value.digest
+
+
+## Current completed view evidence, never a caller-supplied backend receipt.
+func _replay_player_checkpoint() -> Dictionary:
+	if not is_instance_valid(backend) or not backend.running():
+		return {}
+	var current: Node = current_scene.call()
+	if not is_instance_valid(current) or selecting_arcade or selecting_options:
+		return {}
+	var prior := {}
+	var binding := {}
+	var owner: Node
+	var kind := ""
+	if not _replay_after_shop_story_checkpoint.is_empty():
+		kind = "after_story"
+		prior = _replay_after_shop_story_checkpoint
+		binding = _replay_after_shop_story_binding
+		owner = _replay_after_shop_story_scene
+	elif not _replay_episode_shop_checkpoint.is_empty():
+		kind = "shop"
+		prior = _replay_episode_shop_checkpoint
+		binding = _replay_episode_shop_binding
+		owner = current if current.scene_file_path == LOBBY_SCENE else null
+	elif not _replay_entry_story_checkpoint.is_empty():
+		kind = "entry_story"
+		prior = _replay_entry_story_checkpoint
+		binding = _replay_entry_story_binding
+		owner = _replay_entry_story_scene
+	elif not _replay_announcement_checkpoint.is_empty():
+		kind = "announcement"
+		prior = _replay_announcement_checkpoint
+		binding = _replay_announcement_binding
+		owner = _replay_announcement_scene
+	var domains := {
+		"after_story": "replay_session_after_shop_story",
+		"shop": "replay_session_episode_shop",
+		"entry_story": "replay_session_entry_story",
+		"announcement": "replay_session_announcement"
+	}
+	if (
+		kind.is_empty()
+		or prior.get("domain") != domains.get(kind)
+		or not session_checkpoint_sealed(prior)
+		or prior.get("held") != true
+		or owner != current
+		or binding.get("backend") != backend.get_instance_id()
+		or binding.get("generation") != _progress_generation
+		or (kind == "announcement" and current.get("_finished_here") != true)
+		or (kind in ["entry_story", "after_story"] and current.get("_local_finished") != true)
+	):
+		return {}
+	var evidence: Dictionary = backend.replay_episode_load_snapshot()
+	if evidence.is_empty():
+		return {}
+	var route: Dictionary = evidence.after if kind in ["shop", "after_story"] else evidence.entry
+	if route.get("stage") != "level" or not route.get("request", {"invalid": true}).is_empty():
+		return {}
+	var shop_source := {"source": evidence.source, "announcement": evidence.announcement, "route": evidence.entry}
+	match kind:
+		"announcement":
+			if (
+				binding.get("source") != evidence.source
+				or prior.get("plan") != evidence.source.plan
+				or prior.get("receipt") != evidence.announcement
+				or prior.get("next_episode") != binding.get("checkpoint", {}).get("digest")
+			):
+				return {}
+		"entry_story":
+			if (
+				binding.get("source") != evidence.source
+				or binding.get("announcement", {}).get("receipt") != evidence.announcement
+				or prior.get("announcement") != binding.get("announcement", {}).get("digest")
+				or prior.get("route") != route
+				or prior.get("receipt") != route.story_receipt
+			):
+				return {}
+		"shop":
+			if (
+				binding.get("source") != shop_source
+				or prior.get("binding", {}).get("source") != replay_episode_shop_source_identity(shop_source)
+				or prior.get("choice") != evidence.choice
+				or prior.get("receipt") != evidence.agreement
+				or prior.get("menu") != evidence.menu
+			):
+				return {}
+		"after_story":
+			var expected := {"source": shop_source, "choice": evidence.choice, "agreement": evidence.agreement}
+			if (
+				binding.get("source") != expected
+				or prior.get("shop") != binding.get("prior", {}).get("digest")
+				or prior.get("route") != route
+				or prior.get("receipt") != route.story_receipt
+			):
+				return {}
+	return {
+		"kind": kind,
+		"checkpoint": prior.duplicate(true),
+		"route": route.duplicate(true),
+		"manifest": evidence.manifest.duplicate(true)
+	}
+
+
+## Explicit entry is also used by the guarded deferred scheduler.
+func begin_replay_episode_player() -> bool:
+	if (
+		_stopping
+		or platform_name.call() != "Android"
+		or not continuing
+		or not is_instance_valid(backend)
+		or not backend.running()
+	):
+		return false
+	if not _replay_player_loading.is_empty():
+		return _replay_player_live()
+	_campaign_transport_grace(true)
+	var checkpoint := _replay_player_checkpoint()
+	if checkpoint.is_empty():
+		return false
+	var current: Node = current_scene.call()
+	var manifest: Dictionary = checkpoint.manifest
+	if manifest.is_empty():
+		return false
+	_replay_player_loading = {
+		"backend": backend.get_instance_id(),
+		"generation": _progress_generation,
+		"scene": current.get_instance_id(),
+		"checkpoint": checkpoint.duplicate(true),
+		"manifest": manifest.duplicate(true),
+		"deadline": Time.get_ticks_msec() + REPLAY_PLAYER_LOAD_TIMEOUT_MS,
+		"stage": 0
+	}
+	last_player_exit = "replay_episode_loading"
+	return true
+
+
+func _replay_player_live() -> bool:
+	var value := _replay_player_loading
+	var current: Node = current_scene.call()
+	return (
+		not value.is_empty()
+		and not _stopping
+		and continuing
+		and platform_name.call() == "Android"
+		and is_instance_valid(backend)
+		and backend.running()
+		and backend.get_instance_id() == value.backend
+		and _progress_generation == value.generation
+		and is_instance_valid(current)
+		and current.get_instance_id() == value.scene
+		and not selecting_arcade
+		and not selecting_options
+	)
+
+
+func _replay_player_source_current() -> bool:
+	return _replay_player_live() and _replay_player_checkpoint() == _replay_player_loading.checkpoint
+
+
+func _drive_replay_episode_player() -> void:
+	if not _replay_player_live():
+		var reason: String = backend.error if is_instance_valid(backend) else ""
+		_end_progress(reason if not reason.is_empty() else "replay_player_owner_changed")
+		return
+	if Time.get_ticks_msec() >= _replay_player_loading.deadline:
+		_end_progress("replay_player_load_timeout")
+		return
+	match _replay_player_loading.stage:
+		0:
+			if not _replay_player_source_current() or not backend.prepare_replay_episode_view_load():
+				_end_progress("replay_player_preparation_failed")
+				return
+			_replay_player_loading.stage = 1
+		1:
+			if not _replay_player_source_current() or not backend.announce_replay_episode_view_load():
+				_end_progress("replay_player_preflight_failed")
+				return
+			_replay_player_loading.stage = 2
+		2:
+			if not backend.replay_episode_view_load_ready_hint():
+				return
+			if backend.player_for_view() == 2:
+				_replay_player_loading.stage = 3
+				return
+			if not _replay_player_source_current() or not backend.replay_episode_view_load_ready():
+				_end_progress("replay_player_source_changed")
+				return
+			if backend.player_for_view() == 1 and not backend.offer_replay_episode_load():
+				_end_progress("replay_player_load_failed")
+				return
+			_replay_player_loading.stage = 3
+		3:
+			if not backend.replay_episode_load_complete_hint():
+				return
+			var receipt: Dictionary = backend.replay_episode_load_receipt()
+			if (
+				_replay_player_checkpoint() != _replay_player_loading.checkpoint
+				or not backend.replay_episode_view_load_ready_hint()
+				or receipt.get("manifest") != _replay_player_loading.manifest.digest
+			):
+				_end_progress("replay_player_source_changed")
+				return
+			_replay_player_loading.stage = 4
+		4:
+			if _replay_player_checkpoint() != _replay_player_loading.checkpoint:
+				_end_progress("replay_player_source_changed")
+				return
+			_finish_replay_episode_player()
+
+
+func _finish_replay_episode_player() -> void:
+	var current: Node = current_scene.call()
+	if current.has_method("release"):
+		current.release()
+	_detach_progress_player()
+	if not backend.adopt_replay_episode():
+		_end_progress("replay_player_adoption_failed")
+		return
+	if current.scene_file_path == LOBBY_SCENE:
+		current.set("_handoff", true)
+	selecting_arcade = false
+	selecting_options = false
+	_progress_generation += 1
+	_clear_restored_progress()
+	if scene_change.call(PLAYER_SCENE, _prepare_player) == null:
+		_end_progress("replay_player_bind_failed")
+		return
+	continuing = false
+	_progress = Progress.NONE
+	_progress_queued = false
+	_progress_candidate.clear()
+	_progress_loading = false
+	_progress_decision_requested = false
+	_progress_choice_requested = false
+	_clear_episode_load()
+	_returning = false
+	last_player_exit = "replay_episode_continued"
+	changed.emit()
+
+
+func _queue_replay_episode_player() -> void:
+	if (
+		_replay_player_queued
+		or not _replay_player_loading.is_empty()
+		or _stopping
+		or not continuing
+		or platform_name.call() != "Android"
+		or not is_instance_valid(backend)
+		or backend.get("_preparation") == null
+		or backend.get("_preparation").configuration().is_empty()
+	):
+		return
+	var candidate := _replay_after_shop_story_checkpoint
+	if candidate.is_empty():
+		candidate = _replay_episode_shop_checkpoint
+	if candidate.is_empty():
+		candidate = _replay_entry_story_checkpoint
+	if candidate.is_empty():
+		candidate = _replay_announcement_checkpoint
+	if candidate.is_empty():
+		return
+	var current: Node = current_scene.call()
+	if not is_instance_valid(current):
+		return
+	var key := (
+		"%s:%s:%s:%s"
+		% [backend.get_instance_id(), current.get_instance_id(), _progress_generation, candidate.get("digest", "")]
+	)
+	if _replay_player_seen == key:
+		return
+	_replay_player_seen = key
+	_replay_player_queued = true
+	_begin_replay_episode_player_checked.call_deferred(
+		backend.get_instance_id(), current.get_instance_id(), _progress_generation
+	)
+
+
+func _begin_replay_episode_player_checked(owner: int, scene: int, generation: int) -> void:
+	if generation != _progress_generation:
+		return
+	_replay_player_queued = false
+	var current: Node = current_scene.call()
+	if (
+		not is_instance_valid(backend)
+		or backend.get_instance_id() != owner
+		or not is_instance_valid(current)
+		or current.get_instance_id() != scene
+	):
+		return
+	begin_replay_episode_player()
+
+
+func _campaign_transport_grace(enabled: bool) -> void:
+	if is_instance_valid(backend) and backend.running() and backend.has_method("set_loading_grace"):
+		backend.set_loading_grace(enabled)
