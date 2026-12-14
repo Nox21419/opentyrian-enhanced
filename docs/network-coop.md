@@ -1,6 +1,6 @@
 # Two-phone co-op: connection screen and implementation stages
 
-## Completion assessment (2026-12-11)
+## Completion assessment (2026-12-14)
 
 The original internet two-phone co-op goal is **not nearly complete**. There is a
 substantial source-tested LAN foundation, but no two-phone/internet acceptance yet.
@@ -14,9 +14,10 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   explicit original host-shop/guest-wait handoff now holds an agreed Start checkpoint;
   the read-only post-Start ledger and ORT1 story coordination are source-tested.
   The original post-shop story view/session checkpoint is now source-tested.
-  A native-validated replay load manifest/request builder is now source-tested;
-  native target preparation, load agreement/adoption and automatic orchestration remain. Many tail tests supply controlled
-  prior-stage contracts;
+  Native-validated replay load manifests, independent target preparation, ORL1 peer
+  load agreement and explicit fresh-runner/history/observer adoption are source-tested.
+  Session checkpoint consumption/player handoff and automatic orchestration remain.
+  Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
   transport, signaling/rooms, NAT traversal and relay fallback remain unimplemented.
@@ -26,8 +27,9 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: detached native target preparation from the replay
-load manifest, then peer load agreement/adoption. End-to-end LAN
+Next implementation boundary: consume the actual held replay session view checkpoints
+and route through loading/adoption into the original player view, then automatic
+orchestration. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13485,3 +13487,132 @@ APPDATA and stable source through each native run used. No phone/internet/perfor
 exported-package acceptance. Plan/refinement preceded corresponding edits. Work
 remains uncommitted after bf8ccfe. Next detached native target preparation, then peer
 load agreement/adoption and automatic/earned/device/internet acceptance.
+
+### Replay episode native loading, agreement and adoption plan (2026-12-14)
+
+Implement the next backend boundary as one contribution after 91cd258. Keep the
+existing approved native continuation loading and input/tick rules unchanged.
+No screen, layout or automatic session routing change is included: the Android
+session must later consume its actual held view checkpoints before requesting this
+explicit backend handoff. Existing frontend approvals are retained.
+
+1. Share detached target preparation through an overridable strict manifest check;
+   the restored adapter continues accepting only restored manifests, while a separate
+   replay episode adapter accepts only replay manifests. Independently capture target
+   episode content/native state, preserve source identity/configuration, exact agreed
+   seed, equipment/lives/cash/carry/difficulties/script inputs/history/presentation.
+   Verify source and target at each authority boundary, return copied diagnostics,
+   invalidate/free drifted pending targets, and consume exactly once without stepping
+   or mutating the old source. Grammar alone is not backend authority.
+2. Add a separate ORL1 fixed 96-byte digest-only five-message codec using the existing
+   send-accounted agreement state machine. Explicit local preparation is required
+   before an incoming offer; a packet must never create missing story/view authority
+   or prepare a target. Bind current replay next-agreement session/epoch/tick/decision,
+   full current manifest and independent diagnostic. Timer polling stays cheap, final
+   receipts revalidate state; reject mismatches/invalid send order/timeouts/send failure.
+   Route through bounded startup forwarding and clear pending owners on stop.
+3. Add explicit replay episode runner activation and adoption with its own strict
+   request grammar. Refuse live view borrows; stage future Ready only after a current
+   completed load receipt. Construct fresh runner/pause/cursor/episode observer before
+   the final source/receipt recheck and one-time consume. Atomically replace source,
+   history and context, retire mini-game/input/control owners and preserve pending
+   notifications. Hold tick zero until both new views are ready. No new RNG draw,
+   gameplay policy or profile/settings writer. Do not share restored wire/request
+   domains or accidentally clear/free the newly active target.
+4. Test independent native parity and unchanged source/RNG, strict cross-domain
+   refusal, actual ENet five-message commitment, no remote preparation, copies and
+   source/target/owner drift, send barriers/invalid packets/mismatch/timeout/failure,
+   atomic adoption/borrow refusal/early Ready and matching deterministic ticks after
+   both views. Earlier campaign and entry/shop authority remains explicitly supplied
+   fixture evidence, not an earned campaign. Run new suites and restored preparation/
+   adoption regressions; configured format/lint/resource/whitespace checks. Keep source
+   stable during identity tests, pin Capture seed and isolate APPDATA under build.
+5. Update evidence and repository routing with actual results, leave work uncommitted.
+   Next: session checkpoint consumption/original player handoff and automatic route
+   orchestration, earned/adverse-network/device/internet/release acceptance.
+
+Loading validation refinement (2026-12-14): the first independent native parity case
+passed, but the in-process ENet fixture prepared both peers synchronously without
+transport turns. A diagnostic reached host Offer/guest Ready with no protocol error
+and lost transport connectivity before completion. Separate phones do not share one
+main loop. Yield normal process turns between explicit heavy peer preparations and
+before offering; keep actual send-accounted receipts and all final source checks.
+Also eliminate repeated full manifest derivation within the same synchronous prepare
+stack: reuse its already rechecked snapshot, and use the pending diagnostic directly
+when beginning an existing prepared load. Do not cache across API/event boundaries,
+weaken source/native verification or extend production transport/agreement deadlines.
+Native content hashing cost remains a performance acceptance limitation. Remove the
+temporary diagnostic before final stable-source verification.
+
+
+### Replay episode native loading, agreement and adoption evidence (2026-12-14)
+
+Implemented the planned backend boundary after 91cd258. The separate
+network_mini_game_replay_episode_preparation.gd adapter uses an overridable strict
+manifest check in the maintained restored preparation; restored public acceptance
+still rejects replay domains. Independent target capture/native continuation loading
+preserves the agreed seed, saved equipment/lives/cash/carry, both difficulties,
+script inputs, history and presentation. Current native-validated replay receipts
+and source content/configuration are required by backend prepare/diagnostic/receipt
+boundaries. Pending drift frees the target. Freshly checked manifests are reused only
+inside their synchronous preparation stack, with no cross-call validation cache.
+
+network_mini_game_replay_episode_load_protocol.gd introduces separate fixed 96-byte
+ORL1 digest controls through bounded startup forwarding and the existing five-message
+send-accounted agreement. Both peers prepare locally; receiving an offer cannot
+prepare a missing target or invent a prior story receipt. Session/epoch/tick/decision,
+manifest and independent diagnostic must match. Polling is timer-only; receipt access
+fully revalidates current native/source state. Existing deadlines remain unchanged.
+Explicit backend APIs: prepare_replay_episode_level, replay_episode_level_diagnostic,
+discard_replay_episode_level, offer_replay_episode_load, replay_episode_load_receipt
+and the scheduling-only replay_episode_load_complete_hint.
+
+adopt_replay_episode refuses live view borrows, constructs a fresh runner/pause/
+cursor/episode observer, rechecks the current receipt/source, consumes the pending
+preparation once and atomically adopts context/history. It retires old mini-game/
+input/control owners and preserves pending episode notifications. The runner's new
+strict replay-request activation delegates to the unchanged continuation input/tick
+path. Exact future Ready can stage during staggered adoption; ticks remain held
+until both replacement views are ready. Consumed pending APIs cannot free the active
+native. Stop/discard/failure cleanup retains the same ownership rules. No screen,
+automatic session routing, profile/settings writer or gameplay/RNG policy changed.
+
+Validation on stable source with isolated build APPDATA and inherited Capture seed
+pin/restore:
+
+- build/replay-episode-target-verified-report/report_1: actual Godot exit 0, five new
+  cases, 5m05.898s, zero errors/failures/flaky/skips/orphans. Independent native target
+  equality and unchanged source/RNG, restored-domain refusal, copied diagnostics,
+  idempotent preparation/discard, actual ENet five-message held receipts, target drift,
+  configuration/identity/source-owner/route changes, unprepared remote offers, codec
+  domain/role/length/context/digest refusal, premature sends, send failure and timeout.
+- build/replay-episode-adoption-verified-report/report_1: actual Godot exit 0, four
+  cases (two new replay, two existing restored), 6m28.411s, all clean. Both paths refuse
+  live borrows, atomically replace only after current agreement, retain history/context/
+  notifications and a fresh observer, stage early Ready, prevent duplicate consume or
+  adoption, hold tick zero for both views and match diagnostics after 20 input-driven
+  ticks. Changed targets and invalid future Ready never swap the active native.
+- build/replay-episode-load-regression-report/report_2: actual Godot exit 0, seven
+  existing restored preparation/load cases, 3m23.924s, all clean. Native parity/source
+  preservation, direct strict manifests, actual ENet held receipt/drift, configuration/
+  identity/source/owner mutation, both-story-finish gates and protocol errors remain
+  intact. Total: 16 distinct passing cases, not repeated inherited test counts.
+
+The first development run passed native parity then failed the ENet receipt wait.
+A temporary trace showed host Offer/guest Ready with no protocol error and transport
+loss after back-to-back heavy preparations on one main loop. Final fixtures yield
+ordinary transport turns between explicit peer preparations and expensive adoption
+checks; redundant synchronous manifest work was removed as documented above. No
+production deadline or authority check was weakened. The exploratory diagnostic
+reported its states only and is not acceptance evidence; it was removed before final
+runs. The initial failing run is not counted among the 16 passes.
+
+Configured format/lint on eight changed GDScripts, 161 literal resource references
+and diff whitespace pass. Previous campaign/entry authority and script effects are
+controlled fixtures around genuine native preparation and actual ORK1/ORL1 ENet;
+this is not an uninterrupted earned campaign or independent-phone proof. Native/
+content identity validation is expensive in this source checkout; device and exported
+performance acceptance remain pending. No APK/exported package, phone or internet
+validation was performed. Plan/refinement preceded edits; work remains uncommitted.
+Next actual session checkpoint consumption/original player handoff and automatic
+orchestration, then earned/adverse-network/device/internet/release acceptance.

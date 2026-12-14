@@ -1090,3 +1090,23 @@ then fully validate receipts/drift; production deadlines unchanged. Prior campai
 script contracts remain fixtures. Next detached native target preparation, then
 peer load agreement/adoption; no replay episode target runner/load/adoption or
 phone/internet/release acceptance is claimed by this manifest-only step.
+
+
+## Replay episode native loading/adoption addendum (2026-12-14)
+
+Read the current completion assessment and native loading/agreement/adoption plan
+and evidence in docs/network-coop.md, network_mini_game_replay_episode_preparation.gd,
+network_mini_game_replay_episode_load_protocol.gd, backend replay_episode_level/load
+and adopt_replay_episode APIs, and the new replay episode preparation/adoption tests.
+Separate strict replay preparation reuses the approved native continuation loader;
+ORL1 compares independently prepared target digests with explicit local preparation,
+no remote target creation and unchanged deadlines. Current native/source/receipt
+checks precede one-time consume and atomic runner/context/history/fresh-observer swap;
+view borrows block adoption and both new views must Ready before ticks. Pending
+notifications survive; source/target drift and malformed future Ready fail closed.
+Seven new cases plus nine restored preparation/adoption regressions pass (16 total).
+Prior campaign authority is supplied, not an earned full journey; heavy source/content
+checks require normal transport turns between in-process fixture preparations. No
+frontend/automatic session handoff, APK/device/internet/exported acceptance claimed.
+Next consume actual held session view checkpoints and enter the existing original
+player view through these explicit APIs, then automatic and earned acceptance work.

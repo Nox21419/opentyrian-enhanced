@@ -22,7 +22,7 @@ func prepare(source: RefCounted, manifest: Dictionary) -> bool:
 		or _source != null
 		or source == null
 		or source == self
-		or not RestoredLoad.valid_manifest(manifest)
+		or not _valid_load_manifest(manifest)
 		or not _source_matches(source, manifest)
 	):
 		return false
@@ -53,7 +53,7 @@ func diagnostic() -> Dictionary:
 		return {}
 	if (
 		_source == null
-		or not RestoredLoad.valid_manifest(_restored_manifest)
+		or not _valid_load_manifest(_restored_manifest)
 		or configuration() != _restored_manifest.request.configuration
 		or entry() != _restored_manifest.request.entry
 		or not _source_matches(_source, _restored_manifest)
@@ -81,3 +81,7 @@ func consume(manifest: Dictionary) -> bool:
 	_source = null
 	_restored_manifest.clear()
 	return true
+
+
+func _valid_load_manifest(manifest: Dictionary) -> bool:
+	return RestoredLoad.valid_manifest(manifest)

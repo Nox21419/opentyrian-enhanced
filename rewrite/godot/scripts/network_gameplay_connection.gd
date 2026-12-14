@@ -132,6 +132,13 @@ var _replay_effect_early := PackedByteArray()
 var _replay_effect_deadline := 0
 const ReplayProfileExecutor := preload("res://scripts/network_mini_game_replay_profile_executor.gd")
 const ReplayProfileWire := preload("res://scripts/network_mini_game_replay_profile_wire.gd")
+const ReplayEpisodePreparation := preload("res://scripts/network_mini_game_replay_episode_preparation.gd")
+const ReplayEpisodeLoadWire := preload("res://scripts/network_mini_game_replay_episode_load_protocol.gd")
+var _replay_episode_pending_level: RefCounted
+var _replay_episode_pending_manifest := {}
+var _replay_episode_load_flow: RefCounted
+var _replay_episode_load_error := ""
+var _replay_episode_pending_view_ready := false
 const ReplayEpisodeShopAgreement := preload("res://scripts/network_mini_game_replay_episode_shop_agreement.gd")
 const ReplayEpisodeShopWire := preload("res://scripts/network_mini_game_replay_episode_shop_protocol.gd")
 var _replay_episode_shop: RefCounted
@@ -658,6 +665,8 @@ func _process(_delta: float) -> void:
 		_fail(_restored_reward.error)
 	if running() and _restored_next_episode != null and not _restored_next_episode.poll():
 		_fail(_restored_next_episode.error)
+	if running() and _replay_episode_load_flow != null and not _replay_episode_load_flow.poll():
+		_fail(_replay_episode_load_flow.error)
 	if running() and _restored_load_flow != null and not _restored_load_flow.poll():
 		_fail(_restored_load_flow.error)
 	if running() and _restored_after_shop_story != null and not _restored_after_shop_story.poll():
@@ -2736,6 +2745,9 @@ func _receive_input(packet: PackedByteArray) -> void:
 	if packet.slice(0, 4) == RestoredNextWire.MAGIC.to_utf8_buffer():
 		_receive_restored_next_episode(packet)
 		return
+	if packet.slice(0, 4) == ReplayEpisodeLoadWire.MAGIC.to_utf8_buffer():
+		_receive_replay_episode_load(packet)
+		return
 	if packet.slice(0, 4) == RestoredLoadWire.MAGIC.to_utf8_buffer():
 		_receive_restored_episode_load(packet)
 		return
@@ -2913,6 +2925,13 @@ func _receive_input(packet: PackedByteArray) -> void:
 			var old := Wire.decode(packet, packet.slice(8, 24).hex_encode(), packet.decode_u32(24), 3 - context.player)
 			if old.is_empty():
 				_fail("invalid_stale_packet")
+			return
+		if (
+			int(packet[6]) == Wire.Kind.READY
+			and _replay_episode_load_flow != null
+			and packet.decode_u32(24) == _pause.epoch + 1
+		):
+			_stage_replay_episode_view_ready(packet)
 			return
 		if (
 			int(packet[6]) == Wire.Kind.READY
@@ -3333,6 +3352,7 @@ func _clear_mini_game() -> void:
 	_restored_next_episode = null
 	_restored_next_builder = null
 	_restored_next_source.clear()
+	_drop_replay_episode_level("")
 	_drop_restored_episode_level("")
 	_restored_after_shop_story = null
 	_restored_after_shop_story_initial.clear()
@@ -8338,3 +8358,263 @@ func replay_episode_load_manifest() -> Dictionary:
 	):
 		return {}
 	return value
+
+
+func prepare_replay_episode_level() -> bool:
+	return not _prepare_replay_episode_level_snapshot().is_empty()
+
+
+## A verified snapshot reused only by the same synchronous prepare/offer call.
+func _prepare_replay_episode_level_snapshot() -> Dictionary:
+	var manifest := replay_episode_load_manifest()
+	if manifest.is_empty():
+		_drop_replay_episode_level("replay_episode_manifest_unavailable")
+		return {}
+	if _replay_episode_pending_level != null:
+		return _replay_episode_pending_diagnostic(manifest)
+	var source: RefCounted = _preparation
+	var pending := ReplayEpisodePreparation.new()
+	if not pending.prepare(source, manifest):
+		var reason: String = pending.error
+		pending.clear()
+		_drop_replay_episode_level(reason if not reason.is_empty() else "replay_episode_target_preparation_failed")
+		return {}
+	if _preparation != source or replay_episode_load_manifest() != manifest:
+		pending.clear()
+		_drop_replay_episode_level("replay_episode_preparation_source_changed")
+		return {}
+	_replay_episode_pending_level = pending
+	_replay_episode_pending_manifest = manifest.duplicate(true)
+	_replay_episode_load_error = ""
+	return _replay_episode_pending_diagnostic(manifest)
+
+
+func replay_episode_level_diagnostic() -> Dictionary:
+	if _replay_episode_pending_level == null:
+		return {}
+	return _replay_episode_pending_diagnostic(replay_episode_load_manifest())
+
+
+## Only the current synchronous caller may supply its freshly validated manifest.
+func _replay_episode_pending_diagnostic(manifest: Dictionary) -> Dictionary:
+	var pending: RefCounted = _replay_episode_pending_level
+	if pending == null:
+		return {}
+	if (
+		not running()
+		or _replay_episode_pending_level != pending
+		or pending.get("_source") != _preparation
+		or manifest.is_empty()
+		or manifest != _replay_episode_pending_manifest
+	):
+		_drop_replay_episode_level("replay_episode_preparation_source_changed")
+		return {}
+	var diagnostic: Dictionary = pending.diagnostic()
+	if diagnostic.is_empty():
+		_drop_replay_episode_level(pending.error)
+	return diagnostic
+
+
+func replay_episode_level_error() -> String:
+	return _replay_episode_load_error
+
+
+func discard_replay_episode_level() -> void:
+	_drop_replay_episode_level("")
+
+
+func _drop_replay_episode_level(reason: String) -> void:
+	_replay_episode_pending_view_ready = false
+	_replay_episode_load_flow = null
+	if _replay_episode_pending_level != null:
+		_replay_episode_pending_level.clear()
+	_replay_episode_pending_level = null
+	_replay_episode_pending_manifest.clear()
+	_replay_episode_load_error = reason
+
+
+func _begin_replay_episode_load() -> bool:
+	if _replay_episode_load_flow != null:
+		return _replay_episode_load_current()
+	var diagnostic := (
+		replay_episode_level_diagnostic()
+		if _replay_episode_pending_level != null
+		else _prepare_replay_episode_level_snapshot()
+	)
+	var source := replay_announcement_source()
+	if diagnostic.is_empty() or source.is_empty():
+		return false
+	var context := _gameplay_context()
+	context.epoch = source.agreement.context.epoch
+	context["tick"] = source.agreement.context.tick
+	context["decision"] = 1
+	var flow := EpisodeLoadAgreement.new(ReplayEpisodeLoadWire)
+	if not flow.begin(context, diagnostic.manifest, diagnostic.digest):
+		return _fail(flow.error)
+	_replay_episode_load_flow = flow
+	return true
+
+
+func offer_replay_episode_load() -> bool:
+	if player_for_view() != 1 or not _begin_replay_episode_load():
+		return false
+	if not _replay_episode_load_flow.offer():
+		return _fail(_replay_episode_load_flow.error)
+	return _settle_replay_episode_load(true)
+
+
+func _replay_episode_load_current() -> bool:
+	var flow: RefCounted = _replay_episode_load_flow
+	if not running() or flow == null:
+		return false
+	var diagnostic := replay_episode_level_diagnostic()
+	if diagnostic.is_empty() or _replay_episode_load_flow != flow:
+		return false
+	if not flow.matches(diagnostic.manifest, diagnostic.digest):
+		_drop_replay_episode_level(flow.error if not flow.error.is_empty() else "replay_episode_load_state_changed")
+		return false
+	return true
+
+
+func replay_episode_load_receipt() -> Dictionary:
+	var flow: RefCounted = _replay_episode_load_flow
+	return flow.receipt() if _replay_episode_load_current() and flow != null else {}
+
+
+func _settle_replay_episode_load(verified_here := false) -> bool:
+	var flow: RefCounted = _replay_episode_load_flow
+	if flow == null or not running() or (not verified_here and not _replay_episode_load_current()):
+		return _fail(
+			(
+				_replay_episode_load_error
+				if not _replay_episode_load_error.is_empty()
+				else "replay_episode_load_state_changed"
+			)
+		)
+	if not flow.settle(_connection.transport):
+		return _fail(flow.error)
+	changed.emit()
+	return running()
+
+
+func _receive_replay_episode_load(packet: PackedByteArray) -> void:
+	var context := _gameplay_context()
+	var message := ReplayEpisodeLoadWire.decode(packet, 3 - context.player)
+	if message.is_empty():
+		_fail("invalid_replay_episode_load_packet")
+		return
+	if message.session != context.session or message.epoch < _pause.epoch:
+		return
+	var source := replay_announcement_source()
+	if (
+		source.is_empty()
+		or message.epoch != source.agreement.context.epoch
+		or message.tick != source.agreement.context.tick
+		or message.decision != 1
+	):
+		_fail("replay_episode_load_context_mismatch")
+		return
+	var prepared_here := _replay_episode_load_flow == null
+	if prepared_here:
+		if message.kind != "offer" or _replay_episode_pending_level == null or not _begin_replay_episode_load():
+			_fail("replay_episode_load_before_local_preparation")
+			return
+	var flow: RefCounted = _replay_episode_load_flow
+	if (not prepared_here and not _replay_episode_load_current()) or not flow.receive(packet):
+		_fail(flow.error if not flow.error.is_empty() else "replay_episode_load_state_changed")
+		return
+	_settle_replay_episode_load(true)
+
+
+func adopt_replay_episode() -> bool:
+	var receipt := replay_episode_load_receipt()
+	if receipt.is_empty() or _replay_episode_pending_level == null:
+		return false
+	for id in _view_borrows.keys():
+		if _view_borrows[id].get_ref() == null:
+			_view_borrows.erase(id)
+	if not _view_borrows.is_empty():
+		return false
+	var pending := _replay_episode_pending_level
+	var manifest := _replay_episode_pending_manifest.duplicate(true)
+	var request: Dictionary = pending.continuation_request()
+	var context := _gameplay_context()
+	context.epoch = receipt.next_epoch
+	var native: Node = pending.get("_preview")
+	var runner := Runner.new()
+	if not runner.activate_replay_episode(native, request, context.session, context.epoch, context.player):
+		return _fail(runner.error)
+	var pause := PauseController.new()
+	if not pause.configure(context.session, context.epoch, context.player, request.configuration.input_delay):
+		return _fail(pause.error)
+	var cursor := CampaignCursor.new(pending.get("_data_dir"))
+	if not cursor.begin_continuation(request.configuration, request.script, request.entry):
+		return _fail(cursor.error)
+	if not ClassDB.class_exists("TyrianNetworkEpisodeObserver"):
+		return _fail("native_rebuild_required")
+	var observer: RefCounted = ClassDB.instantiate("TyrianNetworkEpisodeObserver")
+	if not observer.begin_level(native):
+		return _fail(observer.get_error())
+	if _replay_episode_pending_level != pending or replay_episode_load_receipt() != receipt:
+		return false
+	if _replay_episode_pending_manifest != manifest:
+		return _fail("replay_episode_adoption_source_changed")
+	if not pending.consume(manifest):
+		return _fail("replay_episode_consume_failed")
+	var remote_ready := _replay_episode_pending_view_ready
+	var previous := _preparation
+	_runner.stop()
+	_runner = runner
+	_preparation = pending
+	_replay_episode_pending_level = null
+	_clear_mini_game()
+	_active_context = context
+	_active_request = request.duplicate(true)
+	_episode_history = manifest.history.duplicate(true)
+	_episode_observer = observer
+	_episode_observer_failure = ""
+	_episode_adoption = receipt.duplicate(true)
+	_pause = pause
+	_campaign_cursor = cursor
+	_completion = Completion.new()
+	_level_result = LevelResult.new()
+	_continuation = Continuation.new()
+	_continuation_candidates.clear()
+	_view_local = false
+	_view_remote = remote_ready
+	_awaiting_new_views = true
+	_clear_pending_load()
+	discard_next_episode_level()
+	_clear_stories(false)
+	_story_context = request.presentation.duplicate()
+	previous.clear()
+	changed.emit()
+	return running()
+
+
+func _stage_replay_episode_view_ready(packet: PackedByteArray) -> void:
+	var receipt := replay_episode_load_receipt()
+	var pending: RefCounted = _replay_episode_pending_level
+	if receipt.is_empty() or pending == null:
+		_fail("replay_episode_view_before_agreement")
+		return
+	var context := _gameplay_context()
+	var message := Wire.decode(packet, context.session, receipt.next_epoch, 3 - context.player)
+	if (
+		message.is_empty()
+		or message.tick != 0
+		or message.sequence != 1
+		or message.digest != Next.configuration_digest(pending.configuration())
+	):
+		_fail("invalid_replay_episode_view_ready")
+		return
+	_replay_episode_pending_view_ready = true
+
+
+func replay_episode_adoption_receipt() -> Dictionary:
+	return episode_adoption_receipt() if _active_request.get("domain") == "replay_episode_request" else {}
+
+
+## Scheduling hint only. A current receipt/manifest must still authorize adoption.
+func replay_episode_load_complete_hint() -> bool:
+	return running() and _replay_episode_load_flow != null and _replay_episode_load_flow.complete()
