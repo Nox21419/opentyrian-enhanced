@@ -60,6 +60,10 @@ func settle(transport: Node) -> bool:
 	return poll() and (_flow.settle(transport) or _fail(_flow.error))
 
 
+func complete_hint() -> bool:
+	return error.is_empty() and _flow != null and _flow.complete()
+
+
 func receipt() -> Dictionary:
 	if not poll():
 		return {}

@@ -1140,3 +1140,14 @@ Arcade and player loading from the current owner. See network_mini_game_replay_t
 and the automatic continuation evidence in docs/network-coop.md for 22 passing
 cases and a synchronous loading overrun. Earlier completion orchestration,
 uninterrupted campaign, device and internet acceptance remain pending.
+
+## Automatic replay completion (2026-12-14)
+
+The current verified replay ending now schedules comparison, local profile
+application, metadata publication and peer confirmation before original scores.
+Both clients need the extended ORP1 published message. See network_session.gd,
+network_gameplay_connection.gd, network_mini_game_replay_profile_flow.gd,
+network_mini_game_replay_completion_session_test.gd and the latest evidence
+in docs/network-coop.md. Missing observation history holds the ending.
+22 distinct targeted cases passed. An earned uninterrupted campaign, loading
+performance, physical devices and internet validation remain open.

@@ -4547,8 +4547,12 @@ func _replay_transition() -> String:
 		if _replay_next_binding.is_empty():
 			return "plan"
 		return "announce" if not _replay_next_checkpoint.is_empty() else ""
-	if is_instance_valid(_replay_ending_scene) and not _replay_publication_checkpoint.is_empty():
-		return "scores"
+	if (
+		is_instance_valid(_replay_ending_scene)
+		and not _replay_ending_checkpoint.is_empty()
+		and is_instance_valid(backend)
+	):
+		return backend.replay_completion_hint()
 	return ""
 
 
@@ -4608,10 +4612,33 @@ func _begin_replay_transition_checked(owner: int, scene: int, generation: int, a
 		_end_progress("replay_transition_failed_" + action)
 
 
-func _advance_replay_transition(action: String) -> bool:
+func _advance_replay_completion(action: String) -> bool:
+	if (
+		restored_replay_session_ending_checkpoint().is_empty()
+		or not backend.restored_replay_route_current(_replay_ending_route)
+	):
+		return false
 	match action:
+		"compare":
+			# A finished view alone cannot authorize profile writes.
+			if backend.restored_replay_episode_effect_descriptor().is_empty():
+				return true
+			if backend.player_for_view() == 1:
+				return backend.propose_replay_episode_effect_comparison()
+			return backend.prepare_replay_episode_effect_comparison()
+		"profile":
+			return backend.prepare_replay_episode_profile()
+		"publish":
+			return publish_replay_completion_metadata() and backend.announce_replay_publication()
 		"scores":
 			return begin_replay_high_scores()
+	return false
+
+
+func _advance_replay_transition(action: String) -> bool:
+	match action:
+		"compare", "profile", "publish", "scores":
+			return _advance_replay_completion(action)
 		"post":
 			return begin_replay_post_scores()
 		"reward":

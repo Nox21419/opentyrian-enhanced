@@ -5469,6 +5469,28 @@ func replay_episode_effect_application_source() -> Dictionary:
 	)
 
 
+# Scheduling hints only. The action APIs revalidate the live source and local file.
+func replay_completion_hint() -> String:
+	if not running():
+		return ""
+	if _replay_effect_agreement == null:
+		return "compare"
+	if not _replay_effect_agreement.complete_hint():
+		return ""
+	if _replay_profile == null:
+		return "profile"
+	return _replay_profile.publication_hint()
+
+
+func announce_replay_publication() -> bool:
+	if not running() or _replay_profile == null:
+		return false
+	var executor: RefCounted = _replay_profile
+	if not executor.announce_publication(_connection.transport):
+		return _fail(executor.error) if running() and not executor.error.is_empty() else false
+	return running() and executor == _replay_profile
+
+
 func prepare_replay_episode_profile() -> bool:
 	if not running():
 		return false

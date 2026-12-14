@@ -18,7 +18,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   load agreement and explicit fresh-runner/history/observer adoption are source-tested.
   Session checkpoint consumption now automatically prepares, compares and adopts the
   target into the original player view, including post-shop story/fade completion.
-  Automatic session routing now starts after explicit replay profile publication.
+  Automatic session routing now starts at the verified replay ending and includes
+  comparison, local profile application and peer-confirmed publication.
   Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
@@ -29,8 +30,9 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: connect earlier replay completion comparison, application
-and publication to the session, then validate an uninterrupted earned journey through them. End-to-end LAN
+Next implementation boundary: exercise an uninterrupted earned campaign through the
+mini-game, replay and subsequent flight, including verified observation history.
+Measure repeated native validation and reduce loading stalls. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13923,3 +13925,60 @@ continuation at 763163 ms. The final synchronous call crossed the 240 s
 deadline checked between stages. Measure and reduce repeated native validation
 in independent processes before drawing conclusions about Android latency.
 No timeout, transport, game tick or RNG policy changed.
+
+## Replay ending through automatic profile publication plan (2026-12-14)
+
+Use the existing deferred Android session scheduler only after the current
+ending owner has both final receipts. Revalidate the exact owned ending and
+route for each action. Hold an ending with no verified run, without opening a
+writer. Compare observed completion inputs over OTR9, host proposing and guest
+preparing. Only a current comparison authorizes preparation of the existing
+ORP1 executor. Preserve both Ready before local reconciliation and commit,
+disk verification, acknowledgment, metadata and one-time banner ownership.
+
+Both applied receipts can be acknowledged while the other session still has
+publication queued. Extend replay-only ORP1 with kind 4 (published), retaining
+the 96-byte layout and existing kind numbers. Bind it to the sender's already
+acknowledged applied digest and exact context. Require a successful local send
+and matching remote publication before automatic high-score entry. Reject
+premature, foreign or changed evidence. Bound the wait from the first local
+or remote announcement without extension on duplicates. No writes on packet
+receipt alone before local preparation. Retain manual APIs and prior successful
+local writes on failure. Require matching client builds.
+
+Test isolated two-peer progression from supplied ending evidence through the
+original high-score owner with delayed guest preparation and publication.
+Exercise invalid evidence, duplicate packets, timeout, failed send, source loss,
+and unobserved endings. Run targeted publication, profile and progression
+regressions. No simulation, profile format, gameplay or new screen changes.
+
+## Replay ending through automatic profile publication evidence (2026-12-14)
+
+The Android session now dispatches from the current completed ending through
+OTR9 comparison and ORP1 local profile preparation, publication and the existing
+score owner. Missing observation evidence holds the ending without opening a
+writer. Cheap stage hints select work. The existing source, route, comparison,
+writer and publication APIs validate it before each handoff.
+
+ORP1 now accepts kind 4, published. It repeats the sender's applied digest
+after both write receipts and local metadata delivery. Each automatic score
+transition requires a successful local send and matching remote confirmation.
+The 30-second publication wait starts on the first local send or incoming
+confirmation. Exact duplicates cannot restart it. Both phones need matching
+builds. A disconnect after a local commit leaves that commit in place.
+
+Isolated headless Godot runs under build/auto-completion-*-report/report_1
+all exited zero for live (5), profiles (33 executions including inherited
+repeats, 12 distinct), ending (3) and next-solo (2). Across the four reports
+22 distinct cases passed without errors, failures, skips, flaky cases or
+orphans. The new live suite supplies prior ending and observer inputs, uses
+real ENet and native isolated files, and runs both schedulers to the original
+nonqualifying high-score completion. It also separates guest comparison, Ready
+and publication, verifies unchanged files at score entry, stale scene refusal,
+receipt conflicts, premature messages, single send, timeout and send failure.
+The native ending regression separately checks missing observation authority.
+An initial test read a deferred owner too early and was corrected. A concurrent
+port collision invalidated the first downstream run, replaced by next-solo.
+
+No naturally earned uninterrupted run, phone, exported build or internet test
+was performed. The earlier synchronous loading overrun remains open.

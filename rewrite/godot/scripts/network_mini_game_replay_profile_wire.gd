@@ -4,7 +4,7 @@ extends RefCounted
 const Config := preload("res://scripts/network_configuration.gd")
 const MAGIC := "ORP1"
 const BYTES := 96
-const KINDS := ["ready", "applied", "ack"]
+const KINDS := ["ready", "applied", "ack", "published"]
 
 
 static func valid(message: Dictionary) -> bool:
@@ -49,7 +49,7 @@ static func decode(packet: PackedByteArray, sender: int) -> Dictionary:
 		packet.size() != BYTES
 		or packet.slice(0, 4) != MAGIC.to_utf8_buffer()
 		or packet[4] < 1
-		or packet[4] > 3
+		or packet[4] > KINDS.size()
 		or packet[7] != 0
 		or packet[5] != sender
 	):

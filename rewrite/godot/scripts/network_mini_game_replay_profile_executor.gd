@@ -68,6 +68,20 @@ func _encode_message(message: Dictionary) -> PackedByteArray:
 	return ReplayWire.encode(message)
 
 
+func announce_publication(transport: Node) -> bool:
+	if not published():
+		return false
+	return flow.announce(transport, Time.get_ticks_msec()) or _fail(flow.error)
+
+
+func publication_hint() -> String:
+	if not _flushed or not flow.complete():
+		return ""
+	if not flow.publication_sent:
+		return "publish"
+	return "scores" if flow.remote_published else ""
+
+
 func publication_checkpoint() -> Dictionary:
 	if not _published:
 		return {}
