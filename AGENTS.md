@@ -1131,3 +1131,12 @@ four focused cases. Prior authority is supplied; shared-VGA source tests are not
 earned uninterrupted journey, performance, phone, APK or internet proof. Broader
 automatic replay campaign orchestration and acceptance remain; this supersedes the
 prior addendum's pending session handoff. No simulation/RNG changes.
+
+## Automatic replay continuation (2026-12-14)
+
+After explicit replay completion publication, network_session.gd now schedules
+high scores, optional credits, reward and plan agreement, announcement, story,
+Arcade and player loading from the current owner. See network_mini_game_replay_transition_test.gd
+and the automatic continuation evidence in docs/network-coop.md for 22 passing
+cases and a synchronous loading overrun. Earlier completion orchestration,
+uninterrupted campaign, device and internet acceptance remain pending.

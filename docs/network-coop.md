@@ -18,7 +18,7 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   load agreement and explicit fresh-runner/history/observer adoption are source-tested.
   Session checkpoint consumption now automatically prepares, compares and adopts the
   target into the original player view, including post-shop story/fade completion.
-  Broader automatic replay campaign orchestration remains.
+  Automatic session routing now starts after explicit replay profile publication.
   Many tail tests supply controlled prior-stage contracts;
   passing them is not proof of an uninterrupted naturally earned campaign run.
 - **Internet milestone:** current transport is ENet/manual address. Native internet
@@ -29,8 +29,8 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
   lifecycle journeys, performance measurements, physical Android phones, actual
   separate-network direct/relay sessions and exported-package checks remain pending.
 
-Next implementation boundary: connect the broader replay campaign stages automatically
-and validate an uninterrupted earned journey through them. End-to-end LAN
+Next implementation boundary: connect earlier replay completion comparison, application
+and publication to the session, then validate an uninterrupted earned journey through them. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13878,3 +13878,48 @@ prior stages, then earn and repeat uninterrupted campaign/mini-game/replay journ
 Follow with independent-process long/adverse/lifecycle runs and loading performance
 work. Physical phones and the unimplemented internet transport/signaling/NAT/relay
 milestone remain separate, substantial work; see the current assessment at the top.
+
+## Automatic replay continuation plan (2026-12-14)
+
+Start from an existing published replay completion in a live Android session.
+Keep publication explicit. Dispatch one deferred action per owned checkpoint,
+rechecking the current scene, backend, generation, selection and stage on delivery.
+Use the existing high-score and optional credits owners. Wait for their completed
+receipts, prepare reward and next episode once each, observe the existing peer
+agreements and open the approved announcement. Derive entry story, Arcade or
+level from the current backend route. After host Start, dispatch any required
+post-shop story before the existing player preparation and both-Ready barrier.
+Never advance an active view, repeat entropy draws, or infer a destination for
+a blocked route. Reuse existing failure cleanup and keep manual APIs available.
+No new screens, simulation, profile writes or wire formats are introduced.
+
+Check routing with controlled session stages, stale callbacks and waiting owners.
+Exercise automatic post-Start entry using the existing ENet/native scene fixture,
+including delayed guest fade and equal flight ticks where the runtime is available.
+Record limits separately from naturally earned journeys and device acceptance.
+
+## Automatic replay continuation evidence (2026-12-14)
+
+The session dispatches one deferred transition per current owner, generation
+and action. It rechecks eligibility on delivery. Existing stage methods validate
+the receipts and perform all work. Waiting bindings suppress repeated reward
+and seed preparation. A blocked destination stays held. The original host still
+controls screen advances and Start. Earlier comparison, application and explicit
+publication must be supplied before the automatic high-score transition.
+
+All three isolated headless Godot runs exited zero with no errors, failures,
+skips, flaky cases or orphans. Reports under build/ were auto-route (2),
+auto-owners (16) and auto-route-scenes (4). Controlled score completion through
+reward and plan used scheduled calls with a delayed guest and one host seed.
+Selection, platform and scene changes canceled queued work. The four owner
+suites exercise existing credits, announcement, entry story and shop APIs.
+The player suite exercised direct and shop loading, scheduled post-shop story
+entry with delayed guest fade, matching ticks and failure cleanup. It serializes
+story startup and supplies earlier authority. These cases do not exercise every
+automatic edge together or prove an uninterrupted earned campaign.
+
+In the shared-process story test the host logged loading at 506988 ms and
+continuation at 763163 ms. The final synchronous call crossed the 240 s
+deadline checked between stages. Measure and reduce repeated native validation
+in independent processes before drawing conclusions about Android latency.
+No timeout, transport, game tick or RNG policy changed.

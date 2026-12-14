@@ -293,12 +293,12 @@ func test_direct_and_shop_held_checkpoints_automatically_open_original_player_wi
 
 func test_actual_post_shop_story_both_fades_precede_automatic_loading_and_original_player() -> void:
 	var setup := await _scene_setup("story")
-	assert_bool(setup[1][0].begin_replay_after_shop_story()).is_true()
+	setup[1][0]._queue_replay_transition()
 	if not await _scene_wait(func(): return setup[2][0].current.get("_page_ready"), 60000):
 		_trace_story_setup(setup, "host_page")
 		return
 	print("REPLAY_STORY host page ready")
-	assert_bool(setup[1][1].begin_replay_after_shop_story()).is_true()
+	setup[1][1]._queue_replay_transition()
 	if not await _scene_wait(func(): return setup[2][1].current.get("_page_ready"), 60000):
 		_trace_story_setup(setup, "guest_page")
 		return
@@ -393,8 +393,14 @@ func test_platform_selection_seal_fade_stale_callbacks_and_foreign_owner_cannot_
 	assert_bool(driver.begin_replay_episode_player()).is_false()
 	driver.set("_replay_announcement_checkpoint", original)
 	var generation: int = driver.get("_progress_generation")
-	driver._begin_replay_episode_player_checked(peer.get_instance_id(), current.get_instance_id(), generation - 1)
-	driver._begin_replay_episode_player_checked(setup[0][1].get_instance_id(), current.get_instance_id(), generation)
+	driver.set("_replay_transition_queued", "stale")
+	driver._begin_replay_transition_checked(
+		peer.get_instance_id(), current.get_instance_id(), generation - 1, "start", "stale"
+	)
+	driver.set("_replay_transition_queued", "stale")
+	driver._begin_replay_transition_checked(
+		setup[0][1].get_instance_id(), current.get_instance_id(), generation, "start", "stale"
+	)
 	assert_object(peer.get("_replay_episode_pending_level")).is_null()
 	assert_bool(driver.begin_replay_episode_player()).is_true()
 	var foreign: Node = auto_free(FinishedView.new())

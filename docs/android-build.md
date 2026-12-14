@@ -1388,3 +1388,12 @@ See the [current co-op assessment and dated evidence](network-coop.md) for timeo
 values, 36 distinct targeted cases and fixture limitations. Broader automatic replay
 campaign orchestration, uninterrupted earned journeys and independent-process loading
 performance remain pending. No new APK, two-phone or internet acceptance is implied.
+
+## Automatic replay continuation (2026-12-14)
+
+After explicit replay completion publication, network_session.gd now schedules
+high scores, optional credits, reward and plan agreement, announcement, story,
+Arcade and player loading from the current owner. See network_mini_game_replay_transition_test.gd
+and the automatic continuation evidence in docs/network-coop.md for 22 passing
+cases and a synchronous loading overrun. Earlier completion orchestration,
+uninterrupted campaign, device and internet acceptance remain pending.
