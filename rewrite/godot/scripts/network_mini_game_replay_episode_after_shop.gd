@@ -23,11 +23,8 @@ func derive(
 ) -> Dictionary:
 	if _shop == null or source.is_empty() or choice.is_empty() or agreement.is_empty():
 		return {}
-	var menu: Dictionary = _shop.menu(source, announcement, entry)
-	if menu.is_empty():
-		return {}
-	var expected: Dictionary = _shop.start(source, announcement, entry, menu)
-	if expected.is_empty() or choice != expected:
+	var projection: Dictionary = _shop.project_start(source, announcement, entry)
+	if projection.get("choice") != choice:
 		return {}
 	var proof := {
 		"domain": "replay_episode_shop_start_agreement",

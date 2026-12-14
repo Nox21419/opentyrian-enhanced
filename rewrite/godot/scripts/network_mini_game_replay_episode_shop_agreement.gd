@@ -34,12 +34,15 @@ func _live() -> bool:
 	return error.is_empty() and not _snapshot.is_empty() and _provider.is_valid() and _provider.call() == _snapshot
 
 
-func _derive() -> Dictionary:
+func _projection() -> Dictionary:
 	if not _live():
 		return {}
-	var menu: Dictionary = _builder.menu(_snapshot.source, _snapshot.announcement, _snapshot.route)
-	var value: Dictionary = _builder.start(_snapshot.source, _snapshot.announcement, _snapshot.route, menu)
-	return value if _live() else {}
+	var projection: Dictionary = _builder.project_start(_snapshot.source, _snapshot.announcement, _snapshot.route)
+	return projection if _live() else {}
+
+
+func _derive() -> Dictionary:
+	return _projection().get("choice", {})
 
 
 func _current() -> bool:
@@ -75,6 +78,23 @@ func checkpoint() -> Dictionary:
 	var value := result()
 	if value.is_empty():
 		return {}
+	return _receipt(value)
+
+
+# One source-checked projection for consumers that need all four values together.
+func current_start() -> Dictionary:
+	if not complete():
+		return {}
+	var projection := _projection()
+	var choice := super.result()
+	if choice.is_empty() or projection.get("choice") != choice:
+		return {}
+	return {
+		"source": _snapshot.duplicate(true), "choice": choice, "agreement": _receipt(choice), "menu": projection.menu
+	}
+
+
+func _receipt(value: Dictionary) -> Dictionary:
 	var receipt := {
 		"domain": "replay_episode_shop_start_agreement",
 		"source": _snapshot.source.prerequisite.source.digest,

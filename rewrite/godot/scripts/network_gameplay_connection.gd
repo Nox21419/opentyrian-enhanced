@@ -8141,25 +8141,14 @@ func _receive_replay_episode_shop(packet: PackedByteArray) -> void:
 
 ## Actual ORK1 commitment gates this held preview; no supplied story-finish authority.
 func replay_episode_after_shop_preview(context: Dictionary = {}, background := "") -> Dictionary:
-	var source := replay_episode_shop_agreement_source()
-	var choice := replay_episode_shop_start_result()
-	var receipt := replay_episode_shop_start_checkpoint()
-	if source.is_empty() or choice.is_empty() or receipt.is_empty():
+	var proof := _replay_after_prerequisite()
+	if proof.is_empty():
 		return {}
-	var ReplayAfter := preload("res://scripts/network_mini_game_replay_episode_after_shop.gd")
-	var value: Dictionary = ReplayAfter.new(_replay_episode_shop_builder()).derive(
-		source.source, source.announcement, source.route, choice, receipt, {}, context, background
+	var source: Dictionary = proof.source
+	var value: Dictionary = _replay_after_builder().derive(
+		source.source, source.announcement, source.route, proof.choice, proof.agreement, {}, context, background
 	)
-	return (
-		value
-		if (
-			running()
-			and replay_episode_shop_agreement_source() == source
-			and replay_episode_shop_start_result() == choice
-			and replay_episode_shop_start_checkpoint() == receipt
-		)
-		else {}
-	)
+	return value if _replay_after_prerequisite() == proof else {}
 
 
 func replay_episode_after_shop() -> Dictionary:
@@ -8176,15 +8165,18 @@ func _replay_after_builder() -> RefCounted:
 	return ReplayAfterStory.After.new(_replay_episode_shop_builder())
 
 
+func _replay_current_start() -> Dictionary:
+	if not running() or _replay_episode_shop == null:
+		return {}
+	var owner: RefCounted = _replay_episode_shop
+	var proof: Dictionary = owner.current_start()
+	return proof if running() and owner == _replay_episode_shop else {}
+
+
 func _replay_after_prerequisite() -> Dictionary:
-	var source := replay_episode_shop_agreement_source()
-	var choice := replay_episode_shop_start_result()
-	var agreement := replay_episode_shop_start_checkpoint()
-	return (
-		{"source": source, "choice": choice, "agreement": agreement}
-		if running() and not source.is_empty() and not choice.is_empty() and not agreement.is_empty()
-		else {}
-	)
+	var proof := _replay_current_start()
+	proof.erase("menu")
+	return proof
 
 
 func _replay_after_story_source() -> Dictionary:
@@ -8358,15 +8350,16 @@ func replay_episode_load_snapshot() -> Dictionary:
 	var entry := replay_episode_entry()
 	if source.is_empty() or announcement.is_empty() or entry.is_empty():
 		return {}
-	var choice := {}
-	var agreement := {}
+	var start := {}
 	var after := {}
-	var menu := {}
 	if entry.get("stage") == "shop":
-		choice = replay_episode_shop_start_result()
-		agreement = replay_episode_shop_start_checkpoint()
+		start = _replay_current_start()
+		if start.get("source") != {"source": source, "announcement": announcement, "route": entry}:
+			return {}
 		after = replay_episode_after_shop()
-		menu = replay_episode_shop_menu()
+	var choice: Dictionary = start.get("choice", {})
+	var agreement: Dictionary = start.get("agreement", {})
+	var menu: Dictionary = start.get("menu", {})
 	var context := story_context()
 	var anchor := {
 		"identity": preparation.identity(), "configuration": RestoredLoadSettings.digest(preparation.configuration())
@@ -8386,15 +8379,7 @@ func replay_episode_load_snapshot() -> Dictionary:
 		or story_context() != context
 	):
 		return {}
-	if (
-		entry.stage == "shop"
-		and (
-			replay_episode_shop_start_result() != choice
-			or replay_episode_shop_start_checkpoint() != agreement
-			or replay_episode_after_shop() != after
-			or replay_episode_shop_menu() != menu
-		)
-	):
+	if entry.stage == "shop" and (replay_episode_after_shop() != after or _replay_current_start() != start):
 		return {}
 	if value.is_empty():
 		return {}

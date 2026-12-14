@@ -29,16 +29,18 @@ func build(
 	anchor: Dictionary,
 	context := {}
 ) -> Dictionary:
-	var story: Dictionary = entry.get("story", {})
-	if not _entry.valid(
-		entry,
-		source,
-		announcement,
-		entry.get("story_receipt", {}),
-		story.get("context", {}),
-		story.get("background", "")
-	):
-		return {}
+	# The shop path validates the entry inside the fresh native Start projection.
+	if entry.get("stage") != "shop":
+		var story: Dictionary = entry.get("story", {})
+		if not _entry.valid(
+			entry,
+			source,
+			announcement,
+			entry.get("story_receipt", {}),
+			story.get("context", {}),
+			story.get("background", "")
+		):
+			return {}
 	if entry.get("stage") == "shop":
 		var after_story: Dictionary = after.get("story", {})
 		if (

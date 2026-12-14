@@ -102,4 +102,8 @@ func complete() -> bool:
 
 
 func destination() -> Dictionary:
-	return _derive(receipt() if complete() else {})
+	# Calling receipt() would dispatch back through complete() and rederive
+	# the entire route. Validate the finished receipt and its descriptor together.
+	var finished := Data.receipt(_descriptor, pages.final_context()) if super.complete() else {}
+	var route := _derive(finished)
+	return route if route.get("story") == _descriptor else {}

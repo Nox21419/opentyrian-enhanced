@@ -49,6 +49,19 @@ func start(source: Dictionary, announcement: Dictionary, route: Dictionary, owne
 	var expected := menu(source, announcement, route)
 	if expected.is_empty() or expected != owned_menu:
 		return {}
+	return _start(source, route, expected)
+
+
+# Derive both outputs from one freshly validated entry. Never reuse a caller's menu.
+func project_start(source: Dictionary, announcement: Dictionary, route: Dictionary) -> Dictionary:
+	var expected := menu(source, announcement, route)
+	if expected.is_empty():
+		return {}
+	var choice := _start(source, route, expected)
+	return {"menu": expected, "choice": choice} if not choice.is_empty() else {}
+
+
+func _start(source: Dictionary, route: Dictionary, expected: Dictionary) -> Dictionary:
 	var value: Dictionary = _original._start_data(
 		source.plan,
 		_shared_entry(route),

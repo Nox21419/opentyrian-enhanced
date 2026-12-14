@@ -1151,3 +1151,13 @@ network_mini_game_replay_completion_session_test.gd and the latest evidence
 in docs/network-coop.md. Missing observation history holds the ending.
 22 distinct targeted cases passed. An earned uninterrupted campaign, loading
 performance, physical devices and internet validation remain open.
+
+## Replay load validation performance (2026-12-14)
+
+See docs/network-coop.md for the before/after measurements, replay shop
+project_start and agreement current_start, post-shop story receipt checks and
+network_mini_game_replay_episode_load_test.gd. The post-shop fixture now runs
+18 campaign projections per manifest instead of 108. The shared-process story
+handoff stayed below the existing deadline in this run. Loading remains slow.
+24 distinct targeted cases passed. Independent processes and phone performance
+remain unverified.

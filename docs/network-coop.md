@@ -32,7 +32,7 @@ substantial source-tested LAN foundation, but no two-phone/internet acceptance y
 
 Next implementation boundary: exercise an uninterrupted earned campaign through the
 mini-game, replay and subsequent flight, including verified observation history.
-Measure repeated native validation and reduce loading stalls. End-to-end LAN
+Measure remaining content verification and target preparation costs in separate processes. End-to-end LAN
 and internet acceptance remain separate milestones from the individual source tests.
 Detailed dated plans/evidence below distinguish implemented and held-only stages.
 
@@ -13982,3 +13982,55 @@ port collision invalidated the first downstream run, replaced by next-solo.
 
 No naturally earned uninterrupted run, phone, exported build or internet test
 was performed. The earlier synchronous loading overrun remains open.
+
+## Replay load validation performance plan (2026-12-14)
+
+Measure script projections per fresh post-shop manifest using the existing
+counting campaign fixture. Record wall time for context. Compare identical
+fixtures before and after changing validation. Consolidate menu and Start
+derivation, obtain choice and receipt from the same live agreement, and
+avoid recursive story completion checks while preserving exact final context.
+Use paired fresh reads around manifest construction. Keep owned copies,
+current content, native script, scene, source, peer receipt, history and
+pending-target checks. Do not cache across calls or change timeout, tick,
+RNG or protocol behavior. Exercise stale sources, changed native results,
+unfinished stories, receipt copies and the existing two-peer scene journey.
+Report shared-process limits separately from device or network performance.
+
+## Replay load validation performance evidence (2026-12-14)
+
+Replay shop project_start derives menu and choice together. Agreement
+current_start checks the live provider around that projection and returns
+owned source, menu, committed choice and receipt together. The backend checks
+the owner and rereads the proof around load construction. The story destination
+uses the page owner's completion flag, reconstructs the final receipt and
+checks the freshly derived story against the owned descriptor. The load builder
+validates a shop entry through that Start projection. Direct entry retains
+its independent check. No result survives as a cache between operations.
+
+The same controlled post-shop manifest test counted campaign run_script calls
+per peer. Both dropped from 108 to 18. Times in milliseconds were 7685 and
+6922 before, 1947 and 2024 after. The regression allows 1–20 projections
+and checks changed native output and revoked authority. These counts include
+fixture script responses. Wall time is diagnostic, with no timing assertion.
+
+Shared-process headless Godot scene measurements from stage 0 to continued,
+in seconds, compare build/auto-route-scenes.log with build/replay-faster-scenes.log.
+
+| Route | Host before | Host after | Guest before | Guest after |
+| --- | ---: | ---: | ---: | ---: |
+| Shop | 177.46 | 109.28 | 133.88 | 81.82 |
+| Post-shop story | 256.18 | 109.85 | 238.29 | 80.87 |
+
+The story route stayed within the existing 240 s deadline in this run. These
+are single observations with supplied prior authority, alternating drivers,
+shared VGA and concurrent regression work. They exclude later Ready and tick
+checks, which passed separately in the same cases. Loading remains slow.
+The timeout still only checks between calls. Independent processes, earned
+runs and physical Android timing remain open.
+
+Headless Godot exited zero for manifest-before (4 baseline), manifest-after
+(4), replay-faster-shop (40 including inherited repeats, 16 distinct) and
+replay-faster-scenes (4). All 24 distinct final cases passed without errors,
+failures, flaky cases, skips or orphans. See the matching build/ report
+directories. Formatting, lint and whitespace checks passed.

@@ -239,7 +239,13 @@ func test_enet_backend_manifest_gate_real_source_anchor_copies_and_revocation_wi
 	for peer in peers:
 		var context: RefCounted = peer.get("_preparation")
 		var before: Dictionary = context.configuration()
+		var initial_calls: int = peer.oracle.calls.size()
+		var started := Time.get_ticks_usec()
 		var manifest: Dictionary = peer.replay_episode_load_manifest()
+		var projections: int = peer.oracle.calls.size() - initial_calls
+		# Keep fresh native validation, without recursively rebuilding each receipt.
+		assert_int(projections).is_between(1, 20)
+		print("REPLAY_MANIFEST projections=", projections, " elapsed_us=", Time.get_ticks_usec() - started)
 		assert_bool(ReplayEpisodeIntent.valid_manifest(manifest)).is_true()
 		if manifest.is_empty():
 			return
